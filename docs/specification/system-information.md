@@ -1,0 +1,18 @@
+# System information specification
+
+A snapshot describes the local machine at collection time. Each reading is available with a value, unavailable when the platform does not supply it, not applicable when the characteristic does not exist on this system, or failed when the query returned an error. Preserve valid zero values. Identify devices individually within a snapshot and group them by category. Omit Power after a successful inventory confirms no internal battery.
+
+| Group | Fields and semantics |
+| --- | --- |
+| Overview | Model display name, model identifier, verified family and introduction metadata when known, startup storage, local computer name, hardware ISA, OS version/build and system uptime |
+| Processor | Vendor, chip name, hardware and process ISA, physical and logical core counts, core tiers and features where reported, available clock and current translation state |
+| Memory | Installed bytes, memory architecture, memory type if reported, kernel page categories and swap bytes used |
+| Graphics | Individually enumerated graphics devices, Metal capabilities and memory architecture, dedicated capacity only when known |
+| Storage | Physical device size, medium and protocol where known. Mounted local volumes have their own filesystem, total and available capacities. APFS containers describe a separate layer. Never add shared volume capacities to infer physical capacity. |
+| Displays | Online display inventory and known name, connection category when confirmed, logical and backing dimensions, scale, reported refresh, main-display status and potential extended dynamic range |
+| Power | Internal batteries, capacity percentage, charging, power source, cycle count and health when attributable, estimated time on battery, and full charge capacity relative to design where the system provides comparable figures |
+| About | Product name, version and build in the platform’s standard application information panel |
+
+Memory and disk sizes are obtained in bytes and formatted using the platform conventions for each kind of capacity. Uptime is a duration. A graphics allocation budget is an estimate and must be labeled separately from hardware capacity. Display mode refresh may be unspecified on variable-refresh hardware. Refresh replaces the current snapshot.
+
+A normal report includes applicable readings and readable failure messages. A diagnostic report includes raw source identifiers, omitted readings and technical failure reasons. A capacity indicator uses the reported total and available space of a single storage allocation domain. When boot storage is shared, describe the scope explicitly. Keep free pages, reclaimable memory and swap semantically distinct. Display backing dimensions describe rendering and can differ from the physical panel.

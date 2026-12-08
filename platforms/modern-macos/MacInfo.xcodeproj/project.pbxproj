@@ -1,0 +1,270 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		000000000000000000000021 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		000000000000000000000022 /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000021;
+		};
+		000000000000000000000023 /* App Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000022,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000024 /* ModelCatalog.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ModelCatalog.swift;
+			sourceTree = "<group>";
+		};
+		000000000000000000000025 /* ModelCatalog.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000024;
+		};
+		000000000000000000000001 /* proxy */ = {
+			isa = "PBXContainerItemProxy";
+			containerPortal = 000000000000000000000020;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000011;
+			remoteInfo = "MacInfo";
+		};
+		000000000000000000000002 /* dep */ = {
+			isa = "PBXTargetDependency";
+			target = 000000000000000000000011;
+			targetProxy = 000000000000000000000001;
+		};
+		000000000000000000000003 /* MacInfoApp.swift */ = {
+			isa = "PBXFileReference";
+			path = "MacInfoApp.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 /* MacInfoApp.swiftBuild */ = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000003;
+		};
+		000000000000000000000005 /* Peripherals.swift */ = {
+			isa = "PBXFileReference";
+			path = "Peripherals.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000006 /* Peripherals.swiftBuild */ = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000005;
+		};
+		000000000000000000000007 /* Snapshot.swift */ = {
+			isa = "PBXFileReference";
+			path = "Snapshot.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000008 /* Snapshot.swiftBuild */ = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000007;
+		};
+		000000000000000000000009 /* SystemProvider.swift */ = {
+			isa = "PBXFileReference";
+			path = "SystemProvider.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000A /* SystemProvider.swiftBuild */ = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000009;
+		};
+		00000000000000000000000B /* AppGroup */ = {
+			isa = "PBXGroup";
+			path = "App";
+			sourceTree = "<group>";
+			children = (000000000000000000000003, 000000000000000000000005, 000000000000000000000007, 000000000000000000000009, 000000000000000000000024, 000000000000000000000021,);
+		};
+		00000000000000000000000C /* MacInfo.app */ = {
+			isa = "PBXFileReference";
+			path = "MacInfo.app";
+			explicitFileType = "wrapper.application";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		00000000000000000000000D /* AppSources */ = {
+			isa = "PBXSourcesBuildPhase";
+			files = (000000000000000000000004, 000000000000000000000006, 000000000000000000000008, 00000000000000000000000A, 000000000000000000000025,);
+			runOnlyForDeploymentPostprocessing = 0;
+			buildActionMask = 2147483647;
+		};
+		00000000000000000000000E /* AppDebug */ = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				PRODUCT_NAME = "MacInfo";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.macinfo.MacInfo";
+				GENERATE_INFOPLIST_FILE = "YES";
+				MARKETING_VERSION = "0.1.1";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 2;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+			};
+		};
+		00000000000000000000000F /* AppRelease */ = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				PRODUCT_NAME = "MacInfo";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.macinfo.MacInfo";
+				GENERATE_INFOPLIST_FILE = "YES";
+				MARKETING_VERSION = "0.1.1";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 2;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+			};
+		};
+		000000000000000000000010 /* AppConfigs */ = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (00000000000000000000000E, 00000000000000000000000F,);
+			defaultConfigurationName = "Release";
+		};
+		000000000000000000000011 /* App */ = {
+			isa = "PBXNativeTarget";
+			name = "MacInfo";
+			productName = "MacInfo";
+			productReference = 00000000000000000000000C;
+			dependencies = ();
+			buildPhases = (00000000000000000000000D, 000000000000000000000023,);
+			buildRules = ();
+			buildConfigurationList = 000000000000000000000010;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000012 /* SnapshotTests.swift */ = {
+			isa = "PBXFileReference";
+			path = "SnapshotTests.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000013 /* SnapshotTests.swiftBuild */ = {
+			isa = "PBXBuildFile";
+			fileRef = 000000000000000000000012;
+		};
+		000000000000000000000014 /* TestsGroup */ = {
+			isa = "PBXGroup";
+			path = "Tests";
+			sourceTree = "<group>";
+			children = (000000000000000000000012,);
+		};
+		000000000000000000000015 /* MacInfoTests.xctest */ = {
+			isa = "PBXFileReference";
+			path = "MacInfoTests.xctest";
+			explicitFileType = "wrapper.cfbundle";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		000000000000000000000016 /* TestsSources */ = {
+			isa = "PBXSourcesBuildPhase";
+			files = (000000000000000000000013,);
+			runOnlyForDeploymentPostprocessing = 0;
+			buildActionMask = 2147483647;
+		};
+		000000000000000000000017 /* TestsDebug */ = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				PRODUCT_NAME = "MacInfoTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.macinfo.MacInfoTests";
+				GENERATE_INFOPLIST_FILE = "YES";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MacInfo.app/Contents/MacOS/MacInfo";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				ENABLE_HARDENED_RUNTIME = "NO";
+			};
+		};
+		000000000000000000000018 /* TestsRelease */ = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				PRODUCT_NAME = "MacInfoTests";
+				PRODUCT_BUNDLE_IDENTIFIER = "org.macinfo.MacInfoTests";
+				GENERATE_INFOPLIST_FILE = "YES";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MacInfo.app/Contents/MacOS/MacInfo";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				ENABLE_HARDENED_RUNTIME = "NO";
+			};
+		};
+		000000000000000000000019 /* TestsConfigs */ = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (000000000000000000000017, 000000000000000000000018,);
+			defaultConfigurationName = "Release";
+		};
+		00000000000000000000001A /* Tests */ = {
+			isa = "PBXNativeTarget";
+			name = "MacInfoTests";
+			productName = "MacInfoTests";
+			productReference = 000000000000000000000015;
+			dependencies = (000000000000000000000002,);
+			buildPhases = (000000000000000000000016,);
+			buildRules = ();
+			buildConfigurationList = 000000000000000000000019;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		00000000000000000000001B /* products */ = {
+			isa = "PBXGroup";
+			name = "Products";
+			children = (00000000000000000000000C, 000000000000000000000015,);
+			sourceTree = "<group>";
+		};
+		00000000000000000000001C /* root */ = {
+			isa = "PBXGroup";
+			children = (00000000000000000000000B, 000000000000000000000014, 00000000000000000000001B,);
+			sourceTree = "<group>";
+		};
+		00000000000000000000001D /* projectDebug */ = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				MACOSX_DEPLOYMENT_TARGET = "26.0";
+				SDKROOT = "macosx";
+				SWIFT_VERSION = "5.0";
+				CODE_SIGN_IDENTITY = "-";
+				ENABLE_HARDENED_RUNTIME = "YES";
+				ENABLE_TESTABILITY = "YES";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+		};
+		00000000000000000000001E /* projectRelease */ = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				MACOSX_DEPLOYMENT_TARGET = "26.0";
+				SDKROOT = "macosx";
+				SWIFT_VERSION = "5.0";
+				CODE_SIGN_IDENTITY = "-";
+				ENABLE_HARDENED_RUNTIME = "YES";
+			};
+		};
+		00000000000000000000001F /* projectConfigs */ = {
+			isa = "XCConfigurationList";
+			buildConfigurations = (00000000000000000000001D, 00000000000000000000001E,);
+			defaultConfigurationName = "Release";
+		};
+		000000000000000000000020 /* project */ = {
+			isa = "PBXProject";
+			mainGroup = 00000000000000000000001C;
+			productRefGroup = 00000000000000000000001B;
+			buildConfigurationList = 00000000000000000000001F;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = "en";
+			knownRegions = ("en", "Base",);
+			projectDirPath = "";
+			targets = (000000000000000000000011, 00000000000000000000001A,);
+		};
+	};
+	rootObject = 000000000000000000000020;
+}
