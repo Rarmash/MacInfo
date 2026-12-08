@@ -11,11 +11,15 @@ mkdir -p "$destination"
 stage=$(mktemp -d "$destination/.package.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 
-ditto -c -k --sequesterRsrc --keepParent "$app" "$stage/$stem.zip"
+mkdir "$stage/payload"
+ditto "$app" "$stage/payload/MacInfo.app"
+cp "$root/LICENSE" "$stage/payload/LICENSE"
+ditto -c -k --sequesterRsrc "$stage/payload" "$stage/$stem.zip"
 ditto -x -k "$stage/$stem.zip" "$stage/extracted"
 extracted="$stage/extracted/MacInfo.app"
 codesign --verify --strict --all-architectures "$extracted"
 test -x "$extracted/Contents/MacOS/MacInfo" || fail "Extracted executable lost its execute permission."
+cmp "$root/LICENSE" "$stage/extracted/LICENSE" || fail "Extracted archive license differs from the repository license."
 diff -qr "$app" "$extracted" || fail "Extracted application differs from the verified bundle."
 
 (

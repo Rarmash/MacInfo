@@ -69,7 +69,7 @@ private struct InspectorCommands: Commands {
     }
 
     private func showAbout() {
-        let credits = NSMutableAttributedString(string: "Local hardware and system information\n\n")
+        let credits = NSMutableAttributedString(string: "Local hardware and system information\nMIT License · Copyright © 2026 Rarmash\n\n")
         let repository = "MacInfo on GitHub"
         credits.append(NSAttributedString(string: repository, attributes: [
             .link: URL(string: "https://github.com/Rarmash/MacInfo") as Any
