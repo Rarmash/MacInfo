@@ -9,3 +9,5 @@ The app entry point selects a SwiftUI single-window scene from macOS 13 or a leg
 Modern Release builds combine arm64 and x86_64 Mach-O slices. A future historical package would require independent experiments with launch selection, bundles and signatures. Keep older implementations free to ship their own executable or disk image.
 
 The `modern` and `big-sur` build profiles share one Xcode project and checkout. Each keeps its own build, test and report directories. Toolchain selection is local to the command. See the [build guide](docs/build.md) and [historical environment notes](docs/compatibility/historical-environments.md).
+
+`platforms/legacy-intel` is an independent Objective-C/AppKit app with an injectable snapshot provider, a Foundation reading model and formatters, programmatic Cocoa views and stand-alone Objective-C tests. It shares the product name, version and [data contract](docs/specification/system-information.md) with the SwiftUI app. The legacy build reads the product version from the shared modern project's build settings. It produces its own x86_64 bundle. The profiles are packaged separately because both implementations have x86_64 slices.

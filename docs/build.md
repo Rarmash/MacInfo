@@ -1,11 +1,13 @@
 # Build and inspect MacInfo
 
-Both profiles use the shared MacInfo Xcode project, Swift 5 language mode and arm64 plus x86_64. The project can be opened in Xcode. Its default deployment target is macOS 12.0. The profile scripts set the app target explicitly and leave the XCTest target at macOS 14.0 for the installed XCTest libraries.
+The modern and Big Sur profiles use the shared SwiftUI Xcode project, Swift 5 language mode and arm64 plus x86_64. The project can be opened in Xcode. Its default deployment target is macOS 12.0. The profile scripts set the app target explicitly and leave the XCTest target at macOS 14.0 for the installed XCTest libraries.
 
 | Profile | Full Xcode | Bundled SDK | App deployment target |
 | --- | --- | --- | --- |
 | `modern` | 27.x | macOS 27.x | 12.0 |
 | `big-sur` | 26.5 or 26.6 on supported Tahoe 26.2–26.x | macOS 26.5 | 11.0 |
+| `legacy-intel` | 16.4 | macOS 15.5 | 10.13 (x86_64) |
+| `legacy-intel-local` | 27.x | macOS 27.x | 12.0 (x86_64, local smoke testing) |
 
 ```sh
 ./scripts/build.sh modern Debug
@@ -40,8 +42,8 @@ gh run list --workflow modern.yml --branch master --limit 5
 gh run watch RUN_ID --exit-status
 gh run download RUN_ID -n macinfo-modern-universal -D modern-ci
 cd modern-ci
-shasum -a 256 -c MacInfo-0.2.3-modern-universal-SHA256.txt
-ditto -x -k MacInfo-0.2.3-modern-universal.zip .
+shasum -a 256 -c MacInfo-0.3.0-modern-universal-SHA256.txt
+ditto -x -k MacInfo-0.3.0-modern-universal.zip .
 codesign --verify --strict --all-architectures MacInfo.app
 ```
 
@@ -59,9 +61,24 @@ gh run list --workflow big-sur.yml --branch master --limit 5
 gh run watch RUN_ID --exit-status
 gh run download RUN_ID -n macinfo-big-sur-universal-arm64-runner -D big-sur-ci
 cd big-sur-ci
-shasum -a 256 -c MacInfo-0.2.2-big-sur-universal-SHA256.txt
-ditto -x -k MacInfo-0.2.2-big-sur-universal.zip .
+shasum -a 256 -c MacInfo-0.3.0-big-sur-universal-SHA256.txt
+ditto -x -k MacInfo-0.3.0-big-sur-universal.zip .
 codesign --verify --strict --all-architectures MacInfo.app
 ```
 
 Replace `RUN_ID` with the run number from `gh run list`. To inspect both runner results, download `macinfo-big-sur-reports-arm64` and `macinfo-big-sur-reports-x86_64` using distinct destination directories. Artifacts expire after 10 days. Use the same packaging path locally with `./scripts/package.sh modern` after a successful Release build. [GitHub manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+
+## Legacy Intel
+
+```sh
+./scripts/build.sh legacy-intel Debug --xcode /Applications/Xcode_16.4.app
+./scripts/build.sh legacy-intel Release --xcode /Applications/Xcode_16.4.app
+./scripts/test.sh legacy-intel --xcode /Applications/Xcode_16.4.app
+./scripts/verify.sh legacy-intel Release
+./scripts/package.sh legacy-intel
+gh workflow run legacy-intel.yml --ref master
+```
+
+The [Intel workflow](../.github/workflows/legacy-intel.yml) uses `macos-15-intel`, Xcode 16.4 (16F6), and SDK 15.5. The release archive is `MacInfo-0.3.0-legacy-intel-x86_64.zip` with `MacInfo.app` and `LICENSE` at its root. Locally, substitute `legacy-intel-local` to build and test with Xcode 27, using Rosetta on Apple Silicon. Artifacts from this local profile have a macOS 12.0 minimum.
+
+The build uses Apple Clang and system frameworks directly. The verification script accepts both Mach-O minimum-version load command formats and rejects Swift runtime dependencies in Legacy Intel. [GitHub runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)

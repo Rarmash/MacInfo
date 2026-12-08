@@ -5,7 +5,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. Version 0.2.3 has a verified `modern` build targeting macOS 12.0. The `big-sur` profile targets macOS 11.0 with a full Xcode 26 toolchain. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. Version 0.3.0 has two native implementations. SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
 
@@ -16,9 +16,9 @@ Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or
 open build/modern/DerivedData/Build/Products/Release/MacInfo.app
 ```
 
-The Refresh button and ⌘R collect a new snapshot. Use the context menu to copy a reading, or ⇧⌘C to copy the system summary. Use **System Information → Copy Diagnostic Summary** for raw identifiers, hidden fields and error details. Reports include the computer name and mounted volume paths.
+The Refresh button and ⌘R collect a new snapshot. Use the context menu to copy a reading, or ⇧⌘C to copy the system summary. Use **System Information → Copy Diagnostic Summary** for raw identifiers, hidden fields and error details. The Legacy Intel app places the same export commands under **Edit**. Reports can include mounted volume paths and other system details.
 
-See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 2.3 results](docs/phases/phase-2.3.md).
+See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 3.0 results](docs/phases/phase-3.0.md).
 
 ## License
 

@@ -5,3 +5,5 @@ The catalog in `ModelFamilies` maps select opaque model identifiers using Apple 
 - [MacBook Pro](https://support.apple.com/en-bn/108052)
 - [Mac mini](https://support.apple.com/en-md/102852)
 - [Mac Studio](https://support.apple.com/en-ie/102231)
+
+Legacy Intel recognizes family prefixes and a small set of exact introductions from the Mac mini and MacBook Air tables. Other models retain their identifier and an unavailable generation. [MacBook Air model identifiers](https://support.apple.com/en-mide/102869)

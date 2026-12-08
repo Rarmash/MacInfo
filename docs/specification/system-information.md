@@ -7,7 +7,7 @@ A snapshot describes the local machine at collection time. Each reading is avail
 | Overview | Model display name, model identifier, verified family and introduction metadata when known, startup storage, local computer name, hardware ISA, OS version/build and system uptime |
 | Processor | Vendor, chip name, hardware and process ISA, physical and logical core counts, core tiers and features where reported, available clock and current translation state |
 | Memory | Installed bytes, memory architecture, memory type if reported, kernel page categories and swap bytes used |
-| Graphics | Individually enumerated graphics devices, Metal capabilities and memory architecture, dedicated capacity only when known |
+| Graphics | Individually enumerated graphics devices or graphics API renderers, capabilities and memory architecture when known. Renderer inventories can overlap. Keep reported renderer video memory distinct from independently verified dedicated VRAM. |
 | Storage | Physical device size, medium and protocol where known. Mounted local volumes have their own filesystem, total and available capacities. APFS containers describe a separate layer. Never add shared volume capacities to infer physical capacity. |
 | Displays | Online display inventory and known name, connection category when confirmed, logical and backing dimensions, scale, reported refresh, main-display status and potential extended dynamic range |
 | Power | Internal batteries, capacity percentage, charging, power source, cycle count and health when attributable, estimated time on battery, and full charge capacity relative to design where the system provides comparable figures |

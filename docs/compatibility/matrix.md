@@ -1,12 +1,15 @@
 # Compatibility matrix
 
-Evidence below is for MacInfo 0.2.3 unless otherwise stated. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. See the [Phase 2.3 report](../phases/phase-2.3.md).
+Evidence below includes MacInfo 0.3.0. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. Legacy Intel uses Xcode 16.4 and SDK 15.5 with a minimum macOS 10.13. See the [Phase 3.0 report](../phases/phase-3.0.md).
 
 | OS and hardware | Architecture | Build | Runtime | Functionality | Interface |
 | --- | --- | --- | --- | --- | --- |
 | macOS 27.2.1 (26B131), M5 Pro | arm64 | Build verified | Runtime verified | Functional verified for live collection, refresh and both exports | UI verified for the 0.2.3 Modern CI archive. Both profiles received UI checks in 0.2.2. |
 | macOS 27.2.1 (26B131), M5 Pro via Rosetta | x86_64 | Build verified | Runtime verified | Functional verified for live collection, summary and architecture detection | UI verified for Overview and Processor in the Modern CI archive. |
 | macOS 27.0.1 on GitHub runner | arm64 | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for 16 XCTest cases | Not tested |
+| macOS 27.2.1 on Apple Silicon via Rosetta, Legacy Intel | x86_64 | Build verified on Intel CI | Runtime verified | Functional verified for live collection, refresh and both summaries | UI verified for the native AppKit dark appearance, sidebar and resizing |
+| macOS 15.7.9 Intel runner, Legacy Intel | x86_64 | Build verified | Runtime verified in the standalone provider tests | Functional verified for fixture and live-provider tests | Not tested |
+| macOS 10.13–10.15, Legacy Intel | x86_64 | Build verified with minimum 10.13 | Not tested | Not tested | Not tested |
 | Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 27 on physical Intel | x86_64 | Unsupported | Unsupported | Unsupported | Unsupported |
 | macOS 26.7.2 ARM / 26.6.1 Intel on GitHub runners | arm64 and x86_64 respectively | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for the 16 XCTest cases per runner | Not tested |
@@ -19,4 +22,4 @@ Evidence below is for MacInfo 0.2.3 unless otherwise stated. The modern profile 
 
 **Source compatibility verified** means source-only type checking succeeded at the specified target. **Build verified** means both appropriate slices were compiled and linked with the required minimum or earlier. **Runtime verified** means a launch on the listed system. **Functional verified** and **UI verified** apply only to the workflows and appearance explicitly exercised there. **Partially supported** is reserved for a verified runtime with a major category or workflow missing on that configuration. **Planned** means future work. **Unsupported** applies to an excluded OS/hardware or to a bundle that cannot target it. **Not tested** means no matching evidence. Tests run on a newer host provide build and host evidence only.
 
-macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.com/en-us/127255). Earlier historical targets remain planned as listed in the [roadmap](../../ROADMAP.md). Lisa remains out of scope. See [Phase 2.2 details](../phases/phase-2.2.md) and the [manual validation plan](manual-testing.md).
+macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.com/en-us/127255). Earlier historical targets remain planned as listed in the [roadmap](../../ROADMAP.md). Lisa remains out of scope. See [Phase 3.0 details](../phases/phase-3.0.md) and the [manual validation plan](manual-testing.md).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Added the standalone Objective-C and AppKit implementation and Intel CI profile targeting macOS 10.13.
+- Added native providers and separate model, hardware fixture and live-provider tests.
+- Preserved the separate modern and Big Sur SwiftUI builds.
+
 ## 0.2.3
 
 - Added Modern CI with pinned Xcode 27.2, native ARM64 tests, and verified Universal build artifacts.
