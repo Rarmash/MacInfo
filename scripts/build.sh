@@ -7,7 +7,7 @@ commit=$(git -C "$root" rev-parse HEAD)
 worktree=clean
 [ -z "$(git -C "$root" status --porcelain)" ] || worktree=dirty
 
-if [ "$archive_arch" = x86_64 ]; then
+if [ "$legacy_profile" = yes ]; then
     . "$root/scripts/legacy-intel.sh"
     build_legacy_app
 else

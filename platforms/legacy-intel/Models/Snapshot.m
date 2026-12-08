@@ -1,4 +1,5 @@
 #import "Snapshot.h"
+#import "Ownership.h"
 #import <limits.h>
 #import <math.h>
 
@@ -9,6 +10,16 @@
 @end
 
 @implementation MIReading
+@synthesize label = _label, value = _value, state = _state;
+
+#if !__has_feature(objc_arc)
+- (void)dealloc {
+    [_label release];
+    [_value release];
+    [super dealloc];
+}
+#endif
+
 - (NSString *)textForDiagnostics:(BOOL)diagnostic {
     switch (self.state) {
         case MIAvailable: return self.value;
@@ -21,7 +32,7 @@
 @end
 
 MIReading *MIStatus(NSString *label, MIState state, NSString *detail) {
-    MIReading *reading = [MIReading new];
+    MIReading *reading = MIAutorelease([MIReading new]);
     reading.label = label;
     reading.state = state;
     reading.value = detail ?: @"";
@@ -33,10 +44,12 @@ MIReading *MIValue(NSString *label, id value) {
 }
 
 NSString *MIBytes(uint64_t bytes, BOOL memory) {
+#if !defined(__i386__)
     if (@available(macOS 10.8, *)) {
-        return [NSByteCountFormatter stringFromByteCount:MIN(bytes, INT64_MAX)
+        return [NSByteCountFormatter stringFromByteCount:MIN(bytes, (uint64_t)INT64_MAX)
             countStyle:memory ? NSByteCountFormatterCountStyleMemory : NSByteCountFormatterCountStyleFile];
     }
+#endif
     const double radix = memory ? 1024 : 1000;
     NSArray *units = memory ? @[@"B", @"KiB", @"MiB", @"GiB", @"TiB", @"PiB", @"EiB"]
                             : @[@"B", @"KB", @"MB", @"GB", @"TB", @"PB", @"EB"];
@@ -48,12 +61,14 @@ NSString *MIBytes(uint64_t bytes, BOOL memory) {
 
 NSString *MIDuration(NSTimeInterval seconds) {
     if (!isfinite(seconds) || seconds < 0 || seconds >= (double)LLONG_MAX) return nil;
+#if !defined(__i386__)
     if (@available(macOS 10.10, *)) {
-    NSDateComponentsFormatter *format = [NSDateComponentsFormatter new];
+    NSDateComponentsFormatter *format = MIAutorelease([NSDateComponentsFormatter new]);
     format.allowedUnits = NSCalendarUnitDay | NSCalendarUnitHour | NSCalendarUnitMinute | NSCalendarUnitSecond;
     format.unitsStyle = NSDateComponentsFormatterUnitsStyleAbbreviated;
     return [format stringFromTimeInterval:seconds];
     }
+#endif
     unsigned long long total = (unsigned long long)seconds;
     if (total >= 86400) return [NSString stringWithFormat:@"%llud %02lluh %02llum", total / 86400, total / 3600 % 24, total / 60 % 60];
     return [NSString stringWithFormat:@"%llu:%02llu:%02llu", total / 3600, total / 60 % 60, total % 60];
@@ -65,8 +80,18 @@ NSString *MIModelGeneration(NSString *identifier) {
         @"MacBookAir8,1": @"Retina, 13-inch, 2018", @"MacBookAir8,2": @"Retina, 13-inch, 2019",
         @"Macmini5,1": @"Mid 2011", @"Macmini5,2": @"Mid 2011", @"Macmini5,3": @"Mid 2011",
         @"Macmini6,1": @"Late 2012", @"Macmini6,2": @"Late 2012",
+        @"MacBook1,1": @"13-inch, 2006", @"Macmini1,1": @"2006",
         @"MacBookAir5,1": @"11-inch, Mid 2012", @"MacBookAir5,2": @"13-inch, Mid 2012"};
     return [catalog objectForKey:identifier];
+}
+
+static BOOL MIModelSuffix(NSString *suffix) {
+    NSScanner *scanner = [NSScanner scannerWithString:suffix];
+    scanner.charactersToBeSkipped = nil;
+    NSCharacterSet *digits = [NSCharacterSet characterSetWithCharactersInString:@"0123456789"];
+    return [scanner scanCharactersFromSet:digits intoString:NULL] &&
+        [scanner scanString:@"," intoString:NULL] &&
+        [scanner scanCharactersFromSet:digits intoString:NULL] && scanner.isAtEnd;
 }
 
 NSString *MIModelName(NSString *identifier) {
@@ -75,8 +100,7 @@ NSString *MIModelName(NSString *identifier) {
     for (NSUInteger index = 0; index < families.count; index++) {
         NSString *prefix = [families objectAtIndex:index];
         if ([identifier hasPrefix:prefix] &&
-            [[identifier substringFromIndex:prefix.length] rangeOfString:@"^[0-9]+,[0-9]+$"
-                options:NSRegularExpressionSearch].location != NSNotFound) return [names objectAtIndex:index];
+            MIModelSuffix([identifier substringFromIndex:prefix.length])) return [names objectAtIndex:index];
     }
     return identifier ?: @"Mac";
 }
@@ -87,12 +111,26 @@ NSString *MIFileSystem(NSString *identifier) {
     return identifier;
 }
 
-NSString *MIHardwareArchitecture(BOOL arm, BOOL translated) {
-    return arm || translated ? @"ARM64" : @"x86-64";
+NSString *MIHardwareArchitecture(BOOL arm, BOOL translated, NSNumber *intel64) {
+    if (arm || translated) return @"ARM64";
+    if (intel64) return intel64.boolValue ? @"x86-64" : @"i386";
+#if defined(__x86_64__)
+    return @"x86-64";
+#else
+    return nil;
+#endif
+}
+
+NSString *MIProcessArchitecture(void) {
+#if defined(__i386__)
+    return @"i386";
+#else
+    return @"x86-64";
+#endif
 }
 
 NSArray<NSString *> *MICategories(NSDictionary *snapshot) {
-    NSMutableArray *names = [@[@"Overview", @"Processor", @"Memory", @"Graphics", @"Storage", @"Displays"] mutableCopy];
+    NSMutableArray *names = [NSMutableArray arrayWithArray:@[@"Overview", @"Processor", @"Memory", @"Graphics", @"Storage", @"Displays"]];
     if ([[snapshot objectForKey:@"Power"] count]) [names addObject:@"Power"];
     return names;
 }

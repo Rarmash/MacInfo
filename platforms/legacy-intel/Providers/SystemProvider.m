@@ -1,5 +1,6 @@
 #define GL_SILENCE_DEPRECATION
 #import "SystemProvider.h"
+#import "../Models/Ownership.h"
 #import <AppKit/AppKit.h>
 #import <DiskArbitration/DiskArbitration.h>
 #import <IOKit/IOKitLib.h>
@@ -30,7 +31,8 @@ static id Sysctl(NSString *key, BOOL string, int *failure) {
     if (sysctlbyname(name, data.mutableBytes, &size, NULL, 0) != 0) { *failure = errno; return nil; }
     if (string) {
         const char *bytes = data.bytes;
-        return [[NSString alloc] initWithBytes:bytes length:strnlen(bytes, size) encoding:NSUTF8StringEncoding];
+        const char *end = memchr(bytes, 0, size);
+        return MIAutorelease([[NSString alloc] initWithBytes:bytes length:end ? (size_t)(end - bytes) : size encoding:NSUTF8StringEncoding]);
     }
     if (size == sizeof(uint32_t)) { uint32_t value; memcpy(&value, data.bytes, size); return @(value); }
     if (size == sizeof(uint64_t)) { uint64_t value; memcpy(&value, data.bytes, size); return @(value); }
@@ -54,13 +56,13 @@ static NSString *YesNo(BOOL value) { return value ? @"Yes" : @"No"; }
 static NSDictionary *Volume(NSString *path) {
     struct statfs info;
     if (statfs(path.fileSystemRepresentation, &info) != 0) return nil;
-    return @{@"fileSystem": @(info.f_fstypename), @"total": @((uint64_t)info.f_blocks * info.f_bsize),
+    return @{@"fileSystem": @(info.f_fstypename), @"local": @((info.f_flags & MNT_LOCAL) != 0), @"total": @((uint64_t)info.f_blocks * info.f_bsize),
              @"free": @((uint64_t)info.f_bavail * info.f_bsize)};
 }
 
 static NSArray *Memory(void) {
-    NSMutableArray *rows = [@[MIValue(@"Physical memory", Bytes(Number(@"hw.memsize"), YES)),
-                              MIStatus(@"Memory type", MIUnavailable, nil)] mutableCopy];
+    NSMutableArray *rows = [NSMutableArray arrayWithArray:@[MIValue(@"Physical memory", Bytes(Number(@"hw.memsize"), YES)),
+                              MIStatus(@"Memory type", MIUnavailable, nil)]];
     vm_statistics64_data_t stats = {0};
     vm_statistics_data_t legacy = {0};
     mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
@@ -132,7 +134,8 @@ static NSArray *Graphics(void) {
         } else [rows addObject:MIValue(@"Metal devices", nil)];
     } else [rows addObject:MIStatus(@"Metal devices", MINotApplicable, nil)];
 #else
-    [rows addObject:MIStatus(@"Metal devices", MIUnavailable, nil)];
+    if (@available(macOS 10.11, *)) [rows addObject:MIStatus(@"Metal devices", MIUnavailable, nil)];
+    else [rows addObject:MIStatus(@"Metal devices", MINotApplicable, nil)];
 #endif
     CGLRendererInfoObj renderers = NULL;
     GLint count = 0;
@@ -147,8 +150,10 @@ static NSArray *Graphics(void) {
             }
             if (CGLDescribeRenderer(renderers, index, kCGLRPAccelerated, &accelerated) == kCGLNoError)
                 [rows addObject:MIValue(@"Hardware accelerated", YesNo(accelerated))];
-            if (accelerated && CGLDescribeRenderer(renderers, index, kCGLRPVideoMemoryMegabytes, &memory) == kCGLNoError && memory > 0)
-                [rows addObject:MIValue(@"OpenGL reported video memory", [NSString stringWithFormat:@"%d MB", memory])];
+            if (@available(macOS 10.7, *)) {
+                if (accelerated && CGLDescribeRenderer(renderers, index, kCGLRPVideoMemoryMegabytes, &memory) == kCGLNoError && memory > 0)
+                    [rows addObject:MIValue(@"OpenGL reported video memory", [NSString stringWithFormat:@"%d MB", memory])];
+            }
         }
         CGLDestroyRendererInfo(renderers);
     } else if (status != kCGLNoError) [rows addObject:MIStatus(@"OpenGL enumeration", MIError, @(CGLErrorString(status)))];
@@ -175,7 +180,7 @@ static NSArray *Storage(void) {
                 }
                 DADiskRef disk = blockDriver ? DADiskCreateFromIOMedia(kCFAllocatorDefault, session, media) : NULL;
                 CFDictionaryRef description = disk ? DADiskCopyDescription(disk) : NULL;
-                NSDictionary *fields = CFBridgingRelease(description);
+                NSDictionary *fields = MITransferCF(description);
                 NSString *transport = [fields objectForKey:(__bridge NSString *)kDADiskDescriptionDeviceProtocolKey];
                 if ([[fields objectForKey:(__bridge NSString *)kDADiskDescriptionMediaWholeKey] boolValue] &&
                     transport.length && ![transport isEqualToString:@"Virtual Interface"]) {
@@ -184,7 +189,7 @@ static NSArray *Storage(void) {
                     [rows addObject:MIValue(@"Device model", [fields objectForKey:(__bridge NSString *)kDADiskDescriptionDeviceModelKey])];
                     [rows addObject:MIValue(@"Device capacity", Bytes([fields objectForKey:(__bridge NSString *)kDADiskDescriptionMediaSizeKey], NO))];
                     [rows addObject:MIValue(@"Transport", transport)];
-                    NSDictionary *characteristics = CFBridgingRelease(IORegistryEntrySearchCFProperty(
+                    NSDictionary *characteristics = MITransferCF(IORegistryEntrySearchCFProperty(
                         media, kIOServicePlane, CFSTR(kIOPropertyDeviceCharacteristicsKey), kCFAllocatorDefault,
                         kIORegistryIterateRecursively | kIORegistryIterateParents));
                     [rows addObject:MIValue(@"Medium type", [characteristics objectForKey:@kIOPropertyMediumTypeKey])];
@@ -196,12 +201,11 @@ static NSArray *Storage(void) {
         } else [rows addObject:MIStatus(@"Physical devices", MIError, [NSString stringWithFormat:@"IOKit error %d", error])];
         CFRelease(session);
     } else [rows addObject:MIStatus(@"Physical devices", MIError, @"Disk Arbitration session unavailable")];
-    NSArray *mounts = [NSFileManager.defaultManager mountedVolumeURLsIncludingResourceValuesForKeys:@[NSURLVolumeIsLocalKey] options:0];
+    NSArray *mounts = [NSFileManager.defaultManager mountedVolumeURLsIncludingResourceValuesForKeys:nil options:0];
     if (!mounts) [rows addObject:MIStatus(@"Volumes", MIError, @"Mount inventory unavailable")];
     for (NSURL *url in mounts) {
-        NSNumber *local = nil;
-        if (![url getResourceValue:&local forKey:NSURLVolumeIsLocalKey error:NULL] || !local.boolValue) continue;
         NSDictionary *volume = Volume(url.path);
+        if (![[volume objectForKey:@"local"] boolValue]) continue;
         [rows addObject:MIValue(@"Mounted volume", url.path)];
         [rows addObject:MIValue(@"Filesystem", MIFileSystem([volume objectForKey:@"fileSystem"]))];
         [rows addObject:MIValue(@"Allocation capacity", Bytes([volume objectForKey:@"total"], NO))];
@@ -236,7 +240,7 @@ static NSArray *Displays(void) {
         if (!name) {
             io_service_t service = CGDisplayIOServicePort(display);
             if (service) {
-                NSDictionary *info = CFBridgingRelease(IODisplayCreateInfoDictionary(service, kIODisplayOnlyPreferredName));
+                NSDictionary *info = MITransferCF(IODisplayCreateInfoDictionary(service, kIODisplayOnlyPreferredName));
                 NSDictionary *names = [info objectForKey:@kDisplayProductName];
                 NSArray *keys = [names.allKeys sortedArrayUsingSelector:@selector(compare:)];
                 if (keys.count) name = [names objectForKey:[keys objectAtIndex:0]];
@@ -247,7 +251,11 @@ static NSArray *Displays(void) {
         [rows addObject:MIValue(@"Display ID", @(display))];
         [rows addObject:MIValue(@"Connection", CGDisplayIsBuiltin(display) ? @"Built-in" : @"External or virtual")];
         [rows addObject:MIValue(@"Main display", YesNo(CGDisplayIsMain(display)))];
-        [rows addObject:MIValue(@"Backing scale", screen ? @(screen.backingScaleFactor) : nil)];
+        NSNumber *scale = nil;
+        if (@available(macOS 10.7, *)) {
+            if (screen) scale = @(screen.backingScaleFactor);
+        } else if (screen) scale = @1;
+        [rows addObject:MIValue(@"Backing scale", scale)];
         CGDisplayModeRef mode = CGDisplayCopyDisplayMode(display);
         if (mode) {
             [rows addObject:MIValue(@"Logical mode", [NSString stringWithFormat:@"%zu × %zu",
@@ -297,7 +305,7 @@ static NSArray *Power(void) {
     if (batteries == 1) {
         CFArrayRef batteryInfo = NULL;
         IOReturn status = IOPMCopyBatteryInfo(MACH_PORT_NULL, &batteryInfo);
-        NSArray *details = CFBridgingRelease(batteryInfo);
+        NSArray *details = MITransferCF(batteryInfo);
         if (status == kIOReturnSuccess) {
             [rows addObject:MIValue(@"Cycle count", details.count == 1 ? [(NSDictionary *)details.firstObject objectForKey:@kIOBatteryCycleCountKey] : nil)];
         } else if (status == kIOReturnUnsupported) {
@@ -312,7 +320,7 @@ static NSArray *Power(void) {
     NSProcessInfo *process = NSProcessInfo.processInfo;
     NSString *model = String(@"hw.model");
     BOOL translated = Number(@"sysctl.proc_translated").boolValue;
-    NSString *hardware = MIHardwareArchitecture(Number(@"hw.optional.arm64").boolValue, translated);
+    NSString *hardware = MIHardwareArchitecture(Number(@"hw.optional.arm64").boolValue, translated, Number(@"hw.optional.x86_64"));
     NSNumber *cores = Number(@"hw.physicalcpu"), *threads = Number(@"hw.logicalcpu");
     NSNumber *frequency = translated ? nil : Number(@"hw.cpufrequency_max");
     NSString *version = process.operatingSystemVersionString;
@@ -320,16 +328,16 @@ static NSArray *Power(void) {
         NSOperatingSystemVersion os = process.operatingSystemVersion;
         version = [NSString stringWithFormat:@"%ld.%ld.%ld", (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion];
     }
-    NSMutableArray *cpu = [@[SysReading(@"Processor", @"machdep.cpu.brand_string", YES),
+    NSMutableArray *cpu = [NSMutableArray arrayWithArray:@[SysReading(@"Processor", @"machdep.cpu.brand_string", YES),
         SysReading(@"Vendor", @"machdep.cpu.vendor", YES), MIValue(@"Hardware architecture", hardware),
-        MIValue(@"Process architecture", @"x86-64"), MIValue(@"Rosetta", YesNo(translated)),
+        MIValue(@"Process architecture", MIProcessArchitecture()), MIValue(@"Rosetta", YesNo(translated)),
         MIValue(@"Physical cores", cores), MIValue(@"Logical cores", threads),
         translated ? MIStatus(@"Hyper-Threading", MINotApplicable, nil) :
             MIValue(@"Hyper-Threading active", cores && threads ? YesNo(threads.intValue > cores.intValue) : nil),
         MIValue(@"Reported maximum CPU clock", frequency.unsignedLongLongValue > 0 ?
             [NSString stringWithFormat:@"%.3g GHz", frequency.doubleValue / 1e9] : nil),
         MIValue(@"L2 cache", Bytes(Number(@"hw.l2cachesize"), YES)),
-        MIValue(@"L3 cache", Bytes(Number(@"hw.l3cachesize"), YES))] mutableCopy];
+        MIValue(@"L3 cache", Bytes(Number(@"hw.l3cachesize"), YES))]];
     if (!translated)
         for (NSString *key in @[@"machdep.cpu.features", @"machdep.cpu.leaf7_features"])
             [cpu addObject:SysReading([key hasSuffix:@"leaf7_features"] ? @"Extended CPU features" : @"CPU features", key, YES)];

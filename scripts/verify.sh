@@ -58,7 +58,7 @@ verify_macho() {
     artifact=$1
     printf '\n%s\n' "$(basename "$artifact")"
     for slice in $slices; do
-        if [ "$profile" = legacy-lion ]; then
+        if [ "$historical" = yes ]; then
             load=$(otool -arch "$slice" -l "$artifact" |
                 awk '/^Load command/ {legacy=0} $2 == "LC_VERSION_MIN_MACOSX" {legacy=1} legacy')
         else
@@ -81,25 +81,40 @@ verify_macho() {
         if printf '%s\n' "$dependencies" | grep -Eq 'XCTest|^[[:space:]]*/(Applications|Library|Users)/'; then
             fail "Unexpected development dependency in $(basename "$artifact") ($slice)."
         fi
-        if [ "$archive_arch" = x86_64 ] && printf '%s\n' "$dependencies" | grep -Eq 'libswift|SwiftUI'; then
+        if [ "$legacy_profile" = yes ] && printf '%s\n' "$dependencies" | grep -Eq 'libswift|SwiftUI'; then
             fail "Legacy Intel has an unexpected Swift dependency."
         fi
         printf '%s\n' "$dependencies"
-        if [ "$archive_arch" = x86_64 ]; then
+        if [ "$legacy_profile" = yes ]; then
             commands=$(otool -arch "$slice" -l "$artifact")
-            if [ "$profile" = legacy-lion ]; then
+            if [ "$historical" = yes ]; then
                 printf '%s\n' "$commands" | awk '
                     $1 == "cmd" && $2 == "LC_UNIXTHREAD" { entry = 1 }
                     $1 == "cmd" && $2 ~ /^LC_(MAIN|BUILD_VERSION|DYLD_CHAINED_FIXUPS|DYLD_EXPORTS_TRIE)$/ { bad = 1 }
                     END { exit !(entry && !bad) }
-                ' || fail "$slice has incompatible Lion loader commands."
+                ' || fail "$slice has incompatible historical loader commands."
             fi
             strong_metal=$(printf '%s\n' "$commands" |
                 awk '$1 == "cmd" {cmd=$2}
                     $1 == "name" && $2 ~ /\/Metal.framework\// && cmd != "LC_LOAD_WEAK_DYLIB" {print $2}')
             [ -z "$strong_metal" ] || fail "$slice must weak-link Metal."
             printf '\nUndefined imports (including Objective-C runtime and weak references):\n'
-            nm -arch "$slice" -m -u "$artifact"
+            undefined=$(nm -arch "$slice" -m -u "$artifact")
+            printf '%s\n' "$undefined"
+            otool -arch "$slice" -hv "$artifact"
+            if [ "$profile" = legacy-snow-leopard ]; then
+                if printf '%s\n' "$undefined" | grep -Eq '_objc_(retain|release|storeStrong|autoreleasePool(Push|Pop))([[:space:]]|$)'; then
+                    fail "$slice unexpectedly imports ARC ownership helpers."
+                fi
+                if [ "$slice" = i386 ]; then
+                    printf '%s\n' "$commands" | grep -q 'sectname __module_info' ||
+                        fail "i386 is missing fragile Objective-C metadata."
+                    if printf '%s\n' "$dependencies" | grep -q Metal.framework ||
+                        printf '%s\n' "$undefined" | grep -Eq 'objc_class_name_(NSByteCountFormatter|NSDateComponentsFormatter|NSSplitViewController|NSSplitViewItem)'; then
+                        fail "i386 imports a framework or class unavailable on Snow Leopard."
+                    fi
+                fi
+            fi
             continue
         fi
         imports=$(xcrun dyld_info -arch "$slice" -imports "$artifact")

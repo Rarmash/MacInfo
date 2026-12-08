@@ -12,17 +12,23 @@ select_profile() {
     configuration=$2
     slices="arm64 x86_64"
     archive_arch=universal
+    legacy_profile=no
+    historical=no
     resources="AppIcon.icns Assets.car"
     case "$profile" in
         modern) xcode_major=27; deployment=12.0 ;;
         big-sur) xcode_major=26; deployment=11.0 ;;
-        legacy-intel|legacy-intel-local|legacy-lion)
+        legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard)
+            legacy_profile=yes
             slices=x86_64; archive_arch=x86_64; resources=AppIcon.icns
-            if [ "$profile" = legacy-lion ]; then xcode_major=9; deployment=10.7
+            if [ "$profile" = legacy-snow-leopard ]; then
+                historical=yes; xcode_major=9; deployment=10.6
+                slices="i386 x86_64"; archive_arch=universal
+            elif [ "$profile" = legacy-lion ]; then historical=yes; xcode_major=9; deployment=10.7
             elif [ "$profile" = legacy-intel ]; then xcode_major=16; deployment=10.13
             else xcode_major=27; deployment=12.0
             fi ;;
-        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel legacy-intel-local or legacy-lion." ;;
+        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel legacy-intel-local legacy-lion or legacy-snow-leopard." ;;
     esac
     case "$configuration" in
         Debug|Release) ;;
@@ -39,7 +45,7 @@ build_arguments() {
     shift
     case "${1:-}" in
         Debug|Release) requested_configuration=$1; shift ;;
-        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion)
+        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard)
             requested_profile=$1
             shift
             case "${1:-}" in
@@ -77,10 +83,10 @@ select_lion_toolchain() {
     xcode_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$version_plist")
     xcode_build=$(/usr/libexec/PlistBuddy -c 'Print :ProductBuildVersion' "$version_plist")
     [ "$xcode_version" = 9.4.1 ] && [ "$xcode_build" = 9F2000 ] ||
-        fail "legacy-lion requires Xcode 9.4.1 (9F2000)."
+        fail "$profile requires Xcode 9.4.1 (9F2000)."
     sdk_path="$DEVELOPER_DIR/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.13.sdk"
     sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$sdk_path/SDKSettings.plist")
-    [ "$sdk_version" = 10.13 ] || fail "legacy-lion requires the bundled SDK 10.13."
+    [ "$sdk_version" = 10.13 ] || fail "$profile requires the bundled SDK 10.13."
     toolchain="$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr"
     legacy_clang="$toolchain/bin/clang"
     [ -x "$legacy_clang" ] && [ -x "$toolchain/bin/ld" ] &&
@@ -98,7 +104,7 @@ select_toolchain() {
     [ -x "$selected/usr/bin/xcodebuild" ] ||
         fail "Profile '$profile' needs a full Xcode installation. Set DEVELOPER_DIR or pass --xcode PATH."
     DEVELOPER_DIR=$(CDPATH= cd -- "$selected" && pwd -P)
-    if [ "$profile" = legacy-lion ]; then
+    if [ "$historical" = yes ]; then
         select_lion_toolchain
         return
     fi

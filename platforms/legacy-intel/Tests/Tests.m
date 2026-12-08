@@ -1,4 +1,5 @@
 #import "../Models/Snapshot.h"
+#import "../Models/Ownership.h"
 #import "../Providers/SystemProvider.h"
 #import <stdlib.h>
 
@@ -8,13 +9,14 @@ static void Check(BOOL value, const char *description) {
     if (!value) { fprintf(stderr, "FAIL: %s\n", description); exit(EXIT_FAILURE); }
 }
 
-@interface MIFixture : NSObject <MIProvider>
+@interface MIFixture : NSObject <MIProvider> { BOOL _battery; }
 @property(nonatomic) BOOL battery;
 @end
 @implementation MIFixture
+@synthesize battery = _battery;
 - (NSDictionary *)snapshot {
     return @{@"Overview": @[MIValue(@"Model", MIModelName(@"Unknown1,1"))],
-        @"Processor": @[MIValue(@"Hardware architecture", MIHardwareArchitecture(NO, NO)),
+        @"Processor": @[MIValue(@"Hardware architecture", MIHardwareArchitecture(NO, NO, @YES)),
             MIValue(@"CPU model", @"Intel Core 2 Duo"), MIValue(@"Physical cores", @2), MIValue(@"Process architecture", @"x86-64")],
         @"Memory": @[MIValue(@"Free pages", @0), MIStatus(@"Compressor footprint", MINotApplicable, nil)],
         @"Graphics": @[MIStatus(@"Metal devices", MINotApplicable, nil), MIValue(@"Renderer 1", @"Intel integrated"), MIValue(@"Renderer 2", @"AMD discrete")],
@@ -31,11 +33,23 @@ int main(void) {
         Check([MIModelGeneration(@"Macmini8,1") isEqualToString:@"2018"], "verified generation");
         Check(!MIModelGeneration(@"Mac999,9"), "unknown generation");
         Check([MIModelName(@"Mac999,9") isEqualToString:@"Mac999,9"], "unknown identifier preserved");
-        Check([MIHardwareArchitecture(NO, YES) isEqualToString:@"ARM64"], "translated hardware ISA");
+        Check([MIHardwareArchitecture(NO, YES, nil) isEqualToString:@"ARM64"], "translated hardware ISA");
         Check(MIBytes(1024, YES).length && MIBytes(1000, NO).length && MIDuration(3661).length, "formatting");
         Check(![MIStatus(@"VRAM", MINotApplicable, nil) textForDiagnostics:NO], "inapplicable is hidden");
         Check([[MIValue(@"Value", nil) textForDiagnostics:NO] isEqualToString:@"Unavailable"], "missing reading");
-        MIFixture *fixture = [MIFixture new];
+        Check([MIHardwareArchitecture(NO, NO, @NO) isEqualToString:@"i386"], "32-bit Intel hardware");
+        Check([MIHardwareArchitecture(NO, NO, @YES) isEqualToString:@"x86-64"], "64-bit Intel hardware");
+        Check(![MIBytes(8ULL << 30, YES) isEqualToString:MIBytes(0, YES)], "memory above 4 GiB");
+        Check(![MIBytes(10000000000ULL, NO) isEqualToString:MIBytes(0, NO)], "storage above 4 GB");
+        for (int attempt = 0; attempt < 8; attempt++) {
+            @autoreleasepool {
+                MIReading *sample = MIValue(@"Retained value", [NSMutableString stringWithString:@"sample"]);
+                Check([sample.value isEqualToString:@"sample"], "reading owns its value");
+                NSDictionary *refresh = [MIAutorelease([MISystemProvider new]) snapshot];
+                Check([refresh count] >= 6, "repeated snapshot");
+            }
+        }
+        MIFixture *fixture = MIAutorelease([MIFixture new]);
         Check(![MICategories(fixture.snapshot) containsObject:@"Power"], "desktop Power hidden");
         fixture.battery = YES;
         NSDictionary *snapshot = fixture.snapshot;
@@ -48,8 +62,8 @@ int main(void) {
         Check(!Contains(normal, @"Metal devices") && Contains(diagnostic, @"Metal devices: Not applicable"), "pre-Metal platform");
         Check(!Contains(normal, @"Compressor footprint") && Contains(diagnostic, @"Compressor footprint: Not applicable"), "pre-Mavericks memory");
         Check(Contains(diagnostic, @"legacy-intel"), "diagnostic provenance");
-        NSDictionary *live = [[MISystemProvider new] snapshot];
-        Check(Contains(MIReport(live, YES, @"legacy-intel"), @"Process architecture: x86-64"), "live x86-64");
+        NSDictionary *live = [MIAutorelease([MISystemProvider new]) snapshot];
+        Check(Contains(MIReport(live, YES, @"legacy-intel"),  [@"Process architecture: " stringByAppendingString:MIProcessArchitecture()]), "live process architecture");
         puts("Legacy Intel model, fixture and live-provider tests passed.");
     }
     return 0;

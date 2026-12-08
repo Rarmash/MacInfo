@@ -4,7 +4,7 @@ set -eu
 build_arguments Debug "$@"
 [ "$configuration" = Debug ] || fail "The shared XCTest scheme uses Debug."
 select_toolchain
-if [ "$archive_arch" = x86_64 ]; then
+if [ "$legacy_profile" = yes ]; then
     . "$root/scripts/legacy-intel.sh"
     build_legacy_tests
     exit
