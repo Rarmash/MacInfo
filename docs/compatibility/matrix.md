@@ -1,17 +1,20 @@
 # Compatibility matrix
 
-| OS | Architecture | Status | Evidence |
-| --- | --- | --- | --- |
-| macOS 27.2.1 (26B131) | arm64 | Runtime verified | 0.1.1 Release launch, live snapshot, clipboard export and light interface verified on M5 Pro |
-| Other macOS 27 versions | arm64 | Not tested | No runtime evidence |
-| macOS 26 | arm64 and x86_64 | Build verified | Both slices link with minimum OS 26.0. Runtime not tested. See [compatible Tahoe models](https://support.apple.com/en-la/122867). |
-| macOS 27 on Intel hardware | x86_64 | Unsupported | [Apple lists Apple silicon hardware](https://support.apple.com/en-us/127255) |
-| macOS 27.2.1 on Apple silicon via Rosetta | x86_64 | Runtime verified | Release launch, Processor UI and summary; hardware ARM64 / process x86-64 / Rosetta Yes |
-| macOS 11–15 | arm64 and x86_64 | Planned | Phase 2 |
-| OS X 10.6–macOS 10.15 | i386 and x86_64 where applicable | Planned | Phase 3 |
-| OS X 10.0–10.5 | PowerPC and PPC64 where applicable | Planned | Phase 4 |
-| System 7 and Mac OS 8–9 | 68k and PowerPC where applicable | Planned | Phase 5 |
-| System Software 1–6 | 68k | Planned | Phase 6 research |
-| Lisa Office System | Lisa | Unsupported | Outside project scope |
+Evidence below is for MacInfo 0.2.0 unless otherwise stated.
 
-**Planned** means future work. **Build verified** means compilation/linking and minimum-OS load command verified. **Runtime verified** means execution on the recorded combination. **Partially supported** is reserved for a verified runtime with a major category or workflow missing on that configuration. **Unsupported** means excluded by scope or by the OS/hardware combination. **Not tested** means no matching runtime evidence. Functionality and appearance evidence are listed separately in the [Phase 1.1 validation](../phases/phase-1.1.md).
+| OS and hardware | Architecture | Build | Runtime | Functionality | Interface |
+| --- | --- | --- | --- | --- | --- |
+| macOS 27.2.1 (26B131), M5 Pro | arm64 | Build verified | Runtime verified | Functional verified for live collection, refresh and both exports | UI verified for the modern light layout and navigation |
+| macOS 27.2.1 (26B131), M5 Pro via Rosetta | x86_64 | Build verified | Runtime verified | Functional verified for live collection, summary and architecture detection | UI verified for Overview and Processor |
+| Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
+| macOS 27 on physical Intel | x86_64 | Unsupported | Unsupported | Unsupported | Unsupported |
+| macOS 26 Tahoe | arm64 and x86_64 on [eligible hardware](https://support.apple.com/en-la/122867) | Build verified | Not tested | Not tested | Not tested |
+| macOS 15 Sequoia | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
+| macOS 14 Sonoma | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
+| macOS 13 Ventura | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
+| macOS 12 Monterey | arm64 and x86_64 | Build verified at minimum 12.0 | Not tested | Not tested | Not tested on Monterey. Layout branch inspected on macOS 27. |
+| macOS 11 Big Sur | arm64 and x86_64 | Planned. Unsupported by the 0.2.0 bundle. | Not tested | Not tested | Not tested |
+
+**Build verified** means both appropriate slices were compiled and linked with the required minimum or earlier. **Runtime verified** means a launch on the listed system. **Functional verified** and **UI verified** apply only to the workflows and appearance explicitly exercised there. **Partially supported** is reserved for a verified runtime with a major category or workflow missing on that configuration. **Planned** means future work. **Unsupported** applies to an excluded OS/hardware or to a bundle that cannot target it. **Not tested** means no matching evidence. Tests run on a newer host provide build and host evidence only.
+
+macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.com/en-us/127255). Earlier historical targets remain planned as listed in the [roadmap](../../ROADMAP.md). Lisa remains out of scope. See [Phase 2 details](../phases/phase-2.md) and the [manual validation plan](manual-testing.md).

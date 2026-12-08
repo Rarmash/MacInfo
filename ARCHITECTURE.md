@@ -4,4 +4,6 @@ The monorepo keeps the language-independent specification and compatibility evid
 
 The modern target contains a model for readings, grouped equipment and snapshots, plus formatting and summary export in `Snapshot.swift`. `SystemProvider` reads native APIs behind a synchronous, replaceable `SnapshotProvider` protocol. `Peripherals.swift` handles disks, displays and batteries. The observable inspector collects a snapshot off the main actor and publishes it as a unit. The provider briefly switches to the main actor to read AppKit screen metadata. SwiftUI views display the snapshot and integrate with AppKit’s pasteboard and About panel. Normal and diagnostic exports are projections of the same snapshot. XCTest fixtures are in a separate target.
 
+The app entry point selects a SwiftUI single-window scene from macOS 13 or a Monterey window group. Both use the same commands, observable inspector and detail content. Native navigation and row wrappers vary by API availability. The provider reports a Metal family as unavailable when the OS lacks its query API. SwiftUI uses the linked SDK's native appearance.
+
 Modern Release builds combine arm64 and x86_64 Mach-O slices. A future historical package would require independent experiments with launch selection, bundles and signatures. Keep older implementations free to ship their own executable or disk image.

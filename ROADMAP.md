@@ -5,7 +5,7 @@
 | 0 | Charter, language-independent specification, architecture, development rules, compatibility evidence |
 | 1 | macOS 26/27, SwiftUI with system Liquid Glass, ARM64 and Intel where the OS runs |
 | 1.1 | Modern macOS polish, diagnostics, runtime and interface validation, Phase 2 compatibility review |
-| 2 | macOS 11–15 and reuse of the modern implementation where feasible |
+| 2 | macOS 12–15 back deployment in the shared app. Big Sur remains a toolchain and runtime validation follow-up. |
 | 3 | OS X 10.6 through macOS 10.15, 32-bit and 64-bit Intel as applicable, AppKit and Objective-C |
 | 4 | OS X 10.0–10.5, PowerPC and PPC64 as applicable, Cocoa and Carbon |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |

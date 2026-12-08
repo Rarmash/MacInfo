@@ -1,5 +1,7 @@
 # Phase 2 compatibility research
 
+This documents the preliminary 0.1.1 source review. See the [Phase 2 implementation and evidence](phase-2.md) for MacInfo 0.2.0.
+
 This is a source and SDK review. The 0.1.1 deployment target is macOS 26.0. No earlier macOS build or launch was attempted during this review.
 
 | Area | Availability and potential reuse |

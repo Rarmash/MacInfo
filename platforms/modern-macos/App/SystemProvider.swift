@@ -68,8 +68,8 @@ struct SystemProvider: SnapshotProvider {
                 Field("Dedicated VRAM", device.hasUnifiedMemory ? .notApplicable : .unavailable, optional: true),
                 Field("Recommended allocation budget", device.recommendedMaxWorkingSetSize > 0
                       ? Format.memory(device.recommendedMaxWorkingSetSize) : nil, optional: true),
-                Field("Metal 3 family", device.supportsFamily(.metal3) ? "Yes" : "No"),
-                Field("Metal 4 family", device.supportsFamily(.metal4) ? "Yes" : "No"),
+                Field("Metal 3 family", GraphicsFamilies.metal3(device.supportsFamily), optional: true),
+                Field("Metal 4 family", GraphicsFamilies.metal4(device.supportsFamily), optional: true),
                 Field("Ray tracing", device.supportsRaytracing ? "Yes" : "No")
             ])
         }
@@ -206,5 +206,17 @@ struct GraphicsMemory {
     var label: String {
         if shared { return appleSilicon ? "Unified Memory" : "Shared system memory" }
         return "Dedicated"
+    }
+}
+
+enum GraphicsFamilies {
+    static func metal3(_ supports: (MTLGPUFamily) -> Bool) -> Reading {
+        guard #available(macOS 13, *) else { return .unavailable }
+        return Reading(supports(.metal3) ? "Yes" : "No")
+    }
+
+    static func metal4(_ supports: (MTLGPUFamily) -> Bool) -> Reading {
+        guard #available(macOS 26, *) else { return .unavailable }
+        return Reading(supports(.metal4) ? "Yes" : "No")
     }
 }

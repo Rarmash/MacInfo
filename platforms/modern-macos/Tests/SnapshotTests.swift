@@ -1,4 +1,5 @@
 import Foundation
+import Metal
 import XCTest
 @testable import MacInfo
 
@@ -129,6 +130,41 @@ final class SnapshotTests: XCTestCase {
         XCTAssertEqual(unknown.title, "Mac999,9")
         XCTAssertNil(unknown.subtitle)
         XCTAssertEqual(ModelFamilies.identity(for: "Mac17,9").subtitle, "14-inch, 2026")
+    }
+
+    func testMetalFamiliesRespectRuntimeAvailability() {
+        var queried: [MTLGPUFamily] = []
+        let metal3 = GraphicsFamilies.metal3 { family in
+            queried.append(family)
+            return true
+        }
+        let metal4 = GraphicsFamilies.metal4 { family in
+            queried.append(family)
+            return false
+        }
+
+        var expected: [MTLGPUFamily] = []
+        if #available(macOS 13, *) {
+            expected.append(.metal3)
+            XCTAssertEqual(metal3, .value("Yes"))
+        } else {
+            XCTAssertEqual(metal3, .unavailable)
+        }
+        if #available(macOS 26, *) {
+            expected.append(.metal4)
+            XCTAssertEqual(metal4, .value("No"))
+        } else {
+            XCTAssertEqual(metal4, .unavailable)
+        }
+        XCTAssertEqual(queried, expected)
+    }
+
+    func testMissingSymbolsFallBackOrKeepTextOnly() {
+        let installed: Set<String> = ["desktopcomputer", "cpu"]
+        XCTAssertEqual(SymbolFallback.resolve("cpu", fallback: "desktopcomputer", isAvailable: installed.contains), "cpu")
+        XCTAssertEqual(SymbolFallback.resolve("macstudio", fallback: "desktopcomputer", isAvailable: installed.contains), "desktopcomputer")
+        XCTAssertNil(SymbolFallback.resolve("new-symbol", fallback: "new-fallback", isAvailable: installed.contains))
+        XCTAssertNil(SymbolFallback.resolve("new-symbol", isAvailable: installed.contains))
     }
 
     func testLiveSnapshot() async {

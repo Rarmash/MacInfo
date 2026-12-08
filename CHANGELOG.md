@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Lowered the application deployment target to macOS 12.0 in a single Universal Binary.
+- Kept the modern SwiftUI window and added a Monterey window, sidebar and detail layout backed by the same inspector and providers.
+- Guarded Metal feature checks by OS availability and added missing-symbol fallbacks.
+- Documented toolchain requirements, the Big Sur blocker and the manual validation plan.
+
 ## 0.1.1
 
 - Redesigned Overview around model identity and startup storage, with an offline model catalog and APFS-aware capacity display.
