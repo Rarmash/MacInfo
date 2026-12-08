@@ -10,7 +10,7 @@
 | 2.2 | Manual ARM64 and Intel CI, artifact packaging and evidence. Big Sur build verified in CI. Runtime checks on macOS 11 remain open. |
 | 2.3 | Modern CI on macOS 27, with native ARM64 tests and verified Universal artifacts. |
 | 3.0 | Separate Objective-C and AppKit implementation for Intel macOS 10.13–10.15 |
-| 3.1 | OS X 10.7–macOS 10.12 source adaptations and candidate build profile. Historical build and runtime evidence pending. |
+| 3.1 | OS X 10.7–macOS 10.12 adaptations and verified 10.7 build profile. Historical runtime evidence pending. |
 | 3.2 and later | Snow Leopard and older Intel support as applicable. Separate approval required. |
 | 4 | OS X 10.0–10.5, PowerPC and PPC64 as applicable, Cocoa and Carbon |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |

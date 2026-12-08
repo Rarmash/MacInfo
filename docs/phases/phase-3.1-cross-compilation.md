@@ -1,6 +1,6 @@
 # Phase 3.1 · Apple Silicon cross-compilation experiment
 
-The experiment produced an x86_64 Objective-C probe bundle with a 10.7 Mach-O minimum and ran it through Rosetta. The probe used SDK 27.2 and diagnostically linked a separate ARC object. MacInfo's verified Intel build floor remains **macOS 10.13**. The project still needs its first build against the historical SDK and a separate launch on Lion.
+**Result.** The original Xcode 9.4.1 compiler and linker ran through Rosetta and built MacInfo with minimum 10.7 using their bundled SDK and libarclite. See the [historical SDK result](#historical-sdk-result). The sections above that result describe the earlier diagnostic experiment and the alternatives considered before the official archive was available.
 
 ## Measured results
 
@@ -24,7 +24,7 @@ The probe's strong ARC imports include `objc_autoreleasePoolPush/Pop`, `objc_aut
 4. **Linux container or existing Linux VM.** ARM64 Linux can host a cross-compiler targeting Darwin x86_64. An x86_64 Linux container would need an x86 host or emulation on this Mac. The local Docker engine was offline. Existing UTM machines are Linux guests. Starting those environments would still leave the SDK missing and would not provide a Darwin runtime. Avoid copying SDKs into images and CI caches.
 5. **Intel High Sierra under UTM/QEMU, or physical Intel.** Use an existing or separately approved Intel High Sierra 10.13.6 environment if the extracted tools require their historical host or both native and OSXCross probes fail. UTM/QEMU must emulate Intel on Apple Silicon. A physical Intel Mac can run the original toolchain natively. Neither is required merely to extract the SDK or run the first native probe. [UTM](https://getutm.app/) · [Xcode requirements](https://developer.apple.com/xcode/system-requirements/)
 
-## Resume with the official archive
+## Archive acquisition and initial SDK probe
 
 Apple's download endpoint redirected an unauthenticated request to its authorization page. The missing input is the official **Xcode 9.4.1 (9F2000)** archive, **`Xcode_9.4.1.xip`**, approximately **5.27 GB**. Download it after signing in and save it under `~/Downloads/MacInfo-toolchains/`, outside the checkout. Use the same directory for local extraction and reserve 20 GB for the archive, expanded app and temporary files. [Apple Developer Downloads](https://developer.apple.com/download/all/?q=Xcode%209.4.1) · [Archive size reference](https://theapplewiki.com/wiki/xcode)
 
@@ -47,3 +47,15 @@ If only the ARC driver step fails for missing libarclite, repeat with `PROBE_ARC
 ## Future reuse
 
 The probe and Mach-O/import audit apply to Snow Leopard x86_64. i386 needs the 32-bit SDK libraries and startup objects, an i386-capable assembler/linker and its own runtime/ownership checks. It cannot inherit the x86_64 ARC result. PowerPC 10.4–10.5 needs PowerPC code generation, compatible Apple GCC or historical compiler and cctools/ld, and the corresponding SDK and startup objects. OSXCross lists legacy SDK and PowerPC branches, but neither was built here. Earlier OS X adds separate compiler, loader and AppKit constraints. Automated builds could use a private authorized Apple host and a locally provisioned SDK after checking applicable terms. Public runners, caches and images should contain no proprietary Apple tooling. No platform beyond Phase 3.1 was implemented.
+
+## Historical SDK result
+
+The supplied Xcode 9.4.1 (9F2000) expanded successfully in a separate directory. Apple LLVM 9.1.0 (clang-902.0.39.2) and ld64-351.8 both ran through Rosetta. The SDK reports 10.13. The original driver force-loads its bundled `libarclite_macosx.a`, a 234,464-byte archive. Its injected compatibility code contributes Objective-C runtime imports. The build uses the original archive directly and does not apply the diagnostic ARC bypass.
+
+All original-toolchain probe stages, including the signed AppKit bundle, returned zero through Rosetta. The modern Apple pair could not link the guarded probe with the historical SDK. Its compiler-rt attempted to resolve `__availability_version_check`, which is absent from the SDK. No modern compiler-runtime substitute is required by the original pair.
+
+The original Xcode profile built MacInfo Debug and Release with x86_64 and `LC_VERSION_MIN_MACOSX` 10.7, SDK 10.13 and `LC_UNIXTHREAD`. The loader command list has neither `LC_MAIN` nor chained fixups. Metal and its imported enumeration symbol are weak. Other guarded imports include Objective-C classes for newer formatters and split views, and Core Graphics backing-pixel functions. The verification report records all undefined imports, including the ARC shim's Objective-C dependencies. The MacInfo ZIP contains the ICNS icon and MIT License, and passed round-trip, SHA-256 and ad-hoc signature checks. The `ic07` icon entry provides a historical representation. Finder and Gatekeeper behavior on Lion still need runtime checks.
+
+The standalone model, fixture and live-provider tests passed. On macOS 27.2.1, the Lion-profile app launched as x86_64 under Rosetta, displayed the native Overview and sidebar, exported both summaries, and updated the uptime in the snapshot after Refresh. The actual Lion-through-Sierra loaders, UI and hardware paths remain untested. See the [build guide](../build.md#build-the-lion-candidate).
+
+The Rosetta comparison opened every inspector section on both builds, verified Copy Value, and matched representative processor, memory, graphics, storage and battery readings. The SDK 10.13 build uses the display-name fallback where the SDK 27.2 build can show the localized Retina display name. About showed version 0.3.1 (8). Local Modern XCTest and Legacy Intel tests passed. Regression runs cover [Modern](https://github.com/Rarmash/MacInfo/actions/runs/48111663114), [Legacy Intel](https://github.com/Rarmash/MacInfo/actions/runs/48111663206) and [Big Sur ARM64 and Intel](https://github.com/Rarmash/MacInfo/actions/runs/48111664914).

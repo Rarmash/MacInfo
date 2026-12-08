@@ -1,6 +1,6 @@
 # Phase 3.1 · OS X Lion through macOS Sierra
 
-MacInfo 0.3.1 (build 8) reuses the Objective-C/AppKit implementation. The candidate profile targets **x86_64 OS X 10.7**. The build and archive for that target remain pending. The verified Intel floor remains **macOS 10.13** with Xcode 16.4 and macOS SDK 15.5.
+**Build verified.** MacInfo 0.3.1 (build 8) was built as x86_64 with an OS X 10.7 minimum using the original Xcode 9.4.1 toolchain through Rosetta. See the [cross-compilation report](phase-3.1-cross-compilation.md#historical-sdk-result) for the final evidence. The notes below record the earlier source and toolchain investigation. Historical launch testing remains pending.
 
 ## Toolchain and host
 
@@ -57,7 +57,3 @@ Local Debug and Release builds passed for `modern` and `legacy-intel-local` with
 The downloaded archives passed SHA-256, license and signature verification and their executable architectures, SDK versions and load-command minima matched the profiles.
 
 On macOS 27.2.1 (26B131), the local ARM64 modern app showed the native Liquid Glass toolbar and sidebar in dark appearance, displayed the expected Mac17,9, Apple M5 Pro and 24 GB, and produced the diagnostic export. On the same host, the downloaded Legacy Intel bundle launched as x86_64 under Rosetta. The version and MIT notice appeared in About. Both summaries copied successfully and the snapshot uptime changed after Refresh. The diagnostic report identified the startup APFS volume and three mounted read-only HFS+, FAT32 and ExFAT disk images. The downloaded Big Sur Universal bundle also launched natively on macOS 27.2.1, showed Overview and the sidebar, and produced the diagnostic export. Historical physical devices and the plain split-view branch require separate runtime checks. Big Sur and 10.7–10.15 runtime remain unverified in this phase.
-
-The missing component is the supported Intel High Sierra host with official Xcode 9.4.1 and SDK 10.13. Follow the [build and transfer instructions](../build.md#build-the-lion-candidate), verify the resulting x86_64 artifact, and test that exact artifact on Lion. The final version tag is gated on the historical build criteria.
-
-The [Apple Silicon cross-compilation experiment](phase-3.1-cross-compilation.md) records the Rosetta probe and the SDK extraction path. Its results leave the historical MacInfo build status unchanged.

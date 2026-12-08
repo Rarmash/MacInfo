@@ -8,7 +8,7 @@ The modern and Big Sur profiles use the shared SwiftUI Xcode project, Swift 5 la
 | `big-sur` | 26.5 or 26.6 on supported Tahoe 26.2–26.x | macOS 26.5 | 11.0 |
 | `legacy-intel` | 16.4 | macOS 15.5 | 10.13 (x86_64) |
 | `legacy-intel-local` | 27.x | macOS 27.x | 12.0 (x86_64, local smoke testing) |
-| `legacy-lion` | 9.4.1 on Intel High Sierra 10.13.6 | macOS 10.13 | 10.7 (x86_64, candidate awaiting first build) |
+| `legacy-lion` | 9.4.1, original Intel tools via Rosetta or on Intel High Sierra | macOS 10.13 | 10.7 (x86_64) |
 
 ```sh
 ./scripts/build.sh modern Debug
@@ -86,21 +86,17 @@ The build uses Apple Clang and system frameworks directly. The verification scri
 
 ## Build the Lion candidate
 
-Use an Intel Mac with macOS High Sierra 10.13.6. Download **Xcode 9.4.1 (9F2000)** from [Apple Developer Downloads](https://developer.apple.com/download/all/?q=Xcode%209.4.1) and complete its first launch and license steps on that host. Keep it alongside other Xcode installations and use its unmodified bundled SDK. Clone the public repository or transfer a source-only archive of the same Git commit. Extraction from GitHub without Git metadata is insufficient for the provenance script. Check out the exact candidate commit in the clone. For the Phase 3.1 source changes, use the commands below. If a later revision fixes a historical compiler error, substitute that commit and record it in the runtime log.
+Download **Xcode 9.4.1 (9F2000)** from [Apple Developer Downloads](https://developer.apple.com/download/all/?q=Xcode%209.4.1). On a Mac with Rosetta, expand the XIP outside the repository. Pass the extracted app to the scripts. The profile calls the original Intel Clang directly, which selects the original ld64 and libarclite from the same bundle. It does not launch Xcode or change its global selection. Intel High Sierra 10.13.6 with the same Xcode remains an alternative.
 
 ```sh
-git clone https://github.com/Rarmash/MacInfo.git
-cd MacInfo
-git checkout --detach 8401c2626789ad83479b70b1261b371e2c850bc8
-export DEVELOPER_DIR=/Applications/Xcode-9.4.1.app/Contents/Developer
-xcodebuild -version
-xcrun --sdk macosx10.13 --show-sdk-version
-xcrun --sdk macosx10.13 clang --version
-xcrun --sdk macosx10.13 --find ld
-./scripts/build.sh legacy-lion Debug
-./scripts/build.sh legacy-lion Release
-./scripts/test.sh legacy-lion
+cd ~/Downloads/MacInfo-toolchains/xcode-9.4.1-extracted
+xip --expand ../Xcode_9.4.1.xip
+xcode="$PWD/Xcode.app"
+cd /path/to/MacInfo
+./scripts/build.sh legacy-lion Debug --xcode "$xcode"
+./scripts/build.sh legacy-lion Release --xcode "$xcode"
+./scripts/test.sh legacy-lion --xcode "$xcode"
 ./scripts/package.sh legacy-lion
 ```
 
-Set `DEVELOPER_DIR` in a dedicated shell. The build uses a separate output tree and checks the linked minimum with `otool`, including weak Metal linkage, and reports undefined imports with `nm`. Transfer the ZIP, SHA-256 file and verification report from `build/legacy-lion/dist/` plus the build reports from `build/legacy-lion/reports/`. Check the hash before unpacking. Inspect the minimum and imports, open the exact archive on Intel Lion and later available systems, and record OS build, architecture, signature behavior and results independently. On each launch host exercise resizing, sidebar navigation, About, Command-R, Copy Value and both summary exports. Compare hardware and filesystem readings to native tools and record missing-data states. Older macOS can have different Gatekeeper and ad-hoc signature rules. See the [Phase 3.1 report](phases/phase-3.1.md).
+The build uses a separate output tree and checks the linked minimum with `otool`, including weak Metal linkage, and reports undefined imports with `nm`. Transfer the ZIP, SHA-256 file and verification report from `build/legacy-lion/dist/` plus the build reports from `build/legacy-lion/reports/`. Check the hash before unpacking. Inspect the minimum and imports, open the exact archive on Intel Lion and later available systems, and record OS build, architecture, signature behavior and results independently. On each launch host exercise resizing, sidebar navigation, About, Command-R, Copy Value and both summary exports. Compare hardware and filesystem readings to native tools and record missing-data states. Older macOS can have different Gatekeeper and ad-hoc signature rules. See the [Phase 3.1 report](phases/phase-3.1.md).
