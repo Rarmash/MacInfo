@@ -1,31 +1,35 @@
 # Build and inspect MacInfo
 
-The standard build uses Xcode 27.2 and macOS SDK 27.2. Open the shared MacInfo scheme in `platforms/modern-macos/MacInfo.xcodeproj` or use the build script from the repository root.
+Both profiles use the shared MacInfo Xcode project, Swift 5 language mode and arm64 plus x86_64. The project can be opened in Xcode. Its default deployment target is macOS 12.0. The profile scripts set the app target explicitly and leave the XCTest target at macOS 14.0 for the installed XCTest libraries.
+
+| Profile | Full Xcode | Bundled SDK | App deployment target |
+| --- | --- | --- | --- |
+| `modern` | 27.x | macOS 27.x | 12.0 |
+| `big-sur` | 26.5 or 26.6 on supported Tahoe 26.2–26.x | macOS 26.5 | 11.0 |
 
 ```sh
-./scripts/build.sh Debug
-./scripts/build.sh Release
-xcodebuild -project platforms/modern-macos/MacInfo.xcodeproj -scheme MacInfo \
-  -destination 'platform=macOS,arch=arm64' -derivedDataPath build test
+./scripts/build.sh modern Debug
+./scripts/build.sh modern Release
+./scripts/test.sh modern
+./scripts/verify.sh modern Release
 ```
 
-The build script uses the selected Xcode and builds both arm64 and x86_64. The app deployment target is macOS 12.0. The test target has a separate macOS 14.0 minimum because this Xcode links XCTest and its Swift support library built for macOS 14. It is not shipped with MacInfo.
+The optional `--xcode /path/to/Xcode.app` accepts an app bundle or its Developer directory. An equivalent invocation sets `DEVELOPER_DIR` for one command. With neither, the scripts read the active Xcode. Build and test reject an incompatible Xcode, SDK, deployment range or architecture. Neither changes the active Xcode. The selected installation supplies its own macOS SDK and compilers. `./scripts/build.sh Debug` still selects the modern profile.
+
+Per profile, `build/<profile>/DerivedData/Build/Products/<configuration>/MacInfo.app` is the build artifact. Tests use `build/<profile>/TestDerivedData` so they cannot replace a verified Debug artifact. Reports under `build/<profile>/reports/` identify the source commit, dirty state, toolchain, SDK, Mach-O minimum and SDK per slice, architectures, dynamic dependencies, assets, signature and binary hashes. The Debug report also inspects its code dylib when Xcode emits one. Run `verify.sh` after building or alongside a copied artifact and its provenance in the expected directory layout. Verification uses the host's available Apple inspection tools and does not need the original compiler.
+
+## Continue Big Sur validation
+
+On an available Mac or guest running supported **macOS Tahoe 26.2–26.x**, obtain the full **Xcode 26.6 (17F113)** from [Apple Developer Downloads](https://developer.apple.com/download/all/). Expand it on that host and complete Xcode's first-launch setup, keeping it alongside any existing Xcode. Apple's host matrix ends at Tahoe for this toolchain. The CLT SDK 26.5 on the Golden Gate development Mac is useful for source analysis. [Apple Xcode requirements](https://developer.apple.com/xcode/system-requirements/)
 
 ```sh
-app=build/Build/Products/Release/MacInfo.app
-binary="$app/Contents/MacOS/MacInfo"
-lipo -archs "$binary"
-xcrun vtool -show-build "$binary"
-otool -L "$binary"
-xcrun dyld_info -imports "$binary"
-plutil -p "$app/Contents/Info.plist"
-codesign --verify --strict "$app"
+DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer ./scripts/build.sh big-sur
+./scripts/test.sh big-sur --xcode /Applications/Xcode_26.6.app
+./scripts/verify.sh big-sur Release
 ```
 
-Use a dedicated derived-data directory when auditing a different compatible SDK or deployment target. For example, add `-derivedDataPath build/audit-13 MACOSX_DEPLOYMENT_TARGET=13.0` to an `xcodebuild build` invocation with the MacInfo scheme and `-destination 'generic/platform=macOS' ONLY_ACTIVE_ARCH=NO`.
+Copy the signed app as a bundle to an actual Big Sur installation. Test the arm64 and x86_64 slices on appropriate hardware, then compare the same artifact with the modern build on Tahoe and Golden Gate. Check launch, Swift runtime loading, clipboard actions, app icon, Liquid Glass on newer macOS, and the [manual validation plan](compatibility/manual-testing.md). Retain separate artifacts until this evidence can support a decision about a single release build.
 
-## Big Sur follow-up
+## CI jobs
 
-Apple lists Big Sur deployment for Xcode 26 and Monterey as the floor for Xcode 27. Xcode 26.5 is an official candidate on a supported Tahoe build host. Apple's host range for Xcode 26.5 ends at Tahoe 26.x, so do not assume it runs on Golden Gate. A second Xcode can be selected per command with `DEVELOPER_DIR=/path/to/Xcode-26.5.app/Contents/Developer`. Check the selected SDK's deployment range before using it. See [Apple's Xcode system requirements](https://developer.apple.com/xcode/system-requirements/).
-
-After a source audit against that SDK, a candidate Big Sur configuration can reuse the same project and select macOS 11 through build settings, with separate derived data and, if needed, an older XCTest toolchain. Check Foundation format styles, text selection, symbol rendering, task lifecycle modifiers and the IOKit default port constant for Big Sur fallback work. Verify Swift runtime back-deployment and both Mach-O slices. This recipe requires the full, matching Xcode installation on a supported host. The existing CLT SDK 26.5 was useful for a [source-only Big Sur audit](phases/phase-2.md). Its presence does not provide a matching Xcode 26 toolchain or validate the runtime.
+The local commands form the job interface. As of the Phase 2.1 audit, GitHub publishes `xcode-27` with Xcode 27.2 at `/Applications/Xcode_27.2.app` for the modern ARM job and `macos-26` for an ARM build with Xcode 26.6 at `/Applications/Xcode_26.6.app`. Confirm the image's pinned Xcode path again when implementing a workflow. A runner build validates compilation and the runner's OS only. A Big Sur runtime job needs separate provisioned hardware. [Runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [Xcode 27 image](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md) · [Tahoe image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)

@@ -10,7 +10,7 @@ enum MacInfoEntryPoint {
         if #available(macOS 13, *) {
             MacInfoApp.main()
         } else {
-            MontereyApp.main()
+            LegacyMacInfoApp.main()
         }
     }
 }
@@ -26,7 +26,7 @@ struct MacInfoApp: App {
     }
 }
 
-private struct MontereyApp: App {
+private struct LegacyMacInfoApp: App {
     @StateObject private var inspector = Inspector(provider: SystemProvider())
 
     var body: some Scene {
@@ -44,7 +44,7 @@ private struct InspectorWindowContent: View {
     var body: some View {
         InspectorView(inspector: inspector)
             .frame(minWidth: 530, minHeight: 360)
-            .task { inspector.loadIfNeeded() }
+            .onAppear { inspector.loadIfNeeded() }
     }
 }
 
@@ -230,10 +230,7 @@ struct InspectorView: View {
     private func modelHeader(_ model: ModelIdentity) -> some View {
         HStack(spacing: 20) {
             if let name = SymbolFallback.resolve(model.symbol, fallback: "desktopcomputer", isAvailable: isSymbolAvailable) {
-                Image(systemName: name)
-                    .font(.system(size: 44))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(.secondary)
+                secondaryStyle(modelSymbol(name))
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -241,7 +238,7 @@ struct InspectorView: View {
                     .font(.largeTitle.bold())
                     .fixedSize(horizontal: false, vertical: true)
                 if let subtitle = model.subtitle {
-                    Text(subtitle).foregroundStyle(.secondary)
+                    secondaryStyle(Text(subtitle))
                 }
             }
         }
@@ -256,7 +253,7 @@ struct InspectorView: View {
         ProgressView(value: capacity.usedFraction) {
             Text("Storage in use")
         }
-        .accessibilityValue(Text(capacity.usedFraction.formatted(.percent.precision(.fractionLength(0)))))
+        .accessibilityValue(Text(Format.percent(capacity.usedFraction)))
     }
 
     private func readingRow(_ field: Field, category: InspectorCategory) -> some View {
@@ -295,7 +292,7 @@ struct InspectorView: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             readingLabel(field)
             Spacer(minLength: 0)
-            readingValue(field).foregroundStyle(.secondary)
+            secondaryStyle(readingValue(field))
         }
     }
 
@@ -304,11 +301,37 @@ struct InspectorView: View {
     }
 
     private func readingValue(_ field: Field) -> some View {
-        Text(field.reading.displayText)
-            .textSelection(.enabled)
+        readingText(field.reading.displayText)
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.trailing)
             .layoutPriority(1)
+    }
+
+    @ViewBuilder
+    private func readingText(_ value: String) -> some View {
+        if #available(macOS 12, *) {
+            Text(value).textSelection(.enabled)
+        } else {
+            Text(value)
+        }
+    }
+
+    @ViewBuilder
+    private func modelSymbol(_ symbol: String) -> some View {
+        if #available(macOS 12, *) {
+            Image(systemName: symbol).symbolRenderingMode(.hierarchical).font(.system(size: 44))
+        } else {
+            Image(systemName: symbol).font(.system(size: 44))
+        }
+    }
+
+    @ViewBuilder
+    private func secondaryStyle<Content: View>(_ content: Content) -> some View {
+        if #available(macOS 12, *) {
+            content.foregroundStyle(.secondary)
+        } else {
+            content.foregroundColor(.secondary)
+        }
     }
 }
 

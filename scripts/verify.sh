@@ -1,0 +1,91 @@
+#!/bin/sh
+set -eu
+. "$(dirname -- "$0")/profile.sh"
+[ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [modern|big-sur] [Debug|Release]"
+select_profile "${1:-modern}" "${2:-Release}"
+plist="$app/Contents/Info.plist"
+provenance="$reports/$configuration-build.txt"
+[ -f "$plist" ] || fail "Missing $profile $configuration application bundle. Run scripts/build.sh $profile $configuration."
+[ -f "$provenance" ] || fail "Missing build provenance. Run scripts/build.sh $profile $configuration."
+plutil -lint "$plist" >/dev/null
+plist_field() { plutil -extract "$1" raw -o - "$plist"; }
+record() { sed -n "s/^$1=//p" "$provenance"; }
+
+bundle_id=$(plist_field CFBundleIdentifier)
+version=$(plist_field CFBundleShortVersionString)
+build=$(plist_field CFBundleVersion)
+executable=$(plist_field CFBundleExecutable)
+minimum=$(plist_field LSMinimumSystemVersion)
+sdk=$(record sdk)
+[ "$bundle_id" = org.macinfo.MacInfo ] && [ "$executable" = MacInfo ] &&
+    [ "$(plist_field CFBundlePackageType)" = APPL ] || fail "Unexpected application identity."
+printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || fail "Invalid CFBundleShortVersionString."
+printf '%s\n' "$build" | grep -Eq '^[0-9]+$' || fail "Invalid CFBundleVersion."
+[ "$(record profile)" = "$profile" ] && [ "$(record configuration)" = "$configuration" ] &&
+    [ "$(record deployment)" = "$deployment" ] || fail "Build provenance does not match this profile."
+same_version "$minimum" "$deployment" || fail "Unexpected Info.plist minimum: $minimum, expected $deployment."
+[ "$(plist_field DTXcodeBuild)" = "$(record xcode_build)" ] || fail "Xcode build does not match provenance."
+[ "$(plist_field DTSDKName)" = "macosx$sdk" ] || fail "SDK name does not match provenance."
+[ -s "$app/Contents/Resources/AppIcon.icns" ] && [ -s "$app/Contents/Resources/Assets.car" ] &&
+    [ "$(plist_field CFBundleIconFile)" = AppIcon ] || fail "Missing application icon or asset catalog."
+binary="$app/Contents/MacOS/$executable"
+[ -x "$binary" ] || fail "Missing executable."
+[ "$(binary_hash "$binary")" = "$(record binary_sha256)" ] ||
+    fail "Executable differs from the recorded build. Rebuild this profile and configuration."
+debug_binary="$app/Contents/MacOS/MacInfo.debug.dylib"
+debug_hash=$(record debug_dylib_sha256)
+if [ -f "$debug_binary" ]; then
+    [ "$configuration" = Debug ] && [ "$(binary_hash "$debug_binary")" = "$debug_hash" ] ||
+        fail "Debug dylib differs from the recorded build."
+elif [ -n "$debug_hash" ]; then
+    fail "Recorded Debug dylib is missing."
+fi
+
+read_architectures() {
+    found=$(lipo -archs "$1") || fail "Could not read Mach-O architectures."
+    case "$found" in
+        'arm64 x86_64'|'x86_64 arm64') printf '%s\n' "$found" ;;
+        *) fail "Expected exactly arm64 and x86_64. Found $found." ;;
+    esac
+}
+architectures=$(read_architectures "$binary")
+codesign --verify --strict --all-architectures "$app" || fail "Signature verification failed."
+
+verify_macho() {
+    artifact=$1
+    printf '\n%s\n' "$(basename "$artifact")"
+    for slice in arm64 x86_64; do
+        load=$(xcrun vtool -arch "$slice" -show-build "$artifact")
+        platform=$(printf '%s\n' "$load" | awk '$1 == "platform" {print $2}')
+        minos=$(printf '%s\n' "$load" | awk '$1 == "minos" {print $2}')
+        slice_sdk=$(printf '%s\n' "$load" | awk '$1 == "sdk" {print $2}')
+        [ "$platform" = MACOS ] && [ -n "$minos" ] && same_version "$minos" "$deployment" ||
+            fail "$slice has unexpected Mach-O platform or minimum: $platform $minos."
+        [ -n "$slice_sdk" ] && same_version "$slice_sdk" "$sdk" ||
+            fail "$slice has unexpected Mach-O SDK: $slice_sdk, expected $sdk."
+        printf '\n%s: macOS minimum %s, SDK %s\n' "$slice" "$minos" "$slice_sdk"
+        dependencies=$(otool -arch "$slice" -L "$artifact" | sed '1d')
+        [ -n "$dependencies" ] || fail "Unable to read dynamic dependencies for $slice."
+        if printf '%s\n' "$dependencies" | grep -Eq 'XCTest|^[[:space:]]*/(Applications|Library|Users)/'; then
+            fail "Unexpected development dependency in $(basename "$artifact") ($slice)."
+        fi
+        printf '%s\n' "$dependencies"
+    done
+}
+report=$(mktemp "$reports/.verify.XXXXXX")
+trap 'rm -f -- "$report"' EXIT
+{
+    cat "$provenance"
+    printf 'bundle_id=%s\nversion=%s\nbuild=%s\nexecutable=%s\nplist_minimum=%s\narchitectures=%s\n' \
+        "$bundle_id" "$version" "$build" "$executable" "$minimum" "$architectures"
+    printf 'resources=AppIcon.icns Assets.car\nsignature=verified\n'
+    verify_macho "$binary"
+    if [ -f "$debug_binary" ]; then
+        read_architectures "$debug_binary" >/dev/null
+        verify_macho "$debug_binary"
+    fi
+} > "$report"
+mv -f -- "$report" "$reports/$configuration-verify.txt"
+printf '%s %s: MacInfo %s (%s), %s, macOS %s, SDK %s; signature verified\n' \
+    "$profile" "$configuration" "$version" "$build" "$architectures" "$minimum" "$sdk"
+printf 'Report: %s\n' "$reports/$configuration-verify.txt"

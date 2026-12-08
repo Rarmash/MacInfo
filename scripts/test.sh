@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+. "$(dirname -- "$0")/profile.sh"
+build_arguments Debug "$@"
+[ "$configuration" = Debug ] || fail "The shared XCTest scheme uses Debug."
+select_toolchain
+xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
+    -configuration Debug -destination "platform=macOS,arch=$(uname -m)" \
+    -derivedDataPath "$root/build/$profile/TestDerivedData" MACINFO_DEPLOYMENT_TARGET="$deployment" \
+    'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO test

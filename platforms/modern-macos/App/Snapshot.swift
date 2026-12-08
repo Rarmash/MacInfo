@@ -134,11 +134,30 @@ protocol SnapshotProvider: Sendable {
 
 enum Format {
     static func memory(_ bytes: UInt64) -> String {
-        bytes.formatted(.byteCount(style: .memory))
+        if #available(macOS 12, *) { return bytes.formatted(.byteCount(style: .memory)) }
+        return LegacyFormat.bytes(Int64(clamping: bytes), style: .memory)
     }
 
     static func storage(_ bytes: Int64) -> String {
-        bytes.formatted(.byteCount(style: .file))
+        if #available(macOS 12, *) { return bytes.formatted(.byteCount(style: .file)) }
+        return LegacyFormat.bytes(bytes, style: .file)
+    }
+
+    static func decimal(_ value: Double) -> String {
+        if #available(macOS 12, *) { return value.formatted() }
+        return LegacyFormat.number(value, style: .decimal, fractionDigits: 3)
+    }
+
+    static func clock(_ gigahertz: Double) -> String {
+        if #available(macOS 12, *) {
+            return gigahertz.formatted(.number.precision(.fractionLength(0...3)))
+        }
+        return LegacyFormat.number(gigahertz, style: .decimal, fractionDigits: 3)
+    }
+
+    static func percent(_ fraction: Double) -> String {
+        if #available(macOS 12, *) { return fraction.formatted(.percent.precision(.fractionLength(0))) }
+        return LegacyFormat.number(fraction, style: .percent, fractionDigits: 0)
     }
 
     static func uptime(_ seconds: TimeInterval) -> String {
@@ -146,5 +165,21 @@ enum Format {
         formatter.allowedUnits = [.day, .hour, .minute, .second]
         formatter.unitsStyle = .abbreviated
         return formatter.string(from: seconds) ?? "Unavailable"
+    }
+}
+
+enum LegacyFormat {
+    static func bytes(_ value: Int64, style: ByteCountFormatter.CountStyle) -> String {
+        ByteCountFormatter.string(fromByteCount: value, countStyle: style)
+    }
+
+    static func number(_ value: Double, style: NumberFormatter.Style, fractionDigits: Int,
+                       locale: Locale = .current) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.numberStyle = style
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = fractionDigits
+        return formatter.string(from: NSNumber(value: value)) ?? "Unavailable"
     }
 }

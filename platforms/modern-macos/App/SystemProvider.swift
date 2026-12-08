@@ -53,7 +53,7 @@ struct SystemProvider: SnapshotProvider {
             Field("Physical cores", sysctlInteger("hw.physicalcpu").map(String.init)),
             Field("Logical cores", sysctlInteger("hw.logicalcpu").map(String.init)),
             Field("Reported maximum CPU frequency", architecture == "ARM64" ? .unavailable : Reading(sysctlInteger("hw.cpufrequency").flatMap {
-                $0 > 0 ? (Double($0) / 1_000_000_000).formatted(.number.precision(.fractionLength(0...3))) + " GHz" : nil
+                $0 > 0 ? Format.clock(Double($0) / 1_000_000_000) + " GHz" : nil
             }), optional: true),
             Field("CPU features", features.joined(separator: ", "), optional: true),
             Field("Hyper-Threading", architecture == "x86-64"

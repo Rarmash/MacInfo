@@ -17,6 +17,18 @@ final class SnapshotTests: XCTestCase {
         XCTAssertNotEqual(Format.uptime(0), "Unavailable")
     }
 
+    func testBigSurFormattersPreserveMeaning() {
+        let english = Locale(identifier: "en_US")
+        let french = Locale(identifier: "fr_FR")
+        XCTAssertEqual(LegacyFormat.number(0.874, style: .percent, fractionDigits: 0, locale: english), "87%")
+        XCTAssertEqual(LegacyFormat.number(2.3754, style: .decimal, fractionDigits: 3, locale: french), "2,375")
+        let bytes: Int64 = 1_073_741_824
+        XCTAssertEqual(LegacyFormat.bytes(bytes, style: .memory),
+                       ByteCountFormatter.string(fromByteCount: bytes, countStyle: .memory))
+        XCTAssertEqual(LegacyFormat.bytes(bytes, style: .file),
+                       ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
+    }
+
     func testSysctlFailure() {
         XCTAssertThrowsError(try readSysctl("macinfo.nonexistent.test.key")) { error in
             XCTAssertEqual(error as? SysctlError, .system(ENOENT))

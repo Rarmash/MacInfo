@@ -142,7 +142,13 @@ extension SystemProvider {
         let title = "Physical block devices"
         guard let session else { return [group(title, [Field("Disk Arbitration session", .failed("Session unavailable"))])] }
         var iterator: io_iterator_t = 0
-        let status = IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(kIOMediaClass), &iterator)
+        let mainPort: mach_port_t
+        if #available(macOS 12, *) {
+            mainPort = kIOMainPortDefault
+        } else {
+            mainPort = kIOMasterPortDefault
+        }
+        let status = IOServiceGetMatchingServices(mainPort, IOServiceMatching(kIOMediaClass), &iterator)
         guard status == KERN_SUCCESS else { return [group(title, [Field("Enumeration", .failed("IOKit status \(status)"))])] }
         defer { IOObjectRelease(iterator) }
         var devices: [HardwareGroup] = []
@@ -197,8 +203,8 @@ struct DisplayModeReading {
             Field("Connection", builtIn ? "Built-in" : "External or virtual"),
             Field("Logical mode resolution", logical),
             Field("Backing resolution", backing),
-            Field("Backing scale", screen.map { $0.scale.formatted() + "×" }, optional: true),
-            Field("Reported mode refresh rate", refreshRate.flatMap { $0 > 0 ? $0.formatted() + " Hz" : nil }),
+            Field("Backing scale", screen.map { Format.decimal($0.scale) + "×" }, optional: true),
+            Field("Reported mode refresh rate", refreshRate.flatMap { $0 > 0 ? Format.decimal($0) + " Hz" : nil }),
             Field("Main display", main ? "Yes" : "No"),
             Field("Extended dynamic range (EDR)", screen.map { $0.supportsEDR ? "Supported" : "Not supported" }, optional: true)
         ], diagnostics: [Field("Core Graphics display ID", String(id))])
@@ -267,6 +273,6 @@ enum BatteryValues {
     }
 
     private static func percent(_ value: Int, of total: Int) -> String {
-        (Double(value) / Double(total)).formatted(.percent.precision(.fractionLength(0)))
+        Format.percent(Double(value) / Double(total))
     }
 }

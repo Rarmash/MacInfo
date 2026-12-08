@@ -8,3 +8,4 @@
 - Use Codex context and limits economically. Avoid rereading large files without a concrete reason.
 - Keep changes within the approved phase. Later phases and historical packaging require separate approval.
 - Obtain approval before altering global system settings, publishing, pushing to a remote or creating releases.
+- Keep toolchain selection command-local with DEVELOPER_DIR. Use separate profile build and test outputs and record source, build, runtime, functionality and UI evidence separately.

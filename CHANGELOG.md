@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Added isolated modern and Big Sur build profiles and per-slice artifact verification.
+- Added native Big Sur fallbacks for SwiftUI presentation, formatting and the IOKit default port.
+- Verified source compatibility at macOS 11 with SDK 26.5. The modern build retains its 12.0 minimum.
+
 ## 0.2.0
 
 - Lowered the application deployment target to macOS 12.0 in a single Universal Binary.
