@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Hardened allocation size calculations for the historical Intel profiles.
+- Compared and retained the three Intel profiles and documented historical runtime validation and prospective PowerPC tools.
+
 ## 0.3.2
 
 - Added the Snow Leopard Intel Universal build with a 10.6 minimum on i386 and x86_64.

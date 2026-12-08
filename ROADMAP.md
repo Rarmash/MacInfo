@@ -12,6 +12,7 @@
 | 3.0 | Separate Objective-C and AppKit implementation for Intel macOS 10.13–10.15 |
 | 3.1 | OS X 10.7–macOS 10.12 adaptations and verified 10.7 build profile. Historical runtime evidence pending. |
 | 3.2 | Snow Leopard Intel Universal build (i386 and x86_64). Historical runtime checks pending. |
+| 3.3 | Intel profile consolidation and historical runtime protocol |
 | 4 | OS X 10.0–10.5, PowerPC and PPC64 as applicable, Cocoa and Carbon |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |
