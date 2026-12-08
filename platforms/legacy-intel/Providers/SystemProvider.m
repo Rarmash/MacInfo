@@ -50,14 +50,19 @@ static MIReading *SysReading(NSString *label, NSString *key, BOOL string) {
 
 static NSNumber *Number(NSString *key) { int error = 0; return Sysctl(key, NO, &error); }
 static NSString *String(NSString *key) { int error = 0; return Sysctl(key, YES, &error); }
-static NSString *Bytes(NSNumber *value, BOOL memory) { return value ? MIBytes(value.unsignedLongLongValue, memory) : nil; }
+static NSString *Bytes(NSNumber *value, BOOL memory) { return [value isKindOfClass:NSNumber.class] ? MIBytes(value.unsignedLongLongValue, memory) : nil; }
 static NSString *YesNo(BOOL value) { return value ? @"Yes" : @"No"; }
+
+static NSNumber *AllocationBytes(uint64_t blocks, uint64_t blockSize) {
+    if (!blockSize || blocks > UINT64_MAX / blockSize) return nil;
+    return @(blocks * blockSize);
+}
 
 static NSDictionary *Volume(NSString *path) {
     struct statfs info;
     if (statfs(path.fileSystemRepresentation, &info) != 0) return nil;
-    return @{@"fileSystem": @(info.f_fstypename), @"local": @((info.f_flags & MNT_LOCAL) != 0), @"total": @((uint64_t)info.f_blocks * info.f_bsize),
-             @"free": @((uint64_t)info.f_bavail * info.f_bsize)};
+    return @{@"fileSystem": @(info.f_fstypename), @"local": @((info.f_flags & MNT_LOCAL) != 0), @"total": AllocationBytes(info.f_blocks, info.f_bsize) ?: [NSNull null],
+             @"free": AllocationBytes(info.f_bavail, info.f_bsize) ?: [NSNull null]};
 }
 
 static NSArray *Memory(void) {
@@ -307,7 +312,7 @@ static NSArray *Power(void) {
         IOReturn status = IOPMCopyBatteryInfo(MACH_PORT_NULL, &batteryInfo);
         NSArray *details = MITransferCF(batteryInfo);
         if (status == kIOReturnSuccess) {
-            [rows addObject:MIValue(@"Cycle count", details.count == 1 ? [(NSDictionary *)details.firstObject objectForKey:@kIOBatteryCycleCountKey] : nil)];
+            [rows addObject:MIValue(@"Cycle count", details.count == 1 ? [(NSDictionary *)[details objectAtIndex:0] objectForKey:@kIOBatteryCycleCountKey] : nil)];
         } else if (status == kIOReturnUnsupported) {
             [rows addObject:MIValue(@"Cycle count", nil)];
         } else [rows addObject:MIStatus(@"Cycle count", MIError, [NSString stringWithFormat:@"IOKit error %d", status])];
