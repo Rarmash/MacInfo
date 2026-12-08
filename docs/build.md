@@ -30,11 +30,11 @@ DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer ./scripts/build.sh
 
 Copy the signed app as a bundle to an actual Big Sur installation. Test the arm64 and x86_64 slices on appropriate hardware, then compare the same artifact with the modern build on Tahoe and Golden Gate. Check launch, Swift runtime loading, clipboard actions, app icon, Liquid Glass on newer macOS, and the [manual validation plan](compatibility/manual-testing.md). Retain separate artifacts until this evidence can support a decision about a single release build.
 
-## First CI run
+## Run CI and retrieve artifacts
 
 The [Big Sur workflow](../.github/workflows/big-sur.yml) uses standard ARM64 `macos-26` and x86_64 `macos-26-intel` runners. It pins Xcode 26.6 (17F113) at `/Applications/Xcode_26.6.app`, SDK 26.5, and checks host architecture. Both jobs build and verify both slices and run XCTest natively. ARM64 supplies the canonical ZIP. Each host uploads its own evidence. [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [ARM image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) · [Intel image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)
 
-Land the reviewed changes in the default branch `master` before the first manual dispatch. Suggested commit title is `ci: verify Big Sur builds on Apple Silicon and Intel`. Then run:
+The workflow is published on `master`. The [first run](https://github.com/Rarmash/MacInfo/actions/runs/48012882213) verified both jobs. To dispatch a new run and retrieve the artifact:
 
 ```sh
 gh workflow run big-sur.yml --ref master

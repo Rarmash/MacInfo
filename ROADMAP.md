@@ -7,7 +7,7 @@
 | 1.1 | Modern macOS polish, diagnostics, runtime and interface validation, Phase 2 compatibility review |
 | 2 | macOS 12–15 back deployment in the shared app. Big Sur remains a toolchain and runtime validation follow-up. |
 | 2.1 | Multi-toolchain build profiles, artifact verification and Big Sur source fallbacks. Big Sur build and runtime verification remain open. |
-| 2.2 | Manual ARM64 and Intel CI, artifact packaging and evidence. First Big Sur CI run and runtime checks remain pending. |
+| 2.2 | Manual ARM64 and Intel CI, artifact packaging and evidence. Big Sur build verified in CI. Runtime checks on macOS 11 remain open. |
 | 3 | OS X 10.6 through macOS 10.15, 32-bit and 64-bit Intel as applicable, AppKit and Objective-C |
 | 4 | OS X 10.0–10.5, PowerPC and PPC64 as applicable, Cocoa and Carbon |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |

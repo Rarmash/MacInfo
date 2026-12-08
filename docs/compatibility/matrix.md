@@ -1,19 +1,20 @@
 # Compatibility matrix
 
-Evidence below is for MacInfo 0.2.2 unless otherwise stated.
+Evidence below is for MacInfo 0.2.2 unless otherwise stated. The Big Sur profile uses Xcode 26.6 and SDK 26.5. See [CI run 48012882213](https://github.com/Rarmash/MacInfo/actions/runs/48012882213).
 
 | OS and hardware | Architecture | Build | Runtime | Functionality | Interface |
 | --- | --- | --- | --- | --- | --- |
-| macOS 27.2.1 (26B131), M5 Pro | arm64 | Build verified | Runtime verified | Functional verified for live collection, refresh and both exports | UI verified for the modern light layout and navigation |
-| macOS 27.2.1 (26B131), M5 Pro via Rosetta | x86_64 | Build verified | Runtime verified | Functional verified for live collection, summary and architecture detection | UI verified for Overview and Processor |
+| macOS 27.2.1 (26B131), M5 Pro | arm64 | Build verified | Runtime verified | Functional verified for live collection, refresh and both exports | UI verified for the modern light layout and navigation in both profiles |
+| macOS 27.2.1 (26B131), M5 Pro via Rosetta | x86_64 | Build verified | Runtime verified | Functional verified for live collection, summary and architecture detection | UI verified for Overview and Processor in both profiles |
 | Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 27 on physical Intel | x86_64 | Unsupported | Unsupported | Unsupported | Unsupported |
+| macOS 26.7.2 ARM / 26.6.1 Intel on GitHub runners | arm64 and x86_64 respectively | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for the 16 XCTest cases per runner | Not tested |
 | macOS 26 Tahoe | arm64 and x86_64 on [eligible hardware](https://support.apple.com/en-la/122867) | Build verified | Not tested | Not tested | Not tested |
 | macOS 15 Sequoia | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 14 Sonoma | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 13 Ventura | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 12 Monterey | arm64 and x86_64 | Build verified at minimum 12.0 | Not tested | Not tested | Not tested on Monterey. Layout branch previously inspected on macOS 27 with 0.2.0. |
-| macOS 11 Big Sur | arm64 and x86_64 | Source compatibility verified with SDK 26.5. Xcode 26.6 workflow prepared locally. First build pending. The modern artifact requires 12.0. | Not tested | Not tested | Not tested |
+| macOS 11 Big Sur | arm64 and x86_64 | Source compatibility verified. Build verified at minimum 11.0 on both slices through CI. | Not tested | Not tested | Not tested |
 
 **Source compatibility verified** means source-only type checking succeeded at the specified target. **Build verified** means both appropriate slices were compiled and linked with the required minimum or earlier. **Runtime verified** means a launch on the listed system. **Functional verified** and **UI verified** apply only to the workflows and appearance explicitly exercised there. **Partially supported** is reserved for a verified runtime with a major category or workflow missing on that configuration. **Planned** means future work. **Unsupported** applies to an excluded OS/hardware or to a bundle that cannot target it. **Not tested** means no matching evidence. Tests run on a newer host provide build and host evidence only.
 
