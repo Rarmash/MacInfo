@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+- Added the Snow Leopard Intel Universal build with a 10.6 minimum on i386 and x86_64.
+- Added shared-source MRC ownership, cell-based AppKit tables for Snow Leopard, and compatibility checks for the fragile i386 ABI.
+- Distinguished 32-bit process architecture from hardware capabilities and used filesystem flags for local volume detection.
+- Verified the x86_64 launch on macOS 27 via Rosetta. Historic macOS and i386 launch checks remain pending.
+
 ## 0.3.1
 
 - Added an x86-64 Lion profile using the existing Objective-C/AppKit sources.

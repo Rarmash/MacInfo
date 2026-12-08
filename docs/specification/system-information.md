@@ -20,3 +20,6 @@ A normal report includes applicable readings and readable failure messages. A di
 ### Historical Intel availability
 
 The Objective-C provider can expose a system version description when the numeric Foundation API is absent. On systems without compressed memory or Metal, those readings are inapplicable. If the OS supports a reading but the provider lacks a compatible API or the expected fields, the reading is unavailable. The logical display mode remains independent of the backing-pixel dimensions. CGL renderer enumeration is independent of Metal and counts renderers separately from displays and physical GPUs. Local storage allocation applies to HFS+, APFS, FAT, ExFAT and other filesystem types that the host mounts and reports through native APIs.
+
+
+For the Snow Leopard Intel profile, the process architecture can be i386 or x86-64. The Intel hardware capability is read independently of pointer width. The i386 slice excludes Metal. On Snow Leopard both slices use the CGL path and do not query renderer video memory in megabytes. Non-Retina screens can report 1× when AppKit identifies the screen. Local mount classification uses the native filesystem flags. Storage and memory figures use 64-bit arithmetic on both slices.

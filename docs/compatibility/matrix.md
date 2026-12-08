@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-Evidence below includes regression checks of MacInfo 0.3.1 build 8. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. Legacy Intel uses Xcode 16.4 and SDK 15.5 with a minimum macOS 10.13. The separate Lion profile uses Xcode 9.4.1 and SDK 10.13 with minimum 10.7. Phase 3.1 build findings are tracked in the [Phase 3.1 report](../phases/phase-3.1.md).
+Evidence includes the MacInfo 0.3.2 build 9 [Snow Leopard profile](../phases/phase-3.2.md) and prior profile checks. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. Legacy Intel uses Xcode 16.4 and SDK 15.5 with a minimum macOS 10.13. The separate Lion profile uses Xcode 9.4.1 and SDK 10.13 with minimum 10.7. Phase 3.1 build findings are tracked in the [Phase 3.1 report](../phases/phase-3.1.md).
 
 | OS and hardware | Architecture | Build | Runtime | Functionality | Interface |
 | --- | --- | --- | --- | --- | --- |
@@ -11,6 +11,8 @@ Evidence below includes regression checks of MacInfo 0.3.1 build 8. The modern p
 | macOS 15.7.9 Intel runner, Legacy Intel | x86_64 | Build verified | Runtime verified in the standalone provider tests | Functional verified for fixture and live-provider tests | Not tested |
 | macOS 10.13–10.15, Legacy Intel | x86_64 | Build verified with minimum 10.13 | Not tested | Not tested | Not tested |
 | macOS 27.2.1, Lion-profile bundle via Rosetta | x86_64 | Build verified with minimum 10.7 | Runtime verified on 27.2.1 | Standalone tests, refresh and summary export | Native AppKit smoke test |
+| Mac OS X 10.6 Snow Leopard (Intel) | i386 and x86_64 | Both slices verified with minimum 10.6 and SDK 10.13 | Not tested | Not tested | Not tested |
+| macOS 27.2.1, Snow Leopard-profile bundle via Rosetta | x86_64 | Build verified with minimum 10.6 | Runtime verified on 27.2.1 | Standalone tests, seven sections, refresh, Copy Value and both summaries | Native AppKit smoke test |
 | macOS 10.12 Sierra | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |
 | OS X 10.11 El Capitan | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |
 | OS X 10.10 Yosemite | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |

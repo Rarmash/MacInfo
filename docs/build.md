@@ -8,6 +8,7 @@ The modern and Big Sur profiles use the shared SwiftUI Xcode project, Swift 5 la
 | `big-sur` | 26.5 or 26.6 on supported Tahoe 26.2–26.x | macOS 26.5 | 11.0 |
 | `legacy-intel` | 16.4 | macOS 15.5 | 10.13 (x86_64) |
 | `legacy-intel-local` | 27.x | macOS 27.x | 12.0 (x86_64, local smoke testing) |
+| `legacy-snow-leopard` | 9.4.1 via Rosetta or on Intel High Sierra | macOS 10.13 | 10.6 (i386 and x86_64) |
 | `legacy-lion` | 9.4.1, original Intel tools via Rosetta or on Intel High Sierra | macOS 10.13 | 10.7 (x86_64) |
 
 ```sh
@@ -43,8 +44,8 @@ gh run list --workflow modern.yml --branch master --limit 5
 gh run watch RUN_ID --exit-status
 gh run download RUN_ID -n macinfo-modern-universal -D modern-ci
 cd modern-ci
-shasum -a 256 -c MacInfo-0.3.1-modern-universal-SHA256.txt
-ditto -x -k MacInfo-0.3.1-modern-universal.zip .
+shasum -a 256 -c MacInfo-0.3.2-modern-universal-SHA256.txt
+ditto -x -k MacInfo-0.3.2-modern-universal.zip .
 codesign --verify --strict --all-architectures MacInfo.app
 ```
 
@@ -62,8 +63,8 @@ gh run list --workflow big-sur.yml --branch master --limit 5
 gh run watch RUN_ID --exit-status
 gh run download RUN_ID -n macinfo-big-sur-universal-arm64-runner -D big-sur-ci
 cd big-sur-ci
-shasum -a 256 -c MacInfo-0.3.1-big-sur-universal-SHA256.txt
-ditto -x -k MacInfo-0.3.1-big-sur-universal.zip .
+shasum -a 256 -c MacInfo-0.3.2-big-sur-universal-SHA256.txt
+ditto -x -k MacInfo-0.3.2-big-sur-universal.zip .
 codesign --verify --strict --all-architectures MacInfo.app
 ```
 
@@ -80,7 +81,7 @@ Replace `RUN_ID` with the run number from `gh run list`. To inspect both runner 
 gh workflow run legacy-intel.yml --ref master
 ```
 
-The [Intel workflow](../.github/workflows/legacy-intel.yml) uses `macos-15-intel`, Xcode 16.4 (16F6), and SDK 15.5. The release archive is `MacInfo-0.3.1-legacy-intel-x86_64.zip` with `MacInfo.app` and `LICENSE` at its root. Locally, substitute `legacy-intel-local` to build and test with Xcode 27, using Rosetta on Apple Silicon. Artifacts from this local profile have a macOS 12.0 minimum.
+The [Intel workflow](../.github/workflows/legacy-intel.yml) uses `macos-15-intel`, Xcode 16.4 (16F6), and SDK 15.5. The release archive is `MacInfo-0.3.2-legacy-intel-x86_64.zip` with `MacInfo.app` and `LICENSE` at its root. Locally, substitute `legacy-intel-local` to build and test with Xcode 27, using Rosetta on Apple Silicon. Artifacts from this local profile have a macOS 12.0 minimum.
 
 The build uses Apple Clang and system frameworks directly. The verification script accepts both Mach-O minimum-version load command formats and rejects Swift runtime dependencies in Legacy Intel. [GitHub runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)
 
@@ -100,3 +101,17 @@ cd /path/to/MacInfo
 ```
 
 The build uses a separate output tree and checks the linked minimum with `otool`, including weak Metal linkage, and reports undefined imports with `nm`. Transfer the ZIP, SHA-256 file and verification report from `build/legacy-lion/dist/` plus the build reports from `build/legacy-lion/reports/`. Check the hash before unpacking. Inspect the minimum and imports, open the exact archive on Intel Lion and later available systems, and record OS build, architecture, signature behavior and results independently. On each launch host exercise resizing, sidebar navigation, About, Command-R, Copy Value and both summary exports. Compare hardware and filesystem readings to native tools and record missing-data states. Older macOS can have different Gatekeeper and ad-hoc signature rules. See the [Phase 3.1 report](phases/phase-3.1.md).
+
+## Build the Snow Leopard profile
+
+Use the same extracted Xcode 9.4.1 bundle as for Lion, with the original linker and SDK. Pass its path in a dedicated shell invocation.
+
+```sh
+toolchain="$HOME/Downloads/MacInfo-toolchains/xcode-9.4.1-extracted/Xcode.app"
+./scripts/build.sh legacy-snow-leopard Debug --xcode "$toolchain"
+./scripts/build.sh legacy-snow-leopard Release --xcode "$toolchain"
+./scripts/test.sh legacy-snow-leopard --xcode "$toolchain"
+./scripts/package.sh legacy-snow-leopard
+```
+
+The Universal ZIP contains i386 and x86_64, each with a 10.6 Mach-O minimum. The test command links both test executables and runs the x86_64 one. Transfer `build/legacy-snow-leopard/TestDerivedData/LegacyTests-i386` to an appropriate Intel macOS host for i386 execution. See [runtime coverage](phases/phase-3.2.md#runtime-and-regressions).

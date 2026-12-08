@@ -1,0 +1,27 @@
+# Phase 3.2 · Snow Leopard and 32-bit Intel
+
+MacInfo 0.3.2 (build 9) builds as one Intel Universal app with **i386 and x86_64**, both targeting **10.6**. The build reuses the original Xcode 9.4.1 (9F2000), Apple Clang 9.1, ld64-351.8 and the 10.13 SDK through Rosetta. The historical runtime is tracked separately.
+
+## Probe and ownership
+
+The [reproducible probe](../../experiments/legacy-snow-leopard/probe.sh) linked C and MRC Objective-C on both architectures. It exercised Foundation, AppKit, Core Foundation ownership and an availability guard. Both slices used `crt1.10.6.o`, `LC_VERSION_MIN_MACOSX` 10.6 and `LC_UNIXTHREAD`. The i386 ARC invocation was rejected for the legacy Objective-C runtime. The x86_64 ARC probe linked with the original libarclite and ran on macOS 27. The full ARC build still imported `objc_retainAutorelease` strongly. To avoid depending on the ARC runtime on 10.6, both Snow Leopard slices use MRC. Lion and the newer profiles retain ARC.
+
+Public class interfaces declare the ivars required by fragile i386. Explicit synthesis preserves retain/copy behavior. MRC releases the inspector's owned state and reading fields in dealloc. A small ownership header normalizes +0 factory returns and transferred toll-free CF objects. The app keeps the inspector alive through the AppKit run loop, and the window owner disables release-on-close. The data provider still balances IOKit objects, Disk Arbitration references and Mach ports. The Xcode 9 Clang analyzer reported no diagnostics for either MRC architecture.
+
+## UI, system APIs and artifact
+
+Snow Leopard uses frame-based split views and cell-based NSTableView data sources, retaining native appearance and all inspector actions. i386 excludes newer split-view and formatter class references because the fragile ABI emitted strong imports for them even inside availability guards. Modern x86_64 hosts can use the split-view controller and view-based tables. Metal is excluded on i386 and weak-linked on x86_64. CGL counts renderers separately from physical devices. Snow Leopard skips the newer renderer memory query and reports compressor memory as inapplicable.
+
+The CPU provider distinguishes Intel hardware capability from the process ABI. Memory and local volume sizes use 64-bit arithmetic. Mount filtering uses `MNT_LOCAL` and still reports HFS+ and APFS where mounted. Disk Arbitration and IOKit continue to identify physical media and transports independently of filesystem. Non-Retina screens can report 1×. The power provider still distinguishes internal batteries from a UPS. The catalog adds early Intel identifiers without choosing a configuration shared by the same identifier. [Apple model identifiers](https://support.apple.com/en-is/106689)
+
+The [build guide](../build.md#build-the-snow-leopard-profile) produces one app with generic i386 and x86_64 CPU subtypes, deployment 10.6, SDK 10.13 and `LC_UNIXTHREAD` in both slices. Verification records strong and weak imports and checks the i386 `__module_info` metadata and lack of an ARC ownership import or Metal dependency. It also checks for incompatible newer loader commands. The existing ICNS has a historical `ic07` representation. The ZIP round trip verifies the app structure, executable permissions, MIT License, SHA-256 and modern ad-hoc signature. Finder and signature behavior on 10.6 still require a historical host.
+
+## Runtime and regressions
+
+The standalone test binaries linked for both slices. x86_64 passed under Rosetta, including repeated snapshots, ownership, hardware/process distinction, sizes beyond 4 GB, and fixtures without Metal or compressed memory. I386 execution was not attempted on Apple Silicon. On macOS 27.2.1 the x86_64 slice from the ZIP opened all seven sections and About, exported both summaries, copied an individual reading and updated the uptime on refresh. The same smoke checks on Lion and Legacy Intel showed matching representative CPU, RAM, graphics, SSD and battery readings. The older SDK builds displayed a fallback name for the built-in screen. Regression runs cover [Modern](https://github.com/Rarmash/MacInfo/actions/runs/48116639628), [Legacy Intel](https://github.com/Rarmash/MacInfo/actions/runs/48116639620), and [Big Sur ARM64 and Intel](https://github.com/Rarmash/MacInfo/actions/runs/48116641218).
+
+Test i386 on a compatible 32-bit or 64-bit Intel Mac with Snow Leopard 10.6.8. An Intel Mojave host can provide additional 32-bit runtime evidence. A previously authorized Intel guest could also be booted through x86 emulation in UTM/QEMU; ordinary ARM virtualization does not execute this guest. Catalina and newer macOS no longer run i386 apps. Historical hardware, Aqua appearance and the actual Snow Leopard runtime remain unverified. [Apple 32-bit app compatibility](https://support.apple.com/en-us/103076)
+
+## PowerPC research
+
+Leopard 10.5 and Tiger 10.4 would need official era-specific SDKs (including the 10.4u SDK for Tiger Universal builds), matching cctools/ld64, startup objects and a compiler with ppc and, where applicable, ppc64 code generation. Original Apple GCC 4.x and Xcode from that era are candidates. A PowerPC-only host executable cannot run through Rosetta 2 and a 32-bit Intel host tool needs a compatible guest or Intel Mac. Shared MRC and cell-based AppKit code are useful starting points, but the syntax and API audit, endian and size assumptions, CGL and PowerPC64 framework availability must be checked separately. No PowerPC port is included.

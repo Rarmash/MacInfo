@@ -5,7 +5,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.3.1 has two native implementations. SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. Historical launch testing remains pending. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.3.2 has two native implementations. SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch testing remains pending. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
 
@@ -18,7 +18,7 @@ open build/modern/DerivedData/Build/Products/Release/MacInfo.app
 
 The Refresh button and ⌘R collect a new snapshot. Use the context menu to copy a reading, or ⇧⌘C to copy the system summary. Use **System Information → Copy Diagnostic Summary** for raw identifiers, hidden fields and error details. The Legacy Intel app places the same export commands under **Edit**. Reports can include mounted volume paths and other system details.
 
-See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 3.1 status](docs/phases/phase-3.1.md).
+See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 3.2 results](docs/phases/phase-3.2.md).
 
 ## License
 
