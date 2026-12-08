@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-Evidence below is for MacInfo 0.2.1 unless otherwise stated.
+Evidence below is for MacInfo 0.2.2 unless otherwise stated.
 
 | OS and hardware | Architecture | Build | Runtime | Functionality | Interface |
 | --- | --- | --- | --- | --- | --- |
@@ -13,8 +13,8 @@ Evidence below is for MacInfo 0.2.1 unless otherwise stated.
 | macOS 14 Sonoma | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 13 Ventura | arm64 and x86_64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 12 Monterey | arm64 and x86_64 | Build verified at minimum 12.0 | Not tested | Not tested | Not tested on Monterey. Layout branch previously inspected on macOS 27 with 0.2.0. |
-| macOS 11 Big Sur | arm64 and x86_64 | Source compatibility verified with SDK 26.5. Full Xcode 26 build planned. The modern artifact requires 12.0. | Not tested | Not tested | Not tested |
+| macOS 11 Big Sur | arm64 and x86_64 | Source compatibility verified with SDK 26.5. Xcode 26.6 workflow prepared locally. First build pending. The modern artifact requires 12.0. | Not tested | Not tested | Not tested |
 
 **Source compatibility verified** means source-only type checking succeeded at the specified target. **Build verified** means both appropriate slices were compiled and linked with the required minimum or earlier. **Runtime verified** means a launch on the listed system. **Functional verified** and **UI verified** apply only to the workflows and appearance explicitly exercised there. **Partially supported** is reserved for a verified runtime with a major category or workflow missing on that configuration. **Planned** means future work. **Unsupported** applies to an excluded OS/hardware or to a bundle that cannot target it. **Not tested** means no matching evidence. Tests run on a newer host provide build and host evidence only.
 
-macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.com/en-us/127255). Earlier historical targets remain planned as listed in the [roadmap](../../ROADMAP.md). Lisa remains out of scope. See [Phase 2.1 details](../phases/phase-2.1.md) and the [manual validation plan](manual-testing.md).
+macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.com/en-us/127255). Earlier historical targets remain planned as listed in the [roadmap](../../ROADMAP.md). Lisa remains out of scope. See [Phase 2.2 details](../phases/phase-2.2.md) and the [manual validation plan](manual-testing.md).

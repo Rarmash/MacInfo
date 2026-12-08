@@ -1,0 +1,118 @@
+name: Big Sur build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: big-sur-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Big Sur (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-26-intel
+            arch: x86_64
+    defaults:
+      run:
+        shell: bash
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      EXPECTED_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Verify runner and toolchain
+        id: preflight
+        run: |
+          mkdir -p build/big-sur/reports
+          {
+            git rev-parse HEAD
+            sw_vers
+            uname -m
+            if [[ "$(uname -m)" != "$EXPECTED_ARCH" ]]; then
+              echo "::error::Expected a native $EXPECTED_ARCH runner"
+              exit 1
+            fi
+            if [[ ! -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ]]; then
+              echo "::error::Xcode 26.6 is missing at the pinned path"
+              exit 1
+            fi
+            xcode_info=$(xcodebuild -version)
+            printf '%s\n' "$xcode_info"
+            sdk=$(xcrun --sdk macosx --show-sdk-version)
+            printf 'macOS SDK %s\n' "$sdk"
+            if [[ "$xcode_info" != $'Xcode 26.6\nBuild version 17F113' || "$sdk" != 26.5 ]]; then
+              echo "::error::Expected Xcode 26.6 (17F113) with macOS SDK 26.5"
+              exit 1
+            fi
+          } | tee build/big-sur/reports/runner.txt
+
+      - name: Build Debug and Release
+        id: build
+        run: |
+          ./scripts/build.sh big-sur Debug
+          ./scripts/build.sh big-sur Release
+
+      - name: Run native XCTest suite
+        id: tests
+        run: |
+          status=0
+          ./scripts/test.sh big-sur | tee "${RUNNER_TEMP}/macinfo-tests.log" || status=$?
+          grep -E 'Executed [0-9]+ tests|\*\* TEST (SUCCEEDED|FAILED)' "${RUNNER_TEMP}/macinfo-tests.log" > build/big-sur/reports/tests.txt || true
+          exit "$status"
+
+      - name: Verify both configurations
+        id: verify
+        run: |
+          ./scripts/verify.sh big-sur Debug
+          ./scripts/verify.sh big-sur Release
+
+      - name: Package the canonical ARM-runner archive
+        id: package
+        if: matrix.arch == 'arm64'
+        run: ./scripts/package.sh big-sur
+
+      - name: Upload canonical Universal ZIP and checksum
+        if: matrix.arch == 'arm64'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-big-sur-universal-arm64-runner
+          path: build/big-sur/dist/
+          if-no-files-found: error
+          retention-days: 10
+
+      - name: Record step outcomes
+        if: always()
+        env:
+          PREFLIGHT: ${{ steps.preflight.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          VERIFY: ${{ steps.verify.outcome }}
+          PACKAGE: ${{ steps.package.outcome }}
+        run: |
+          mkdir -p build/big-sur/reports
+          printf 'preflight=%s\nbuild=%s\ntests=%s\nverify=%s\npackage=%s\n' \
+            "$PREFLIGHT" "$BUILD" "$TESTS" "$VERIFY" "$PACKAGE" > build/big-sur/reports/outcomes.txt
+
+      - name: Upload runner evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-big-sur-reports-${{ matrix.arch }}
+          path: build/big-sur/reports/*.txt
+          if-no-files-found: error
+          retention-days: 10

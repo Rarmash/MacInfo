@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+. "$(dirname -- "$0")/profile.sh"
+[ "$#" -le 1 ] || fail "Usage: scripts/package.sh [modern|big-sur]"
+select_profile "${1:-modern}" Release
+"$root/scripts/verify.sh" "$profile" Release
+version=$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")
+stem="MacInfo-$version-$profile-universal"
+destination="$root/build/$profile/dist"
+mkdir -p "$destination"
+stage=$(mktemp -d "$destination/.package.XXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+
+ditto -c -k --sequesterRsrc --keepParent "$app" "$stage/$stem.zip"
+ditto -x -k "$stage/$stem.zip" "$stage/extracted"
+extracted="$stage/extracted/MacInfo.app"
+codesign --verify --strict --all-architectures "$extracted"
+test -x "$extracted/Contents/MacOS/MacInfo" || fail "Extracted executable lost its execute permission."
+diff -qr "$app" "$extracted" || fail "Extracted application differs from the verified bundle."
+
+(
+    cd "$stage"
+    shasum -a 256 "$stem.zip" > "$stem-SHA256.txt"
+    shasum -a 256 -c "$stem-SHA256.txt"
+)
+{
+    cat "$reports/Release-verify.txt"
+    printf '\narchive_round_trip=verified\n'
+    cat "$stage/$stem-SHA256.txt"
+} > "$stage/$stem-verification.txt"
+for suffix in .zip -SHA256.txt -verification.txt; do
+    mv -f -- "$stage/$stem$suffix" "$destination/$stem$suffix"
+done
+printf 'Packaged: %s\n' "$destination/$stem.zip"

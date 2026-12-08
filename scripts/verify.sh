@@ -70,6 +70,15 @@ verify_macho() {
             fail "Unexpected development dependency in $(basename "$artifact") ($slice)."
         fi
         printf '%s\n' "$dependencies"
+        imports=$(xcrun dyld_info -arch "$slice" -imports "$artifact")
+        guarded=$(printf '%s\n' "$imports" |
+            awk '/SwiftUI(19NavigationSplitView|14LabeledContent|16GroupedFormStyle|6WindowV)/')
+        if [ -n "$guarded" ]; then
+            if printf '%s\n' "$guarded" | grep -qvF '[weak-import]'; then
+                fail "$slice strongly imports a guarded post-Monterey SwiftUI API."
+            fi
+            printf '\nGuarded SwiftUI imports:\n%s\n' "$guarded"
+        fi
     done
 }
 report=$(mktemp "$reports/.verify.XXXXXX")

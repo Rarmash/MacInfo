@@ -30,6 +30,21 @@ DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer ./scripts/build.sh
 
 Copy the signed app as a bundle to an actual Big Sur installation. Test the arm64 and x86_64 slices on appropriate hardware, then compare the same artifact with the modern build on Tahoe and Golden Gate. Check launch, Swift runtime loading, clipboard actions, app icon, Liquid Glass on newer macOS, and the [manual validation plan](compatibility/manual-testing.md). Retain separate artifacts until this evidence can support a decision about a single release build.
 
-## CI jobs
+## First CI run
 
-The local commands form the job interface. As of the Phase 2.1 audit, GitHub publishes `xcode-27` with Xcode 27.2 at `/Applications/Xcode_27.2.app` for the modern ARM job and `macos-26` for an ARM build with Xcode 26.6 at `/Applications/Xcode_26.6.app`. Confirm the image's pinned Xcode path again when implementing a workflow. A runner build validates compilation and the runner's OS only. A Big Sur runtime job needs separate provisioned hardware. [Runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [Xcode 27 image](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md) · [Tahoe image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)
+The [Big Sur workflow](../.github/workflows/big-sur.yml) uses standard ARM64 `macos-26` and x86_64 `macos-26-intel` runners. It pins Xcode 26.6 (17F113) at `/Applications/Xcode_26.6.app`, SDK 26.5, and checks host architecture. Both jobs build and verify both slices and run XCTest natively. ARM64 supplies the canonical ZIP. Each host uploads its own evidence. [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [ARM image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) · [Intel image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)
+
+Land the reviewed changes in the default branch `master` before the first manual dispatch. Suggested commit title is `ci: verify Big Sur builds on Apple Silicon and Intel`. Then run:
+
+```sh
+gh workflow run big-sur.yml --ref master
+gh run list --workflow big-sur.yml --branch master --limit 5
+gh run watch RUN_ID --exit-status
+gh run download RUN_ID -n macinfo-big-sur-universal-arm64-runner -D big-sur-ci
+cd big-sur-ci
+shasum -a 256 -c MacInfo-0.2.2-big-sur-universal-SHA256.txt
+ditto -x -k MacInfo-0.2.2-big-sur-universal.zip .
+codesign --verify --strict --all-architectures MacInfo.app
+```
+
+Replace `RUN_ID` with the run number from `gh run list`. To inspect both runner results, download `macinfo-big-sur-reports-arm64` and `macinfo-big-sur-reports-x86_64` using distinct destination directories. Artifacts expire after 10 days. Use the same packaging path locally with `./scripts/package.sh modern` after a successful Release build. [GitHub manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)

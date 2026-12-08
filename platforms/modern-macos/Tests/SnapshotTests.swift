@@ -185,14 +185,15 @@ final class SnapshotTests: XCTestCase {
         XCTAssertEqual(fields.first { $0.id == "Memory" }?.reading,
                        .value(Format.memory(ProcessInfo.processInfo.physicalMemory)))
         XCTAssertFalse(snapshot.report.isEmpty)
-        let devices = snapshot.sections[.storage]?.filter { $0.fields.contains { $0.id == "BSD device" } } ?? []
-        print("Physical storage identifiers: " + devices.map(\.id).joined(separator: ", "))
-        for category in [InspectorCategory.processor, .memory, .graphics, .displays, .power] {
-            for group in snapshot.sections[category] ?? [] {
-                print(group.title)
-                for field in group.fields { print("\(field.id): \(field.reading.text)") }
-            }
-        }
+        let processor = snapshot.sections[.processor]?.first?.fields ?? []
+        #if arch(arm64)
+        let expectedProcessArchitecture = "ARM64"
+        #elseif arch(x86_64)
+        let expectedProcessArchitecture = "x86-64"
+        #endif
+        XCTAssertEqual(processor.first { $0.id == "Process architecture" }?.reading,
+                       .value(expectedProcessArchitecture))
+        XCTAssertTrue(snapshot.report(diagnostic: true).contains("Process architecture: " + expectedProcessArchitecture))
     }
 }
 

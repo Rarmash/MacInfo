@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Added manual Big Sur CI for standard Apple Silicon and Intel runners, pinned to Xcode 26.6.
+- Added signed ZIP round-trip verification, archive checksums and per-runner evidence.
+- Added targeted checks for weak SwiftUI imports and verified process architecture in the live test.
+
 ## 0.2.1
 
 - Added isolated modern and Big Sur build profiles and per-slice artifact verification.
