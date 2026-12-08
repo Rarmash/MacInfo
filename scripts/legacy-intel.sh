@@ -9,7 +9,8 @@ compile_legacy() {
     else
         set -- -DMI_DISABLE_METAL=1 "$@"
     fi
-    xcrun --sdk "$sdk_name" clang -arch x86_64 -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
+    legacy_clang=${legacy_clang:-$(xcrun --sdk "$sdk_name" -f clang)}
+    "$legacy_clang" -arch x86_64 -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
         -std=gnu11 -fobjc-arc -Wall -Wextra -Werror=unguarded-availability \
         "$optimization" -g -framework Cocoa -framework IOKit -framework CoreGraphics \
         -framework DiskArbitration -framework OpenGL \

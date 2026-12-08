@@ -87,6 +87,13 @@ verify_macho() {
         printf '%s\n' "$dependencies"
         if [ "$archive_arch" = x86_64 ]; then
             commands=$(otool -arch "$slice" -l "$artifact")
+            if [ "$profile" = legacy-lion ]; then
+                printf '%s\n' "$commands" | awk '
+                    $1 == "cmd" && $2 == "LC_UNIXTHREAD" { entry = 1 }
+                    $1 == "cmd" && $2 ~ /^LC_(MAIN|BUILD_VERSION|DYLD_CHAINED_FIXUPS|DYLD_EXPORTS_TRIE)$/ { bad = 1 }
+                    END { exit !(entry && !bad) }
+                ' || fail "$slice has incompatible Lion loader commands."
+            fi
             strong_metal=$(printf '%s\n' "$commands" |
                 awk '$1 == "cmd" {cmd=$2}
                     $1 == "name" && $2 ~ /\/Metal.framework\// && cmd != "LC_LOAD_WEAK_DYLIB" {print $2}')
