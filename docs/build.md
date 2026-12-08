@@ -117,3 +117,5 @@ toolchain="$HOME/Downloads/MacInfo-toolchains/xcode-9.4.1-extracted/Xcode.app"
 The Universal ZIP contains i386 and x86_64, each with a 10.6 Mach-O minimum. The test command links both test executables and runs the x86_64 one. Transfer `build/legacy-snow-leopard/TestDerivedData/LegacyTests-i386` to an appropriate Intel macOS host for i386 execution. See [runtime coverage](phases/phase-3.2.md#runtime-and-regressions).
 
 For installed bundles and per-slice guest checks, see the [historical Intel runtime protocol](compatibility/intel-runtime.md).
+
+The [Leopard probe](phases/phase-4.0.md) requires a historical host capable of executing the extracted GCC and cctools.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Inventoried the Leopard SDK and original GCC tools, and prepared reproducible PowerPC probes for a historical host.
+
 ## 0.3.3
 
 - Hardened allocation size calculations for the historical Intel profiles.

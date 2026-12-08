@@ -23,3 +23,5 @@ See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMA
 ## License
 
 MacInfo code and project-owned resources are available under the [MIT License](LICENSE). Apple SDKs, system resources and tools retain their own terms.
+
+The Leopard PowerPC toolchain preflight is tracked in [Phase 4.0](docs/phases/phase-4.0.md).

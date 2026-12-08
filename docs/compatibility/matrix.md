@@ -34,3 +34,5 @@ Evidence includes the MacInfo 0.3.2 build 9 [Snow Leopard profile](../phases/pha
 macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.com/en-us/127255). Earlier historical targets remain planned as listed in the [roadmap](../../ROADMAP.md). Lisa remains out of scope. See [Phase 3.0 details](../phases/phase-3.0.md) and the [manual validation plan](manual-testing.md).
 
 The 0.3.3 consolidation preserves the Snow Leopard build floor. Historical runtime evidence remains open. See the [Intel runtime protocol](intel-runtime.md) and [Phase 3.3](../phases/phase-3.3.md).
+
+PowerPC ppc and ppc64 with target 10.5 are planned. Toolchain inputs were inventoried during [Phase 4.0](../phases/phase-4.0.md). Build and runtime remain pending.
