@@ -18,7 +18,7 @@ open build/modern/DerivedData/Build/Products/Release/MacInfo.app
 
 The Refresh button and ⌘R collect a new snapshot. Use the context menu to copy a reading, or ⇧⌘C to copy the system summary. Use **System Information → Copy Diagnostic Summary** for raw identifiers, hidden fields and error details. Reports include the computer name and mounted volume paths.
 
-See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 2.2 results](docs/phases/phase-2.2.md).
+See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 2.3 results](docs/phases/phase-2.3.md).
 
 ## License
 

@@ -1,0 +1,15 @@
+# Phase 2.3 — Modern CI
+
+MacInfo 0.2.3 (build 6) adds the [Modern build workflow](../../.github/workflows/modern.yml) and keeps Big Sur CI manual. Modern uses the standard hosted `xcode-27` runner with pinned Xcode 27.2 (27B52) and SDK 27.2. It builds Universal Debug and Release, runs XCTest on native ARM64, verifies both bundles and packages the signed Release with the MIT license. It runs manually, on qualifying pushes to master and on qualifying pull requests. Documentation-only updates do not trigger it. [GitHub runner contents](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)
+
+## Modern results
+
+- The [push-triggered run](https://github.com/Rarmash/MacInfo/actions/runs/48014025651) built commit `23397e1` on macOS 27.0.1 (26A434), arm64. All **16 XCTest cases** passed. Local Debug and Release also built with Xcode 27.2 and SDK 27.2, and the same 16 tests passed.
+- The [Modern Universal ZIP](https://github.com/Rarmash/MacInfo/actions/runs/48014025651/artifacts/16147131093) was downloaded and extracted. Its published SHA-256 matched, the extracted ad-hoc signatures passed strict verification, and the license matched the repository text. Both Mach-O slices declare minimum macOS 12.0 and SDK 27.2. [Runner and verification reports](https://github.com/Rarmash/MacInfo/actions/runs/48014025651/artifacts/16146238553)
+- On a physical Apple Silicon Mac with macOS 27.2.1, the downloaded binary launched natively and through Rosetta. The summary identified the right process and hardware architectures. Overview, Storage, Displays and Graphics reported the expected hardware. Refresh recorded a new snapshot, both summary exports worked, and the inspected interface retained native Liquid Glass.
+
+A deployment target specifies the bundle's minimum OS. The hosted suite exercises the application on the runner's installed OS under virtual hardware. The separate physical-Mac check covers launch, the inspected UI and the workflows above. Rosetta covers the translated x86_64 process on Apple Silicon. Actual macOS 11–15 runtime evidence remains open. See the [compatibility matrix](../compatibility/matrix.md).
+
+## Big Sur regression check
+
+The [Big Sur run](https://github.com/Rarmash/MacInfo/actions/runs/48014027205) uses the same source commit with Xcode 26.6 (17F113) and SDK 26.5. Both runners built and verified Debug and Release. The ARM64 runner on macOS 26.7.2 (25G332) and Intel runner on macOS 26.6.1 (25G76) each passed all 16 native tests. [ARM64 reports](https://github.com/Rarmash/MacInfo/actions/runs/48014027205/artifacts/16147027969) · [Intel reports](https://github.com/Rarmash/MacInfo/actions/runs/48014027205/artifacts/16147316151) The downloaded [Big Sur Universal ZIP](https://github.com/Rarmash/MacInfo/actions/runs/48014027205/artifacts/16147615620) passed SHA-256, license and signature verification and reports macOS 11.0 on both slices. Its ARM64 slice also launched on the local macOS 27.2.1 and produced both summaries.

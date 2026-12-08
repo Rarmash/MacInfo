@@ -30,6 +30,23 @@ DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer ./scripts/build.sh
 
 Copy the signed app as a bundle to an actual Big Sur installation. Test the arm64 and x86_64 slices on appropriate hardware, then compare the same artifact with the modern build on Tahoe and Golden Gate. Check launch, Swift runtime loading, clipboard actions, app icon, Liquid Glass on newer macOS, and the [manual validation plan](compatibility/manual-testing.md). Retain separate artifacts until this evidence can support a decision about a single release build.
 
+## Modern CI
+
+[Modern build](../.github/workflows/modern.yml) runs on the standard ARM64 `xcode-27` runner on macOS 27. It pins Xcode 27.2 (27B52) and SDK 27.2, builds and verifies Debug and Release, runs the native arm64 XCTest suite and packages the Universal Release. Pushes to master and pull requests targeting master run it when changes touch the project, workflow, build scripts or archive license. Documentation-only changes do not trigger it. [GitHub runner announcement](https://blog.github.com/changelog/2026-10-15-xcode-27-runner-image-generally-available/) · [Runner contents](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)
+
+```sh
+gh workflow run modern.yml --ref master
+gh run list --workflow modern.yml --branch master --limit 5
+gh run watch RUN_ID --exit-status
+gh run download RUN_ID -n macinfo-modern-universal -D modern-ci
+cd modern-ci
+shasum -a 256 -c MacInfo-0.2.3-modern-universal-SHA256.txt
+ditto -x -k MacInfo-0.2.3-modern-universal.zip .
+codesign --verify --strict --all-architectures MacInfo.app
+```
+
+The separate `macinfo-modern-reports-arm64` artifact records the runner, toolchain, test results and both binaries' verification. GitHub stores CI artifacts for 10 days. Native Intel execution on macOS 27 is outside this CI configuration.
+
 ## Run CI and retrieve artifacts
 
 The [Big Sur workflow](../.github/workflows/big-sur.yml) uses standard ARM64 `macos-26` and x86_64 `macos-26-intel` runners. It pins Xcode 26.6 (17F113) at `/Applications/Xcode_26.6.app`, SDK 26.5, and checks host architecture. Both jobs build and verify both slices and run XCTest natively. ARM64 supplies the canonical ZIP. Each host uploads its own evidence. [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) · [ARM image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) · [Intel image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)

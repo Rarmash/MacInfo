@@ -1,11 +1,12 @@
 # Compatibility matrix
 
-Evidence below is for MacInfo 0.2.2 unless otherwise stated. The Big Sur profile uses Xcode 26.6 and SDK 26.5. See [CI run 48012882213](https://github.com/Rarmash/MacInfo/actions/runs/48012882213).
+Evidence below is for MacInfo 0.2.3 unless otherwise stated. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. See the [Phase 2.3 report](../phases/phase-2.3.md).
 
 | OS and hardware | Architecture | Build | Runtime | Functionality | Interface |
 | --- | --- | --- | --- | --- | --- |
-| macOS 27.2.1 (26B131), M5 Pro | arm64 | Build verified | Runtime verified | Functional verified for live collection, refresh and both exports | UI verified for the modern light layout and navigation in both profiles |
-| macOS 27.2.1 (26B131), M5 Pro via Rosetta | x86_64 | Build verified | Runtime verified | Functional verified for live collection, summary and architecture detection | UI verified for Overview and Processor in both profiles |
+| macOS 27.2.1 (26B131), M5 Pro | arm64 | Build verified | Runtime verified | Functional verified for live collection, refresh and both exports | UI verified for the 0.2.3 Modern CI archive. Both profiles received UI checks in 0.2.2. |
+| macOS 27.2.1 (26B131), M5 Pro via Rosetta | x86_64 | Build verified | Runtime verified | Functional verified for live collection, summary and architecture detection | UI verified for Overview and Processor in the Modern CI archive. |
+| macOS 27.0.1 on GitHub runner | arm64 | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for 16 XCTest cases | Not tested |
 | Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 27 on physical Intel | x86_64 | Unsupported | Unsupported | Unsupported | Unsupported |
 | macOS 26.7.2 ARM / 26.6.1 Intel on GitHub runners | arm64 and x86_64 respectively | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for the 16 XCTest cases per runner | Not tested |
