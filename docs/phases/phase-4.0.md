@@ -1,6 +1,6 @@
 # Phase 4.0 · Leopard and PowerPC toolchain preflight
 
-**Status: blocked before the first PowerPC link.** Both targets are planned at 10.5. No MacInfo PowerPC executable, package, runtime result or version tag was produced. The verified product baseline remains 0.3.3, with deployment as low as 10.6 for Intel.
+**Initial preflight.** The [recovery experiment](phase-4.0-cross-compilation.md) subsequently linked C and AppKit for ppc and ppc64. The product port remains pending. In this initial preflight, the original toolchain was blocked before the first PowerPC link. Both targets are planned at 10.5. No MacInfo PowerPC executable, package, runtime result or version tag was produced. The verified product baseline remains 0.3.3, with deployment as low as 10.6 for Intel.
 
 ## Extraction and host tools
 
