@@ -16,12 +16,13 @@ select_profile() {
     case "$profile" in
         modern) xcode_major=27; deployment=12.0 ;;
         big-sur) xcode_major=26; deployment=11.0 ;;
-        legacy-intel|legacy-intel-local)
+        legacy-intel|legacy-intel-local|legacy-lion)
             slices=x86_64; archive_arch=x86_64; resources=AppIcon.icns
-            if [ "$profile" = legacy-intel ]; then xcode_major=16; deployment=10.13
+            if [ "$profile" = legacy-lion ]; then xcode_major=9; deployment=10.7
+            elif [ "$profile" = legacy-intel ]; then xcode_major=16; deployment=10.13
             else xcode_major=27; deployment=12.0
             fi ;;
-        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel or legacy-intel-local." ;;
+        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel legacy-intel-local or legacy-lion." ;;
     esac
     case "$configuration" in
         Debug|Release) ;;
@@ -38,7 +39,7 @@ build_arguments() {
     shift
     case "${1:-}" in
         Debug|Release) requested_configuration=$1; shift ;;
-        modern|big-sur|legacy-intel|legacy-intel-local)
+        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion)
             requested_profile=$1
             shift
             case "${1:-}" in
@@ -88,6 +89,14 @@ select_toolchain() {
     esac
 
     host=$(sw_vers -productVersion)
+    sdk_name=macosx
+    if [ "$profile" = legacy-lion ]; then
+        [ "$xcode_version" = 9.4.1 ] &&
+            [ "$(uname -m)" = x86_64 ] &&
+            [ "$host" = 10.13.6 ] ||
+            fail "legacy-lion requires Xcode 9.4.1 on Intel macOS High Sierra 10.13.6."
+        sdk_name=macosx10.13
+    fi
     if [ "$profile" = big-sur ]; then
         case "$xcode_version" in
             26.5|26.5.*|26.6|26.6.*) ;;
@@ -99,8 +108,8 @@ select_toolchain() {
         esac
     fi
 
-    sdk_path=$(xcrun --sdk macosx --show-sdk-path) || fail "macOS SDK unavailable in the selected Xcode."
-    sdk_version=$(xcrun --sdk macosx --show-sdk-version) || fail "Unable to read the selected macOS SDK version."
+    sdk_path=$(xcrun --sdk "$sdk_name" --show-sdk-path) || fail "macOS SDK unavailable in the selected Xcode."
+    sdk_version=$(xcrun --sdk "$sdk_name" --show-sdk-version) || fail "Unable to read the selected macOS SDK version."
     case "$sdk_path" in
         "$DEVELOPER_DIR"/Platforms/MacOSX.platform/Developer/SDKs/*) ;;
         *) fail "The SDK must come from the selected full Xcode installation." ;;
@@ -113,30 +122,35 @@ select_toolchain() {
     elif [ "$profile" = legacy-intel ]; then
         same_version "$xcode_version" 16.4 && same_version "$sdk_version" 15.5 ||
             fail "legacy-intel requires Xcode 16.4 with SDK 15.5."
+    elif [ "$profile" = legacy-lion ]; then
+        same_version "$sdk_version" 10.13 || fail "legacy-lion requires the bundled macOS 10.13 SDK."
     else
         same_version "$sdk_version" 26.5 || fail "Profile big-sur requires the bundled macOS 26.5 SDK. Detected $sdk_version."
     fi
 
-    sdk_settings="$sdk_path/SDKSettings.json"
-    sdk_field() { plutil -extract "SupportedTargets.macosx.$1" raw -o - "$sdk_settings"; }
-    sdk_min=$(sdk_field MinimumDeploymentTarget) || fail "Unable to read SDK deployment metadata."
-    sdk_max=$(sdk_field MaximumDeploymentTarget) || fail "Unable to read SDK deployment metadata."
-    if ! version_is_at_least "$deployment" "$sdk_min" || ! version_is_at_least "$sdk_max" "$deployment"; then
-        fail "macOS SDK $sdk_version declares $sdk_min–$sdk_max. Profile '$profile' needs $deployment."
+    # Xcode 9 predates SDKSettings.json. Verify actual Mach-O target and architecture after linking.
+    if [ "$profile" != legacy-lion ]; then
+        sdk_settings="$sdk_path/SDKSettings.json"
+        sdk_field() { plutil -extract "SupportedTargets.macosx.$1" raw -o - "$sdk_settings"; }
+        sdk_min=$(sdk_field MinimumDeploymentTarget) || fail "Unable to read SDK deployment metadata."
+        sdk_max=$(sdk_field MaximumDeploymentTarget) || fail "Unable to read SDK deployment metadata."
+        if ! version_is_at_least "$deployment" "$sdk_min" || ! version_is_at_least "$sdk_max" "$deployment"; then
+            fail "macOS SDK $sdk_version declares $sdk_min–$sdk_max. Profile '$profile' needs $deployment."
+        fi
+        sdk_archs=$(plutil -extract SupportedTargets.macosx.Archs json -o - "$sdk_settings") ||
+            fail "Unable to read architectures from SDK metadata."
+        for slice in $slices; do
+            case "$sdk_archs" in
+                *\""$slice"\"*) ;;
+                *) fail "The selected SDK lacks $slice." ;;
+            esac
+        done
     fi
-    sdk_archs=$(plutil -extract SupportedTargets.macosx.Archs json -o - "$sdk_settings") ||
-        fail "Unable to read architectures from SDK metadata."
-    for slice in $slices; do
-        case "$sdk_archs" in
-            *\""$slice"\"*) ;;
-            *) fail "The selected SDK lacks $slice." ;;
-        esac
-    done
     swift_info=none
     if [ "$archive_arch" = universal ]; then
-        swift_info=$(xcrun --sdk macosx swiftc --version) || fail "Swift compiler unavailable."
+        swift_info=$(xcrun --sdk "$sdk_name" swiftc --version) || fail "Swift compiler unavailable."
     fi
-    clang_info=$(xcrun --sdk macosx clang --version) || fail "Clang compiler unavailable."
+    clang_info=$(xcrun --sdk "$sdk_name" clang --version) || fail "Clang compiler unavailable."
     xcode_build=$(printf '%s\n' "$xcode_info" | awk '/^Build version / {print $3}')
 }
 

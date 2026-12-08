@@ -4,10 +4,15 @@ legacy_sources="$root/platforms/legacy-intel"
 compile_legacy() {
     optimization=-O2
     if [ "$configuration" = Debug ]; then optimization=-O0; fi
-    xcrun --sdk macosx clang -arch x86_64 -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
-        -std=gnu11 -fobjc-arc -Wall -Wextra -Werror=unguarded-availability-new \
+    if [ -f "$sdk_path/System/Library/Frameworks/Metal.framework/Headers/Metal.h" ]; then
+        set -- -weak_framework Metal "$@"
+    else
+        set -- -DMI_DISABLE_METAL=1 "$@"
+    fi
+    xcrun --sdk "$sdk_name" clang -arch x86_64 -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
+        -std=gnu11 -fobjc-arc -Wall -Wextra -Werror=unguarded-availability \
         "$optimization" -g -framework Cocoa -framework IOKit -framework CoreGraphics \
-        -framework DiskArbitration -framework Metal -framework OpenGL \
+        -framework DiskArbitration -framework OpenGL \
         "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" "$@"
 }
 

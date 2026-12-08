@@ -76,9 +76,12 @@
     self.window.title = @"MacInfo";
     self.sidebar = [[NSTableView alloc] initWithFrame:NSMakeRect(0, 0, 175, 580)];
     self.sidebar.headerView = nil;
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 110000
     if (@available(macOS 11, *)) {
         self.sidebar.style = NSTableViewStyleSourceList;
-    } else {
+    } else
+#endif
+    {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
         self.sidebar.selectionHighlightStyle = NSTableViewSelectionHighlightStyleSourceList;
@@ -97,18 +100,35 @@
     [self.details.menu addItem:[self item:@"Copy Value" action:@selector(copyValue:) key:@""]];
     NSScrollView *sidebar = [self scrollFor:self.sidebar];
     NSScrollView *details = [self scrollFor:self.details];
-    NSSplitViewController *split = [NSSplitViewController new];
-    split.splitView.vertical = YES;
-    NSViewController *source = [NSViewController new];
-    source.view = sidebar;
-    NSSplitViewItem *sourceItem = [NSSplitViewItem sidebarWithViewController:source];
-    sourceItem.minimumThickness = 145;
-    sourceItem.maximumThickness = 245;
-    [split addSplitViewItem:sourceItem];
-    NSViewController *content = [NSViewController new];
-    content.view = details;
-    [split addSplitViewItem:[NSSplitViewItem splitViewItemWithViewController:content]];
-    self.window.contentViewController = split;
+    if (@available(macOS 10.13, *)) {
+        NSSplitViewController *split = [NSSplitViewController new];
+        split.splitView.vertical = YES;
+        NSViewController *source = [NSViewController new];
+        source.view = sidebar;
+        NSSplitViewItem *sourceItem = [NSSplitViewItem sidebarWithViewController:source];
+        sourceItem.minimumThickness = 145;
+        sourceItem.maximumThickness = 245;
+        [split addSplitViewItem:sourceItem];
+        NSViewController *content = [NSViewController new];
+        content.view = details;
+        [split addSplitViewItem:[NSSplitViewItem splitViewItemWithViewController:content]];
+        self.window.contentViewController = split;
+    } else {
+        NSRect bounds = self.window.contentView.bounds;
+        NSSplitView *split = [[NSSplitView alloc] initWithFrame:bounds];
+        split.vertical = YES;
+        split.dividerStyle = NSSplitViewDividerStyleThin;
+        split.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        sidebar.frame = NSMakeRect(0, 0, 175, NSHeight(bounds));
+        details.frame = NSMakeRect(175 + split.dividerThickness, 0,
+            NSWidth(bounds) - 175 - split.dividerThickness, NSHeight(bounds));
+        sidebar.autoresizingMask = NSViewHeightSizable;
+        details.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        [split addSubview:sidebar];
+        [split addSubview:details];
+        [self.window.contentView addSubview:split];
+        [split adjustSubviews];
+    }
     NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:@"MacInfoToolbar"];
     toolbar.delegate = self;
     toolbar.displayMode = NSToolbarDisplayModeIconAndLabel;
@@ -137,7 +157,7 @@
 
 - (void)refresh:(id)sender {
     NSInteger previous = self.sidebar.selectedRow;
-    NSString *section = previous >= 0 && (NSUInteger)previous < self.categories.count ? self.categories[previous] : nil;
+    NSString *section = previous >= 0 && (NSUInteger)previous < self.categories.count ? [self.categories objectAtIndex:previous] : nil;
     self.snapshot = [self.provider snapshot];
     self.categories = MICategories(self.snapshot);
     [self.sidebar reloadData];
@@ -148,9 +168,9 @@
 
 - (void)renderDetails {
     NSInteger row = self.sidebar.selectedRow;
-    NSString *section = row >= 0 && (NSUInteger)row < self.categories.count ? self.categories[row] : @"Overview";
+    NSString *section = row >= 0 && (NSUInteger)row < self.categories.count ? [self.categories objectAtIndex:row] : @"Overview";
     NSMutableArray *visible = [NSMutableArray array];
-    for (MIReading *reading in self.snapshot[section])
+    for (MIReading *reading in [self.snapshot objectForKey:section])
         if ([reading textForDiagnostics:NO]) [visible addObject:reading];
     self.visible = visible;
     self.window.title = [@"MacInfo — " stringByAppendingString:section];
@@ -168,14 +188,22 @@
 - (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
     NSTextField *field = [tableView makeViewWithIdentifier:column.identifier owner:self];
     if (!field) {
-        field = [NSTextField labelWithString:@""];
+        if (@available(macOS 10.12, *)) {
+            field = [NSTextField labelWithString:@""];
+        } else {
+            field = [[NSTextField alloc] initWithFrame:NSZeroRect];
+            field.editable = NO;
+            field.selectable = NO;
+            field.bordered = NO;
+            field.drawsBackground = NO;
+        }
         field.identifier = column.identifier;
-        field.lineBreakMode = NSLineBreakByTruncatingTail;
+        field.cell.lineBreakMode = NSLineBreakByTruncatingTail;
     }
     if (tableView == self.sidebar) {
-        field.stringValue = self.categories[row];
+        field.stringValue = [self.categories objectAtIndex:row];
     } else {
-        MIReading *reading = self.visible[row];
+        MIReading *reading = [self.visible objectAtIndex:row];
         field.stringValue = [column.identifier isEqualToString:@"label"] ? reading.label : [reading textForDiagnostics:NO];
     }
     field.toolTip = field.stringValue;
@@ -192,19 +220,19 @@
     NSInteger row = (sender == self.details || ([sender isKindOfClass:NSMenuItem.class] &&
         [(NSMenuItem *)sender menu] == self.details.menu)) ? self.details.clickedRow : self.details.selectedRow;
     if (row >= 0 && (NSUInteger)row < self.visible.count) {
-        MIReading *reading = self.visible[row];
+        MIReading *reading = [self.visible objectAtIndex:row];
         if (reading.state == MIAvailable) [self copyText:reading.value];
     }
 }
 
 - (void)copySummary:(id)sender { [self copyText:MIReport(self.snapshot, NO, nil)]; }
 - (void)copyDiagnostic:(id)sender {
-    [self copyText:MIReport(self.snapshot, YES, NSBundle.mainBundle.infoDictionary[@"MacInfoBuildProfile"])];
+    [self copyText:MIReport(self.snapshot, YES, [NSBundle.mainBundle.infoDictionary objectForKey:@"MacInfoBuildProfile"])];
 }
 
 - (void)showAbout:(id)sender {
     NSAttributedString *credits = [[NSAttributedString alloc] initWithString:
         @"Local hardware and system information\nMIT License · Copyright © 2026 Rarmash"];
-    [NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionCredits: credits}];
+    [NSApp orderFrontStandardAboutPanelWithOptions:@{@"Credits": credits}];
 }
 @end

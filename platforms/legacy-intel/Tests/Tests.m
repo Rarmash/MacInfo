@@ -2,6 +2,8 @@
 #import "../Providers/SystemProvider.h"
 #import <stdlib.h>
 
+static BOOL Contains(NSString *text, NSString *value) { return [text rangeOfString:value].location != NSNotFound; }
+
 static void Check(BOOL value, const char *description) {
     if (!value) { fprintf(stderr, "FAIL: %s\n", description); exit(EXIT_FAILURE); }
 }
@@ -13,11 +15,11 @@ static void Check(BOOL value, const char *description) {
 - (NSDictionary *)snapshot {
     return @{@"Overview": @[MIValue(@"Model", MIModelName(@"Unknown1,1"))],
         @"Processor": @[MIValue(@"Hardware architecture", MIHardwareArchitecture(NO, NO)),
-            MIValue(@"Physical cores", @4), MIValue(@"Process architecture", @"x86-64")],
-        @"Memory": @[MIValue(@"Free pages", @0)],
-        @"Graphics": @[MIValue(@"Metal devices", @0), MIValue(@"Renderer 1", @"Intel integrated"), MIValue(@"Renderer 2", @"AMD discrete")],
+            MIValue(@"CPU model", @"Intel Core 2 Duo"), MIValue(@"Physical cores", @2), MIValue(@"Process architecture", @"x86-64")],
+        @"Memory": @[MIValue(@"Free pages", @0), MIStatus(@"Compressor footprint", MINotApplicable, nil)],
+        @"Graphics": @[MIStatus(@"Metal devices", MINotApplicable, nil), MIValue(@"Renderer 1", @"Intel integrated"), MIValue(@"Renderer 2", @"AMD discrete")],
         @"Storage": @[MIValue(@"Volume 1", MIFileSystem(@"hfs")), MIValue(@"Volume 2", MIFileSystem(@"apfs"))],
-        @"Displays": @[MIValue(@"Display 1", @"Built-in"), MIValue(@"Display 2", @"External or virtual")],
+        @"Displays": @[MIValue(@"Display 1", @"Built-in"), MIValue(@"Backing scale", @1), MIValue(@"Display 2", @"External or virtual")],
         @"Power": self.battery ? @[MIValue(@"Charge", @"50%"), MIStatus(@"Cycle count", MIError, @"fixture error")] : @[],
         };
 }
@@ -39,13 +41,15 @@ int main(void) {
         NSDictionary *snapshot = fixture.snapshot;
         NSString *normal = MIReport(snapshot, NO, @"legacy-intel");
         NSString *diagnostic = MIReport(snapshot, YES, @"legacy-intel");
-        for (NSString *entry in @[@"Unknown1,1", @"Physical cores: 4", @"Metal devices: 0", @"AMD discrete",
+        for (NSString *entry in @[@"Unknown1,1", @"Physical cores: 2", @"Intel Core 2 Duo", @"Backing scale: 1", @"AMD discrete",
             @"Intel integrated", @"Mac OS Extended (HFS+)", @"APFS", @"Display 2", @"Charge: 50%", @"Free pages: 0"])
-            Check([normal containsString:entry], entry.UTF8String);
-        Check(![normal containsString:@"fixture error"] && [diagnostic containsString:@"fixture error"], "diagnostic error");
-        Check([diagnostic containsString:@"legacy-intel"], "diagnostic provenance");
+            Check(Contains(normal, entry), entry.UTF8String);
+        Check(!Contains(normal, @"fixture error") && Contains(diagnostic, @"fixture error"), "diagnostic error");
+        Check(!Contains(normal, @"Metal devices") && Contains(diagnostic, @"Metal devices: Not applicable"), "pre-Metal platform");
+        Check(!Contains(normal, @"Compressor footprint") && Contains(diagnostic, @"Compressor footprint: Not applicable"), "pre-Mavericks memory");
+        Check(Contains(diagnostic, @"legacy-intel"), "diagnostic provenance");
         NSDictionary *live = [[MISystemProvider new] snapshot];
-        Check([MIReport(live, YES, @"legacy-intel") containsString:@"Process architecture: x86-64"], "live x86-64");
+        Check(Contains(MIReport(live, YES, @"legacy-intel"), @"Process architecture: x86-64"), "live x86-64");
         puts("Legacy Intel model, fixture and live-provider tests passed.");
     }
     return 0;

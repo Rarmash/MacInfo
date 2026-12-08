@@ -8,7 +8,7 @@ provenance="$reports/$configuration-build.txt"
 [ -f "$plist" ] || fail "Missing $profile $configuration application bundle. Run scripts/build.sh $profile $configuration."
 [ -f "$provenance" ] || fail "Missing build provenance. Run scripts/build.sh $profile $configuration."
 plutil -lint "$plist" >/dev/null
-plist_field() { plutil -extract "$1" raw -o - "$plist"; }
+plist_field() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist"; }
 record() { sed -n "s/^$1=//p" "$provenance"; }
 
 bundle_id=$(plist_field CFBundleIdentifier)
@@ -58,7 +58,12 @@ verify_macho() {
     artifact=$1
     printf '\n%s\n' "$(basename "$artifact")"
     for slice in $slices; do
-        load=$(xcrun vtool -arch "$slice" -show-build "$artifact")
+        if [ "$profile" = legacy-lion ]; then
+            load=$(otool -arch "$slice" -l "$artifact" |
+                awk '/^Load command/ {legacy=0} $2 == "LC_VERSION_MIN_MACOSX" {legacy=1} legacy')
+        else
+            load=$(xcrun vtool -arch "$slice" -show-build "$artifact")
+        fi
         platform=$(printf '%s\n' "$load" | awk '$1 == "platform" {print $2}')
         minos=$(printf '%s\n' "$load" | awk '$1 == "minos" {print $2}')
         slice_sdk=$(printf '%s\n' "$load" | awk '$1 == "sdk" {print $2}')
@@ -80,6 +85,16 @@ verify_macho() {
             fail "Legacy Intel has an unexpected Swift dependency."
         fi
         printf '%s\n' "$dependencies"
+        if [ "$archive_arch" = x86_64 ]; then
+            commands=$(otool -arch "$slice" -l "$artifact")
+            strong_metal=$(printf '%s\n' "$commands" |
+                awk '$1 == "cmd" {cmd=$2}
+                    $1 == "name" && $2 ~ /\/Metal.framework\// && cmd != "LC_LOAD_WEAK_DYLIB" {print $2}')
+            [ -z "$strong_metal" ] || fail "$slice must weak-link Metal."
+            printf '\nUndefined imports (including Objective-C runtime and weak references):\n'
+            nm -arch "$slice" -m -u "$artifact"
+            continue
+        fi
         imports=$(xcrun dyld_info -arch "$slice" -imports "$artifact")
         guarded=$(printf '%s\n' "$imports" |
             awk '/SwiftUI(19NavigationSplitView|14LabeledContent|16GroupedFormStyle|6WindowV)/')

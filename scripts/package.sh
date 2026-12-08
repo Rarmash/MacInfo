@@ -4,7 +4,7 @@ set -eu
 [ "$#" -le 1 ] || fail "Usage: scripts/package.sh [PROFILE]"
 select_profile "${1:-modern}" Release
 "$root/scripts/verify.sh" "$profile" Release
-version=$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")
+version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist")
 stem="MacInfo-$version-$profile-$archive_arch"
 destination="$root/build/$profile/dist"
 mkdir -p "$destination"
