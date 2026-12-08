@@ -3,6 +3,7 @@ set -eu
 . "$(dirname -- "$0")/profile.sh"
 [ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
 select_profile "${1:-modern}" "${2:-Release}"
+if [ "$profile" = legacy-leopard ]; then select_leopard_tools; fi
 plist="$app/Contents/Info.plist"
 provenance="$reports/$configuration-build.txt"
 [ -f "$plist" ] || fail "Missing $profile $configuration application bundle. Run scripts/build.sh $profile $configuration."
@@ -44,7 +45,13 @@ elif [ -n "$debug_hash" ]; then
 fi
 
 read_architectures() {
-    found=$(lipo -archs "$1") || fail "Could not read Mach-O architectures."
+    if [ "$profile" = legacy-leopard ]; then
+        info=$(lipo -info "$1") || fail "Could not read PowerPC architectures."
+        found=${info##* are: }
+        found=${found% }
+    else
+        found=$(lipo -archs "$1") || fail "Could not read Mach-O architectures."
+    fi
     if [ "$found" = "$slices" ] || { [ "$archive_arch" = universal ] && [ "$found" = "x86_64 arm64" ]; }; then
         printf '%s\n' "$found"
     else
@@ -52,12 +59,21 @@ read_architectures() {
     fi
 }
 architectures=$(read_architectures "$binary")
-codesign --verify --strict --all-architectures "$app" || fail "Signature verification failed."
+signature=unsigned
+if [ "$profile" != legacy-leopard ]; then
+    codesign --verify --strict --all-architectures "$app" || fail "Signature verification failed."
+    signature=verified
+fi
 
 verify_macho() {
     artifact=$1
     printf '\n%s\n' "$(basename "$artifact")"
     for slice in $slices; do
+        if [ "$profile" = legacy-leopard ]; then
+            "$root/scripts/verify-leopard-slice.sh" "$artifact" "$slice"
+            printf 'deployment_flag=%s\nstartup=crt1.o\nsdk=%s\n' "$deployment" "$sdk"
+            continue
+        fi
         if [ "$historical" = yes ]; then
             load=$(otool -arch "$slice" -l "$artifact" |
                 awk '/^Load command/ {legacy=0} $2 == "LC_VERSION_MIN_MACOSX" {legacy=1} legacy')
@@ -134,7 +150,7 @@ trap 'rm -f -- "$report"' EXIT
     cat "$provenance"
     printf 'bundle_id=%s\nversion=%s\nbuild=%s\nexecutable=%s\nplist_minimum=%s\narchitectures=%s\n' \
         "$bundle_id" "$version" "$build" "$executable" "$minimum" "$architectures"
-    printf 'resources=%s\nsignature=verified\n' "$resources"
+    printf 'resources=%s\nsignature=%s\n' "$resources" "$signature"
     verify_macho "$binary"
     if [ -f "$debug_binary" ]; then
         read_architectures "$debug_binary" >/dev/null
@@ -142,6 +158,6 @@ trap 'rm -f -- "$report"' EXIT
     fi
 } > "$report"
 mv -f -- "$report" "$reports/$configuration-verify.txt"
-printf '%s %s: MacInfo %s (%s), %s, macOS %s, SDK %s; signature verified\n' \
-    "$profile" "$configuration" "$version" "$build" "$architectures" "$minimum" "$sdk"
+printf '%s %s: MacInfo %s (%s), %s, macOS %s, SDK %s, signature %s\n' \
+    "$profile" "$configuration" "$version" "$build" "$architectures" "$minimum" "$sdk" "$signature"
 printf 'Report: %s\n' "$reports/$configuration-verify.txt"

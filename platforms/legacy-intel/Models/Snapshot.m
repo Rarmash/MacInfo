@@ -2,6 +2,9 @@
 #import "Ownership.h"
 #import <limits.h>
 #import <math.h>
+#if defined(MI_LEOPARD)
+#import <sys/sysctl.h>
+#endif
 
 @interface MIReading ()
 @property(nonatomic, readwrite, copy) NSString *label;
@@ -44,15 +47,15 @@ MIReading *MIValue(NSString *label, id value) {
 }
 
 NSString *MIBytes(uint64_t bytes, BOOL memory) {
-#if !defined(__i386__)
+#if !defined(__i386__) && !defined(MI_LEOPARD)
     if (@available(macOS 10.8, *)) {
         return [NSByteCountFormatter stringFromByteCount:MIN(bytes, (uint64_t)INT64_MAX)
             countStyle:memory ? NSByteCountFormatterCountStyleMemory : NSByteCountFormatterCountStyleFile];
     }
 #endif
     const double radix = memory ? 1024 : 1000;
-    NSArray *units = memory ? @[@"B", @"KiB", @"MiB", @"GiB", @"TiB", @"PiB", @"EiB"]
-                            : @[@"B", @"KB", @"MB", @"GB", @"TB", @"PB", @"EB"];
+    NSArray *units = memory ? [NSArray arrayWithObjects:@"B", @"KiB", @"MiB", @"GiB", @"TiB", @"PiB", @"EiB", nil]
+                            : [NSArray arrayWithObjects:@"B", @"KB", @"MB", @"GB", @"TB", @"PB", @"EB", nil];
     double value = bytes;
     NSUInteger unit = 0;
     while (value >= radix && unit + 1 < units.count) { value /= radix; unit++; }
@@ -61,7 +64,7 @@ NSString *MIBytes(uint64_t bytes, BOOL memory) {
 
 NSString *MIDuration(NSTimeInterval seconds) {
     if (!isfinite(seconds) || seconds < 0 || seconds >= (double)LLONG_MAX) return nil;
-#if !defined(__i386__)
+#if !defined(__i386__) && !defined(MI_LEOPARD)
     if (@available(macOS 10.10, *)) {
     NSDateComponentsFormatter *format = MIAutorelease([NSDateComponentsFormatter new]);
     format.allowedUnits = NSCalendarUnitDay | NSCalendarUnitHour | NSCalendarUnitMinute | NSCalendarUnitSecond;
@@ -76,12 +79,15 @@ NSString *MIDuration(NSTimeInterval seconds) {
 
 NSString *MIModelGeneration(NSString *identifier) {
     if (!identifier) return nil;
-    NSDictionary *catalog = @{@"Macmini8,1": @"2018", @"Macmini7,1": @"Late 2014",
-        @"MacBookAir8,1": @"Retina, 13-inch, 2018", @"MacBookAir8,2": @"Retina, 13-inch, 2019",
-        @"Macmini5,1": @"Mid 2011", @"Macmini5,2": @"Mid 2011", @"Macmini5,3": @"Mid 2011",
-        @"Macmini6,1": @"Late 2012", @"Macmini6,2": @"Late 2012",
-        @"MacBook1,1": @"13-inch, 2006", @"Macmini1,1": @"2006",
-        @"MacBookAir5,1": @"11-inch, Mid 2012", @"MacBookAir5,2": @"13-inch, Mid 2012"};
+    NSDictionary *catalog = [NSDictionary
+        dictionaryWithObjectsAndKeys:@"2018", @"Macmini8,1", @"Late 2014", @"Macmini7,1",
+                                     @"Retina, 13-inch, 2018", @"MacBookAir8,1", @"Retina, 13-inch, 2019",
+                                     @"MacBookAir8,2", @"Mid 2011", @"Macmini5,1", @"Mid 2011", @"Macmini5,2",
+                                     @"Mid 2011", @"Macmini5,3", @"Late 2012", @"Macmini6,1", @"Late 2012",
+                                     @"Macmini6,2", @"13-inch, 2006", @"MacBook1,1", @"2006", @"Macmini1,1",
+                                     @"11-inch, Mid 2012", @"MacBookAir5,1", @"13-inch, Mid 2012",
+                                     @"MacBookAir5,2", @"2005 (Dual Core)", @"PowerMac11,2", @"2005",
+                                     @"PowerBook5,8", nil];
     return [catalog objectForKey:identifier];
 }
 
@@ -95,8 +101,12 @@ static BOOL MIModelSuffix(NSString *suffix) {
 }
 
 NSString *MIModelName(NSString *identifier) {
-    NSArray *families = @[@"MacBookPro", @"MacBookAir", @"MacBook", @"Macmini", @"iMacPro", @"iMac", @"MacPro", @"VirtualMac"];
-    NSArray *names = @[@"MacBook Pro", @"MacBook Air", @"MacBook", @"Mac mini", @"iMac Pro", @"iMac", @"Mac Pro", @"Virtual Mac"];
+    if ([identifier isEqualToString:@"PowerMac11,2"]) return @"Power Mac G5";
+    if ([identifier isEqualToString:@"PowerBook5,8"]) return @"PowerBook G4";
+    if ([identifier isEqualToString:@"PowerMac10,1"] || [identifier isEqualToString:@"PowerMac10,2"]) return @"Mac mini G4";
+
+    NSArray *families = [NSArray arrayWithObjects:@"MacBookPro", @"MacBookAir", @"MacBook", @"Macmini", @"iMacPro", @"iMac", @"MacPro", @"VirtualMac", nil];
+    NSArray *names = [NSArray arrayWithObjects:@"MacBook Pro", @"MacBook Air", @"MacBook", @"Mac mini", @"iMac Pro", @"iMac", @"Mac Pro", @"Virtual Mac", nil];
     for (NSUInteger index = 0; index < families.count; index++) {
         NSString *prefix = [families objectAtIndex:index];
         if ([identifier hasPrefix:prefix] &&
@@ -112,6 +122,23 @@ NSString *MIFileSystem(NSString *identifier) {
 }
 
 NSString *MIHardwareArchitecture(BOOL arm, BOOL translated, NSNumber *intel64) {
+#if defined(MI_LEOPARD)
+    (void)arm;
+    (void)translated;
+    (void)intel64;
+    int64_t capability = 0;
+    size_t size = sizeof(capability);
+    if (sysctlbyname("hw.optional.64bitops", &capability, &size, NULL, 0) == 0 && size == sizeof(int)) {
+        int flag;
+        memcpy(&flag, &capability, sizeof(flag));
+        return flag ? @"PowerPC 64-bit" : @"PowerPC";
+    }
+#if defined(__ppc64__)
+    return MIProcessArchitecture();
+#else
+    return nil;
+#endif
+#else
     if (arm || translated) return @"ARM64";
     if (intel64) return intel64.boolValue ? @"x86-64" : @"i386";
 #if defined(__x86_64__)
@@ -119,18 +146,23 @@ NSString *MIHardwareArchitecture(BOOL arm, BOOL translated, NSNumber *intel64) {
 #else
     return nil;
 #endif
+#endif
 }
 
 NSString *MIProcessArchitecture(void) {
-#if defined(__i386__)
+#if defined(__ppc64__)
+    return @"PowerPC 64-bit";
+#elif defined(__ppc__)
+    return @"PowerPC";
+#elif defined(__i386__)
     return @"i386";
 #else
     return @"x86-64";
 #endif
 }
 
-NSArray<NSString *> *MICategories(NSDictionary *snapshot) {
-    NSMutableArray *names = [NSMutableArray arrayWithArray:@[@"Overview", @"Processor", @"Memory", @"Graphics", @"Storage", @"Displays"]];
+NSArray *MICategories(NSDictionary *snapshot) {
+    NSMutableArray *names = [NSMutableArray arrayWithArray:[NSArray arrayWithObjects:@"Overview", @"Processor", @"Memory", @"Graphics", @"Storage", @"Displays", nil]];
     if ([[snapshot objectForKey:@"Power"] count]) [names addObject:@"Power"];
     return names;
 }

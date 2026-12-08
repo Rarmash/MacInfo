@@ -4,6 +4,10 @@ legacy_sources="$root/platforms/legacy-intel"
 compile_legacy() {
     compile_arch=$1
     shift
+    if [ "$profile" = legacy-leopard ]; then
+        compile_leopard "$compile_arch" "$@"
+        return
+    fi
     optimization=-O2
     if [ "$configuration" = Debug ]; then optimization=-O0; fi
     if [ "$compile_arch" != i386 ] && [ -f "$sdk_path/System/Library/Frameworks/Metal.framework/Headers/Metal.h" ]; then
@@ -24,16 +28,35 @@ compile_legacy() {
         "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" "$@"
 }
 
+compile_leopard() {
+    case "$1" in
+        ppc) bits=32; cpu=powerpc; runtime=$MACINFO_PPC_GCC ;;
+        ppc64) bits=64; cpu=powerpc64; runtime="$MACINFO_PPC_GCC/ppc64" ;;
+    esac
+    shift
+    optimization=-O2
+    if [ "$configuration" = Debug ]; then optimization=-O0; fi
+    # Keep CRT initialization and GCC end-file helpers with the generic startup object.
+    "$MACINFO_PPC_GCC/xgcc" -B"$MACINFO_PPC_GCC/" -B"$MACINFO_PPC_XTOOLS/" \
+        -m"$bits" -mcpu="$cpu" -mno-altivec -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
+        -std=gnu99 -fnext-runtime -DMI_LEOPARD=1 "$optimization" -static-libgcc -nostartfiles -nodefaultrpaths \
+        "$sdk_path/usr/lib/crt1.o" "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" \
+        "$@" -framework Cocoa -framework IOKit -framework ApplicationServices -framework DiskArbitration -framework OpenGL \
+        "$runtime/libef_ppc.a"
+}
+
 build_legacy_app() {
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    if [ "$profile" = legacy-snow-leopard ]; then
-        slice_dir="$derived/IntelSlices/$configuration"
+    if [ "$archive_arch" != x86_64 ]; then
+        slice_dir="$derived/Slices/$configuration"
         mkdir -p "$slice_dir"
         for slice in $slices; do
             compile_legacy "$slice" "$legacy_sources/Application/main.m" "$legacy_sources/Views/Inspector.m" \
                 -o "$slice_dir/MacInfo-$slice"
         done
-        lipo -create "$slice_dir/MacInfo-i386" "$slice_dir/MacInfo-x86_64" -output "$app/Contents/MacOS/MacInfo"
+        set --
+        for slice in $slices; do set -- "$@" "$slice_dir/MacInfo-$slice"; done
+        lipo -create "$@" -output "$app/Contents/MacOS/MacInfo"
     else
         compile_legacy x86_64 "$legacy_sources/Application/main.m" "$legacy_sources/Views/Inspector.m" \
             -o "$app/Contents/MacOS/MacInfo"
@@ -60,12 +83,20 @@ build_legacy_app() {
 <key>MacInfoBuildProfile</key><string>$profile</string>
 </dict></plist>
 PLIST
-    codesign --force --sign - "$app"
+    if [ "$profile" != legacy-leopard ]; then codesign --force --sign - "$app"; fi
 }
 
 build_legacy_tests() {
     output="$root/build/$profile/TestDerivedData"
     mkdir -p "$output"
+    if [ "$profile" = legacy-leopard ]; then
+        for slice in $slices; do
+            compile_legacy "$slice" "$legacy_sources/Tests/Tests.m" -o "$output/LegacyTests-$slice"
+            "$root/scripts/verify-leopard-slice.sh" "$output/LegacyTests-$slice" "$slice" >"$output/$slice-verification.txt"
+        done
+        printf 'Linked ppc and ppc64 tests for execution on Leopard.\n'
+        return
+    fi
     if [ "$profile" = legacy-snow-leopard ]; then
         compile_legacy i386 "$legacy_sources/Tests/Tests.m" -o "$output/LegacyTests-i386"
         printf 'Built i386 test executable. Run it on a macOS host with 32-bit support.\n'

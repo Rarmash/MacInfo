@@ -16,6 +16,9 @@ select_profile() {
     historical=no
     resources="AppIcon.icns Assets.car"
     case "$profile" in
+        legacy-leopard)
+            legacy_profile=yes; historical=yes; deployment=10.5
+            slices="ppc ppc64"; archive_arch=powerpc-universal; resources=AppIcon.icns ;;
         modern) xcode_major=27; deployment=12.0 ;;
         big-sur) xcode_major=26; deployment=11.0 ;;
         legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard)
@@ -45,7 +48,7 @@ build_arguments() {
     shift
     case "${1:-}" in
         Debug|Release) requested_configuration=$1; shift ;;
-        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard)
+        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard|legacy-leopard)
             requested_profile=$1
             shift
             case "${1:-}" in
@@ -96,7 +99,34 @@ select_lion_toolchain() {
     swift_info=none
 }
 
+select_leopard_tools() {
+    : "${MACINFO_PPC_XTOOLS:?Set MACINFO_PPC_XTOOLS to the XTools bin directory}"
+    for utility in ld as lipo otool nm; do
+        [ -x "$MACINFO_PPC_XTOOLS/$utility" ] || fail "Missing XTools $utility."
+    done
+    PATH="$MACINFO_PPC_XTOOLS:$PATH"
+    export PATH
+}
+
 select_toolchain() {
+    if [ "$profile" = legacy-leopard ]; then
+        select_leopard_tools
+        : "${MACINFO_PPC_GCC:?Set MACINFO_PPC_GCC to the built GCC directory containing xgcc}"
+        : "${MACINFO_PPC_SDK:?Set MACINFO_PPC_SDK to MacOSX10.5.sdk}"
+        sdk_path=$MACINFO_PPC_SDK
+        test -f "$sdk_path/usr/lib/crt1.o" || fail "Missing SDK startup object."
+        sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$sdk_path/SDKSettings.plist")
+        same_version "$sdk_version" 10.5 || fail "legacy-leopard requires SDK 10.5."
+        for multilib in "" ppc64/; do
+            [ -f "$MACINFO_PPC_GCC/${multilib}libgcc.a" ] &&
+                [ -f "$MACINFO_PPC_GCC/${multilib}libef_ppc.a" ] || fail "Missing target runtime archives."
+        done
+        clang_info=$("$MACINFO_PPC_GCC/xgcc" --version)
+        xcode_version=3.1.4
+        xcode_build=9M2809
+        swift_info=none
+        return
+    fi
     selected=${DEVELOPER_DIR:-$(xcode-select -p)}
     case "$selected" in
         *.app|*.app/) selected="${selected%/}/Contents/Developer" ;;

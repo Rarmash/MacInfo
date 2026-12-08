@@ -7,8 +7,8 @@
 @property(nonatomic, retain) NSTableView *sidebar;
 @property(nonatomic, retain) NSTableView *details;
 @property(nonatomic, copy) NSDictionary *snapshot;
-@property(nonatomic, copy) NSArray<NSString *> *categories;
-@property(nonatomic, copy) NSArray<MIReading *> *visible;
+@property(nonatomic, copy) NSArray *categories;
+@property(nonatomic, copy) NSArray *visible;
 @end
 
 @implementation MIInspector
@@ -54,14 +54,14 @@
     edit.submenu = MIAutorelease([[NSMenu alloc] initWithTitle:@"Edit"]);
     [edit.submenu addItem:[self item:@"Copy Value" action:@selector(copyValue:) key:@"c"]];
     NSMenuItem *summary = [self item:@"Copy System Summary" action:@selector(copySummary:) key:@"c"];
-    summary.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
+    summary.keyEquivalentModifierMask = NSCommandKeyMask | NSShiftKeyMask;
     [edit.submenu addItem:summary];
     [edit.submenu addItem:[self item:@"Copy Diagnostic Summary" action:@selector(copyDiagnostic:) key:@""]];
     NSMenuItem *view = MIAutorelease([NSMenuItem new]);
     [bar addItem:view];
     view.submenu = MIAutorelease([[NSMenu alloc] initWithTitle:@"View"]);
     [view.submenu addItem:[self item:@"Refresh" action:@selector(refresh:) key:@"r"]];
-    NSApp.mainMenu = bar;
+    [NSApp setMainMenu:bar];
 }
 
 - (NSScrollView *)scrollFor:(NSTableView *)table {
@@ -77,7 +77,7 @@
 
 - (NSTableColumn *)addColumn:(NSString *)identifier title:(NSString *)title width:(CGFloat)width to:(NSTableView *)table {
     NSTableColumn *column = MIAutorelease([[NSTableColumn alloc] initWithIdentifier:identifier]);
-    column.headerCell.stringValue = title;
+    [[column headerCell] setStringValue:title];
     column.width = width;
     column.minWidth = 100;
     [table addTableColumn:column];
@@ -86,8 +86,13 @@
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     [self installMenus];
+#if defined(MI_LEOPARD)
+    NSUInteger style = NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask | NSResizableWindowMask;
+#else
+    NSUInteger style = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+#endif
     self.window = MIAutorelease([[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 850, 580)
-        styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
+        styleMask:style
         backing:NSBackingStoreBuffered defer:NO]);
     self.window.releasedWhenClosed = NO;
     self.window.minSize = NSMakeSize(560, 370);
@@ -118,7 +123,7 @@
     [self.details.menu addItem:[self item:@"Copy Value" action:@selector(copyValue:) key:@""]];
     NSScrollView *sidebar = [self scrollFor:self.sidebar];
     NSScrollView *details = [self scrollFor:self.details];
-#if !defined(__i386__)
+#if !defined(__i386__) && !defined(MI_LEOPARD)
     if (@available(macOS 10.13, *)) {
         NSSplitViewController *split = MIAutorelease([NSSplitViewController new]);
         split.splitView.vertical = YES;
@@ -135,7 +140,7 @@
     } else
 #endif
     {
-        NSRect bounds = self.window.contentView.bounds;
+        NSRect bounds = [[self.window contentView] bounds];
         NSSplitView *split = MIAutorelease([[NSSplitView alloc] initWithFrame:bounds]);
         split.vertical = YES;
         split.dividerStyle = NSSplitViewDividerStyleThin;
@@ -161,9 +166,9 @@
     [NSApp activateIgnoringOtherApps:YES];
 }
 
-- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar { return @[@"Refresh", @"Copy Summary", NSToolbarFlexibleSpaceItemIdentifier]; }
-- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar { return @[@"Refresh", NSToolbarFlexibleSpaceItemIdentifier, @"Copy Summary"]; }
-- (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSToolbarItemIdentifier)identifier
+- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar { return [NSArray arrayWithObjects:@"Refresh", @"Copy Summary", NSToolbarFlexibleSpaceItemIdentifier, nil]; }
+- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar { return [NSArray arrayWithObjects:@"Refresh", NSToolbarFlexibleSpaceItemIdentifier, @"Copy Summary", nil]; }
+- (NSToolbarItem *)toolbar:(NSToolbar *)toolbar itemForItemIdentifier:(NSString *)identifier
     willBeInsertedIntoToolbar:(BOOL)inserted {
     NSToolbarItem *item = MIAutorelease([[NSToolbarItem alloc] initWithItemIdentifier:identifier]);
     item.label = identifier;
@@ -212,6 +217,7 @@
     return [column.identifier isEqualToString:@"label"] ? reading.label : [reading textForDiagnostics:NO];
 }
 
+#if !defined(MI_LEOPARD)
 - (BOOL)respondsToSelector:(SEL)selector {
     if (selector == @selector(tableView:viewForTableColumn:row:)) {
         if (@available(macOS 10.7, *)) return YES;
@@ -242,14 +248,22 @@
     return field;
 }
 
+#endif
+
 - (void)copyText:(NSString *)text {
     if (!text) return;
+#if defined(MI_LEOPARD)
+    NSPasteboard *pasteboard = [NSPasteboard generalPasteboard];
+    [pasteboard declareTypes:[NSArray arrayWithObject:NSStringPboardType] owner:nil];
+    [pasteboard setString:text forType:NSStringPboardType];
+#else
     [NSPasteboard.generalPasteboard clearContents];
     [NSPasteboard.generalPasteboard setString:text forType:NSPasteboardTypeString];
+#endif
 }
 
 - (void)copyValue:(id)sender {
-    NSInteger row = (sender == self.details || ([sender isKindOfClass:NSMenuItem.class] &&
+    NSInteger row = (sender == self.details || ([sender isKindOfClass:[NSMenuItem class]] &&
         [(NSMenuItem *)sender menu] == self.details.menu)) ? self.details.clickedRow : self.details.selectedRow;
     if (row >= 0 && (NSUInteger)row < self.visible.count) {
         MIReading *reading = [self.visible objectAtIndex:row];
@@ -259,12 +273,12 @@
 
 - (void)copySummary:(id)sender { [self copyText:MIReport(self.snapshot, NO, nil)]; }
 - (void)copyDiagnostic:(id)sender {
-    [self copyText:MIReport(self.snapshot, YES, [NSBundle.mainBundle.infoDictionary objectForKey:@"MacInfoBuildProfile"])];
+    [self copyText:MIReport(self.snapshot, YES, [[[NSBundle mainBundle] infoDictionary] objectForKey:@"MacInfoBuildProfile"])];
 }
 
 - (void)showAbout:(id)sender {
     NSAttributedString *credits = MIAutorelease([[NSAttributedString alloc] initWithString:
         @"Local hardware and system information\nMIT License · Copyright © 2026 Rarmash"]);
-    [NSApp orderFrontStandardAboutPanelWithOptions:@{@"Credits": credits}];
+    [NSApp orderFrontStandardAboutPanelWithOptions:[NSDictionary dictionaryWithObjectsAndKeys:credits, @"Credits", nil]];
 }
 @end

@@ -3,12 +3,23 @@
 #import "../Providers/SystemProvider.h"
 
 int main(void) {
+#if defined(MI_LEOPARD)
+    NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
+#else
     @autoreleasepool {
-        NSApplication *application = NSApplication.sharedApplication;
-        __attribute__((objc_precise_lifetime)) MIInspector *inspector = MIAutorelease([[MIInspector alloc] initWithProvider:MIAutorelease([MISystemProvider new])]);
+#endif
+        NSApplication *application = [NSApplication sharedApplication];
+#if !defined(MI_LEOPARD)
+        __attribute__((objc_precise_lifetime))
+#endif
+        MIInspector *inspector = MIAutorelease([[MIInspector alloc] initWithProvider:MIAutorelease([MISystemProvider new])]);
         application.delegate = inspector;
         [application run];
         application.delegate = nil;
+#if defined(MI_LEOPARD)
+    [pool drain];
+#else
     }
+#endif
     return 0;
 }

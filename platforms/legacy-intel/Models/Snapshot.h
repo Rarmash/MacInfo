@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 
-typedef NS_ENUM(NSInteger, MIState) { MIAvailable, MIUnavailable, MINotApplicable, MIError };
+typedef NSInteger MIState;
+enum { MIAvailable, MIUnavailable, MINotApplicable, MIError };
 @interface MIReading : NSObject {
     NSString *_label;
     NSString *_value;
@@ -21,9 +22,9 @@ NSString *MIModelName(NSString *identifier);
 NSString *MIFileSystem(NSString *identifier);
 NSString *MIHardwareArchitecture(BOOL arm, BOOL translated, NSNumber *intel64);
 NSString *MIProcessArchitecture(void);
-NSArray<NSString *> *MICategories(NSDictionary *snapshot);
+NSArray *MICategories(NSDictionary *snapshot);
 NSString *MIReport(NSDictionary *snapshot, BOOL diagnostic, NSString *profile);
 
 @protocol MIProvider <NSObject>
-- (NSDictionary<NSString *, NSArray<MIReading *> *> *)snapshot;
+- (NSDictionary *)snapshot;
 @end
