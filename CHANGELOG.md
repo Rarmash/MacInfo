@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (in progress)
+
+- Added a candidate x86-64 Lion profile using the existing Objective-C/AppKit sources.
+- Added older AppKit, Foundation, Mach and graphics fallbacks and made Metal optional.
+- Expanded the historical fixtures and model catalog. The verified Legacy Intel build floor remains macOS 10.13.
+
 ## 0.3.0
 
 - Added the standalone Objective-C and AppKit implementation and Intel CI profile targeting macOS 10.13.

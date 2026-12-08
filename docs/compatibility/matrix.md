@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-Evidence below includes MacInfo 0.3.0. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. Legacy Intel uses Xcode 16.4 and SDK 15.5 with a minimum macOS 10.13. See the [Phase 3.0 report](../phases/phase-3.0.md).
+Evidence below includes regression checks of MacInfo 0.3.1 build 8. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. Legacy Intel uses Xcode 16.4 and SDK 15.5 with a minimum macOS 10.13. Phase 3.1 source and candidate build findings are tracked in the [Phase 3.1 report](../phases/phase-3.1.md).
 
 | OS and hardware | Architecture | Build | Runtime | Functionality | Interface |
 | --- | --- | --- | --- | --- | --- |
@@ -10,6 +10,12 @@ Evidence below includes MacInfo 0.3.0. The modern profile uses Xcode 27.2 and SD
 | macOS 27.2.1 on Apple Silicon via Rosetta, Legacy Intel | x86_64 | Build verified on Intel CI | Runtime verified | Functional verified for live collection, refresh and both summaries | UI verified for the native AppKit dark appearance, sidebar and resizing |
 | macOS 15.7.9 Intel runner, Legacy Intel | x86_64 | Build verified | Runtime verified in the standalone provider tests | Functional verified for fixture and live-provider tests | Not tested |
 | macOS 10.13–10.15, Legacy Intel | x86_64 | Build verified with minimum 10.13 | Not tested | Not tested | Not tested |
+| macOS 10.12 Sierra | x86_64 | Source-only audit, SDK 27.2 | Not tested | Not tested | Not tested |
+| OS X 10.11 El Capitan | x86_64 | Source-only audit, SDK 27.2 | Not tested | Not tested | Not tested |
+| OS X 10.10 Yosemite | x86_64 | Source-only audit, SDK 27.2 | Not tested | Not tested | Not tested |
+| OS X 10.9 Mavericks | x86_64 | Source-only audit, SDK 27.2 | Not tested | Not tested | Not tested |
+| OS X 10.8 Mountain Lion | x86_64 | Source-only audit, SDK 27.2 | Not tested | Not tested | Not tested |
+| OS X 10.7 Lion | x86_64 | Source-only audit, SDK 27.2 | Not tested | Not tested | Not tested |
 | Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 27 on physical Intel | x86_64 | Unsupported | Unsupported | Unsupported | Unsupported |
 | macOS 26.7.2 ARM / 26.6.1 Intel on GitHub runners | arm64 and x86_64 respectively | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for the 16 XCTest cases per runner | Not tested |
