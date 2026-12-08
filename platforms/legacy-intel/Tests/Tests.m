@@ -40,7 +40,7 @@ static void Check(BOOL value, const char *description) {
             @"Displays",
             self.battery ? [NSArray arrayWithObjects:MIValue(@"Charge", @"50%"),
                                                      MIStatus(@"Cycle count", MIError, @"fixture error"), nil]
-                         : [NSArray arrayWithObjects:nil],
+                         : [NSArray array],
             @"Power", nil];
 }
 @end
@@ -53,6 +53,9 @@ int main(void) {
 #endif
         Check([MIModelName(@"MacBookPro14,1") isEqualToString:@"MacBook Pro"], "known family");
         Check([MIModelGeneration(@"Macmini8,1") isEqualToString:@"2018"], "verified generation");
+        Check([MIModelName(@"PowerMac11,2") isEqualToString:@"Power Mac G5"], "Power Mac G5 model");
+        Check([MIModelName(@"PowerBook5,8") isEqualToString:@"PowerBook G4"], "PowerBook G4 model");
+        Check([MIModelName(@"PowerMac10,2") isEqualToString:@"Mac mini G4"], "Mac mini G4 model");
         Check(!MIModelGeneration(@"Mac999,9"), "unknown generation");
         Check([MIModelName(@"Mac999,9") isEqualToString:@"Mac999,9"], "unknown identifier preserved");
 #if !defined(MI_LEOPARD)
