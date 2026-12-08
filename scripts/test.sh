@@ -4,6 +4,11 @@ set -eu
 build_arguments Debug "$@"
 [ "$configuration" = Debug ] || fail "The shared XCTest scheme uses Debug."
 select_toolchain
+if [ "$archive_arch" = x86_64 ]; then
+    . "$root/scripts/legacy-intel.sh"
+    build_legacy_tests
+    exit
+fi
 xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
     -configuration Debug -destination "platform=macOS,arch=$(uname -m)" \
     -derivedDataPath "$root/build/$profile/TestDerivedData" MACINFO_DEPLOYMENT_TARGET="$deployment" \

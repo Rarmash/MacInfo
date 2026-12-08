@@ -10,10 +10,18 @@ fail() {
 select_profile() {
     profile=$1
     configuration=$2
+    slices="arm64 x86_64"
+    archive_arch=universal
+    resources="AppIcon.icns Assets.car"
     case "$profile" in
         modern) xcode_major=27; deployment=12.0 ;;
         big-sur) xcode_major=26; deployment=11.0 ;;
-        *) fail "Unknown profile '$profile'. Choose modern or big-sur." ;;
+        legacy-intel|legacy-intel-local)
+            slices=x86_64; archive_arch=x86_64; resources=AppIcon.icns
+            if [ "$profile" = legacy-intel ]; then xcode_major=16; deployment=10.13
+            else xcode_major=27; deployment=12.0
+            fi ;;
+        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel or legacy-intel-local." ;;
     esac
     case "$configuration" in
         Debug|Release) ;;
@@ -30,14 +38,14 @@ build_arguments() {
     shift
     case "${1:-}" in
         Debug|Release) requested_configuration=$1; shift ;;
-        modern|big-sur)
+        modern|big-sur|legacy-intel|legacy-intel-local)
             requested_profile=$1
             shift
             case "${1:-}" in
                 Debug|Release) requested_configuration=$1; shift ;;
             esac ;;
         ''|--xcode) ;;
-        *) fail "Usage: scripts/$(basename "$0") [modern|big-sur] [Debug|Release] [--xcode PATH]" ;;
+        *) fail "Usage: scripts/$(basename "$0") [PROFILE] [Debug|Release] [--xcode PATH]" ;;
     esac
     if [ "${1:-}" = --xcode ] && [ "$#" -eq 2 ] && [ -n "$2" ]; then
         DEVELOPER_DIR=$2
@@ -97,11 +105,14 @@ select_toolchain() {
         "$DEVELOPER_DIR"/Platforms/MacOSX.platform/Developer/SDKs/*) ;;
         *) fail "The SDK must come from the selected full Xcode installation." ;;
     esac
-    if [ "$profile" = modern ]; then
+    if [ "$profile" = modern ] || [ "$profile" = legacy-intel-local ]; then
         case "$sdk_version" in
             27.*) ;;
             *) fail "Profile modern requires a bundled macOS 27 SDK. Detected $sdk_version." ;;
         esac
+    elif [ "$profile" = legacy-intel ]; then
+        same_version "$xcode_version" 16.4 && same_version "$sdk_version" 15.5 ||
+            fail "legacy-intel requires Xcode 16.4 with SDK 15.5."
     else
         same_version "$sdk_version" 26.5 || fail "Profile big-sur requires the bundled macOS 26.5 SDK. Detected $sdk_version."
     fi
@@ -115,13 +126,16 @@ select_toolchain() {
     fi
     sdk_archs=$(plutil -extract SupportedTargets.macosx.Archs json -o - "$sdk_settings") ||
         fail "Unable to read architectures from SDK metadata."
-    for slice in arm64 x86_64; do
+    for slice in $slices; do
         case "$sdk_archs" in
             *\""$slice"\"*) ;;
             *) fail "The selected SDK lacks $slice." ;;
         esac
     done
-    swift_info=$(xcrun --sdk macosx swiftc --version) || fail "Swift compiler unavailable."
+    swift_info=none
+    if [ "$archive_arch" = universal ]; then
+        swift_info=$(xcrun --sdk macosx swiftc --version) || fail "Swift compiler unavailable."
+    fi
     clang_info=$(xcrun --sdk macosx clang --version) || fail "Clang compiler unavailable."
     xcode_build=$(printf '%s\n' "$xcode_info" | awk '/^Build version / {print $3}')
 }

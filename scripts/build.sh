@@ -7,10 +7,15 @@ commit=$(git -C "$root" rev-parse HEAD)
 worktree=clean
 [ -z "$(git -C "$root" status --porcelain)" ] || worktree=dirty
 
-xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
-    -configuration "$configuration" -destination 'generic/platform=macOS' \
-    -derivedDataPath "$derived" MACINFO_DEPLOYMENT_TARGET="$deployment" \
-    'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
+if [ "$archive_arch" = x86_64 ]; then
+    . "$root/scripts/legacy-intel.sh"
+    build_legacy_app
+else
+    xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
+        -configuration "$configuration" -destination 'generic/platform=macOS' \
+        -derivedDataPath "$derived" MACINFO_DEPLOYMENT_TARGET="$deployment" \
+        'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
+fi
 
 mkdir -p "$reports"
 metadata=$(mktemp "$reports/.build.XXXXXX")

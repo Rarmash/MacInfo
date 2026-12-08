@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/profile.sh"
-[ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [modern|big-sur] [Debug|Release]"
+[ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
 select_profile "${1:-modern}" "${2:-Release}"
 plist="$app/Contents/Info.plist"
 provenance="$reports/$configuration-build.txt"
@@ -26,8 +26,10 @@ printf '%s\n' "$build" | grep -Eq '^[0-9]+$' || fail "Invalid CFBundleVersion."
 same_version "$minimum" "$deployment" || fail "Unexpected Info.plist minimum: $minimum, expected $deployment."
 [ "$(plist_field DTXcodeBuild)" = "$(record xcode_build)" ] || fail "Xcode build does not match provenance."
 [ "$(plist_field DTSDKName)" = "macosx$sdk" ] || fail "SDK name does not match provenance."
-[ -s "$app/Contents/Resources/AppIcon.icns" ] && [ -s "$app/Contents/Resources/Assets.car" ] &&
-    [ "$(plist_field CFBundleIconFile)" = AppIcon ] || fail "Missing application icon or asset catalog."
+for resource in $resources; do
+    [ -s "$app/Contents/Resources/$resource" ] || fail "Missing resource $resource."
+done
+[ "$(plist_field CFBundleIconFile)" = AppIcon ] || fail "Unexpected icon identifier."
 binary="$app/Contents/MacOS/$executable"
 [ -x "$binary" ] || fail "Missing executable."
 [ "$(binary_hash "$binary")" = "$(record binary_sha256)" ] ||
@@ -43,10 +45,11 @@ fi
 
 read_architectures() {
     found=$(lipo -archs "$1") || fail "Could not read Mach-O architectures."
-    case "$found" in
-        'arm64 x86_64'|'x86_64 arm64') printf '%s\n' "$found" ;;
-        *) fail "Expected exactly arm64 and x86_64. Found $found." ;;
-    esac
+    if [ "$found" = "$slices" ] || { [ "$archive_arch" = universal ] && [ "$found" = "x86_64 arm64" ]; }; then
+        printf '%s\n' "$found"
+    else
+        fail "Expected $slices. Found $found."
+    fi
 }
 architectures=$(read_architectures "$binary")
 codesign --verify --strict --all-architectures "$app" || fail "Signature verification failed."
@@ -54,11 +57,15 @@ codesign --verify --strict --all-architectures "$app" || fail "Signature verific
 verify_macho() {
     artifact=$1
     printf '\n%s\n' "$(basename "$artifact")"
-    for slice in arm64 x86_64; do
+    for slice in $slices; do
         load=$(xcrun vtool -arch "$slice" -show-build "$artifact")
         platform=$(printf '%s\n' "$load" | awk '$1 == "platform" {print $2}')
         minos=$(printf '%s\n' "$load" | awk '$1 == "minos" {print $2}')
         slice_sdk=$(printf '%s\n' "$load" | awk '$1 == "sdk" {print $2}')
+        if printf '%s\n' "$load" | grep -q LC_VERSION_MIN_MACOSX; then
+            platform=MACOS
+            minos=$(printf '%s\n' "$load" | awk '$1 == "version" {print $2}')
+        fi
         [ "$platform" = MACOS ] && [ -n "$minos" ] && same_version "$minos" "$deployment" ||
             fail "$slice has unexpected Mach-O platform or minimum: $platform $minos."
         [ -n "$slice_sdk" ] && same_version "$slice_sdk" "$sdk" ||
@@ -68,6 +75,9 @@ verify_macho() {
         [ -n "$dependencies" ] || fail "Unable to read dynamic dependencies for $slice."
         if printf '%s\n' "$dependencies" | grep -Eq 'XCTest|^[[:space:]]*/(Applications|Library|Users)/'; then
             fail "Unexpected development dependency in $(basename "$artifact") ($slice)."
+        fi
+        if [ "$archive_arch" = x86_64 ] && printf '%s\n' "$dependencies" | grep -Eq 'libswift|SwiftUI'; then
+            fail "Legacy Intel has an unexpected Swift dependency."
         fi
         printf '%s\n' "$dependencies"
         imports=$(xcrun dyld_info -arch "$slice" -imports "$artifact")
@@ -87,7 +97,7 @@ trap 'rm -f -- "$report"' EXIT
     cat "$provenance"
     printf 'bundle_id=%s\nversion=%s\nbuild=%s\nexecutable=%s\nplist_minimum=%s\narchitectures=%s\n' \
         "$bundle_id" "$version" "$build" "$executable" "$minimum" "$architectures"
-    printf 'resources=AppIcon.icns Assets.car\nsignature=verified\n'
+    printf 'resources=%s\nsignature=verified\n' "$resources"
     verify_macho "$binary"
     if [ -f "$debug_binary" ]; then
         read_architectures "$debug_binary" >/dev/null

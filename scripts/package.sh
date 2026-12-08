@@ -1,11 +1,11 @@
 #!/bin/sh
 set -eu
 . "$(dirname -- "$0")/profile.sh"
-[ "$#" -le 1 ] || fail "Usage: scripts/package.sh [modern|big-sur]"
+[ "$#" -le 1 ] || fail "Usage: scripts/package.sh [PROFILE]"
 select_profile "${1:-modern}" Release
 "$root/scripts/verify.sh" "$profile" Release
 version=$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")
-stem="MacInfo-$version-$profile-universal"
+stem="MacInfo-$version-$profile-$archive_arch"
 destination="$root/build/$profile/dist"
 mkdir -p "$destination"
 stage=$(mktemp -d "$destination/.package.XXXXXX")

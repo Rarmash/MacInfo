@@ -1,0 +1,125 @@
+name: Legacy Intel build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'platforms/legacy-intel/**'
+      - 'platforms/modern-macos/MacInfo.xcodeproj/project.pbxproj'
+      - 'docs/specification/**'
+      - 'scripts/**'
+      - '.github/workflows/**'
+      - 'LICENSE'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'platforms/legacy-intel/**'
+      - 'platforms/modern-macos/MacInfo.xcodeproj/project.pbxproj'
+      - 'docs/specification/**'
+      - 'scripts/**'
+      - '.github/workflows/**'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legacy-intel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Legacy Intel (x86_64)
+    defaults:
+      run:
+        shell: bash
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Verify runner and toolchain
+        id: preflight
+        run: |
+          mkdir -p build/legacy-intel/reports
+          {
+            git rev-parse HEAD
+            sw_vers
+            uname -m
+            if [[ "$(uname -m)" != x86_64 || "$(sw_vers -productVersion)" != 15.* ]]; then
+              echo "::error::Expected native x86_64 on macOS 15"
+              exit 1
+            fi
+            if [[ ! -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ]]; then
+              echo "::error::Xcode 16.4 is missing at the pinned path"
+              exit 1
+            fi
+            xcode_info=$(xcodebuild -version)
+            printf '%s\n' "$xcode_info"
+            sdk=$(xcrun --sdk macosx --show-sdk-version)
+            printf 'macOS SDK %s\n' "$sdk"
+            if [[ "$xcode_info" != $'Xcode 16.4\nBuild version 16F6' || "$sdk" != 15.5 ]]; then
+              echo "::error::Expected Xcode 16.4 (16F6) with macOS SDK 15.5"
+              exit 1
+            fi
+          } | tee build/legacy-intel/reports/runner.txt
+
+      - name: Build Debug and Release
+        id: build
+        run: |
+          ./scripts/build.sh legacy-intel Debug
+          ./scripts/build.sh legacy-intel Release
+
+      - name: Run native Objective-C tests
+        id: tests
+        run: |
+          status=0
+          ./scripts/test.sh legacy-intel | tee "${RUNNER_TEMP}/macinfo-tests.log" || status=$?
+          grep -E 'Legacy Intel model, fixture and live-provider tests passed|FAIL:' "${RUNNER_TEMP}/macinfo-tests.log" > build/legacy-intel/reports/tests.txt || true
+          exit "$status"
+
+      - name: Verify both configurations
+        id: verify
+        run: |
+          ./scripts/verify.sh legacy-intel Debug
+          ./scripts/verify.sh legacy-intel Release
+
+      - name: Package the x86-64 ZIP
+        id: package
+        run: ./scripts/package.sh legacy-intel
+
+      - name: Upload canonical Universal ZIP and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-legacy-intel-x86_64
+          path: build/legacy-intel/dist/
+          if-no-files-found: error
+          retention-days: 10
+
+      - name: Record step outcomes
+        if: always()
+        env:
+          PREFLIGHT: ${{ steps.preflight.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          VERIFY: ${{ steps.verify.outcome }}
+          PACKAGE: ${{ steps.package.outcome }}
+        run: |
+          mkdir -p build/legacy-intel/reports
+          printf 'preflight=%s\nbuild=%s\ntests=%s\nverify=%s\npackage=%s\n' \
+            "$PREFLIGHT" "$BUILD" "$TESTS" "$VERIFY" "$PACKAGE" > build/legacy-intel/reports/outcomes.txt
+
+      - name: Upload runner evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-legacy-intel-reports
+          path: build/legacy-intel/reports/*.txt
+          if-no-files-found: error
+          retention-days: 10
