@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Added Modern CI with pinned Xcode 27.2, native ARM64 tests, and verified Universal build artifacts.
+- Enabled Modern CI for relevant changes on master and pull requests. Big Sur remains manual.
+
 ## 0.2.2
 
 - Added manual Big Sur CI for standard Apple Silicon and Intel runners, pinned to Xcode 26.6.

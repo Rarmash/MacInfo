@@ -1,0 +1,121 @@
+name: Modern build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'platforms/modern-macos/**'
+      - 'scripts/**'
+      - '.github/workflows/**'
+      - 'LICENSE'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'platforms/modern-macos/**'
+      - 'scripts/**'
+      - '.github/workflows/**'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modern-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Modern (arm64)
+    defaults:
+      run:
+        shell: bash
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Verify runner and toolchain
+        id: preflight
+        run: |
+          mkdir -p build/modern/reports
+          {
+            git rev-parse HEAD
+            sw_vers
+            uname -m
+            if [[ "$(uname -m)" != arm64 || "$(sw_vers -productVersion)" != 27.* ]]; then
+              echo "::error::Expected native ARM64 on macOS 27"
+              exit 1
+            fi
+            if [[ ! -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ]]; then
+              echo "::error::Xcode 27.2 is missing at the pinned path"
+              exit 1
+            fi
+            xcode_info=$(xcodebuild -version)
+            printf '%s\n' "$xcode_info"
+            sdk=$(xcrun --sdk macosx --show-sdk-version)
+            printf 'macOS SDK %s\n' "$sdk"
+            if [[ "$xcode_info" != $'Xcode 27.2\nBuild version 27B52' || "$sdk" != 27.2 ]]; then
+              echo "::error::Expected Xcode 27.2 (27B52) with macOS SDK 27.2"
+              exit 1
+            fi
+          } | tee build/modern/reports/runner.txt
+
+      - name: Build Debug and Release
+        id: build
+        run: |
+          ./scripts/build.sh modern Debug
+          ./scripts/build.sh modern Release
+
+      - name: Run native XCTest suite
+        id: tests
+        run: |
+          status=0
+          ./scripts/test.sh modern | tee "${RUNNER_TEMP}/macinfo-tests.log" || status=$?
+          grep -E 'Executed [0-9]+ tests|\*\* TEST (SUCCEEDED|FAILED)' "${RUNNER_TEMP}/macinfo-tests.log" > build/modern/reports/tests.txt || true
+          exit "$status"
+
+      - name: Verify both configurations
+        id: verify
+        run: |
+          ./scripts/verify.sh modern Debug
+          ./scripts/verify.sh modern Release
+
+      - name: Package the Universal ZIP
+        id: package
+        run: ./scripts/package.sh modern
+
+      - name: Upload canonical Universal ZIP and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-modern-universal
+          path: build/modern/dist/
+          if-no-files-found: error
+          retention-days: 10
+
+      - name: Record step outcomes
+        if: always()
+        env:
+          PREFLIGHT: ${{ steps.preflight.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          VERIFY: ${{ steps.verify.outcome }}
+          PACKAGE: ${{ steps.package.outcome }}
+        run: |
+          mkdir -p build/modern/reports
+          printf 'preflight=%s\nbuild=%s\ntests=%s\nverify=%s\npackage=%s\n' \
+            "$PREFLIGHT" "$BUILD" "$TESTS" "$VERIFY" "$PACKAGE" > build/modern/reports/outcomes.txt
+
+      - name: Upload runner evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-modern-reports-arm64
+          path: build/modern/reports/*.txt
+          if-no-files-found: error
+          retention-days: 10
