@@ -13,7 +13,7 @@
 | 3.1 | OS X 10.7–macOS 10.12 adaptations and verified 10.7 build profile. Historical runtime evidence pending. |
 | 3.2 | Snow Leopard Intel Universal build (i386 and x86_64). Historical runtime checks pending. |
 | 3.3 | Intel profile consolidation and historical runtime protocol |
-| 4.0 | Leopard ppc and ppc64. SDK inventoried. Historical compiler host and executable probes pending. |
+| 4.0 | Leopard ppc and ppc64 build verified. Historical runtime pending. |
 | 4.x | Intel Leopard, Tiger (PowerPC and Intel where applicable), and earlier OS X. |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |

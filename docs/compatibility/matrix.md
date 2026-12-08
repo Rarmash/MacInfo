@@ -35,4 +35,4 @@ macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.c
 
 The 0.3.3 consolidation preserves the Snow Leopard build floor. Historical runtime evidence remains open. See the [Intel runtime protocol](intel-runtime.md) and [Phase 3.3](../phases/phase-3.3.md).
 
-PowerPC ppc and ppc64 with target 10.5 are planned. Toolchain inputs were inventoried during [Phase 4.0](../phases/phase-4.0.md). Build and runtime remain pending.
+PowerPC ppc and ppc64 with target 10.5 are build-verified. Leopard runtime remains pending. See [Phase 4.0](../phases/phase-4.0-product.md).

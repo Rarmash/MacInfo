@@ -119,3 +119,19 @@ The Universal ZIP contains i386 and x86_64, each with a 10.6 Mach-O minimum. The
 For installed bundles and per-slice guest checks, see the [historical Intel runtime protocol](compatibility/intel-runtime.md).
 
 The [Leopard probe](phases/phase-4.0.md) requires a historical host capable of executing the extracted GCC and cctools.
+
+## Build the Leopard PowerPC profile
+
+Use the pinned ARM64 cross toolchain and the rebuilt biarch runtime from [Phase 4.0](phases/phase-4.0-product.md).
+
+```sh
+export MACINFO_PPC_GCC=/path/to/gcc-build/gcc
+export MACINFO_PPC_XTOOLS=/path/to/xtools-build/bin
+export MACINFO_PPC_SDK=/path/to/MacOSX10.5.sdk
+./scripts/build.sh legacy-leopard Debug
+./scripts/build.sh legacy-leopard Release
+./scripts/test.sh legacy-leopard
+./scripts/package.sh legacy-leopard
+```
+
+The Leopard output contains ppc and ppc64. Its test command links and inspects both executables for later use on Leopard.

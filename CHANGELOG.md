@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
-- Inventoried the Leopard SDK and original GCC tools, and prepared reproducible PowerPC probes for a historical host.
+- Added the Leopard PowerPC Universal AppKit build for ppc and ppc64.
+- Added native ARM64 toolchain instructions, a biarch GCC runtime wrapper and PowerPC artifact verification.
+- Leopard runtime remains untested.
 
 ## 0.3.3
 

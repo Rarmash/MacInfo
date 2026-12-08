@@ -15,3 +15,5 @@ The `modern` and `big-sur` build profiles share one Xcode project and checkout. 
 The Snow Leopard bundle is the broadest Intel build. Lion remains an ARC reference and Legacy Intel retains newer SDK readings and native Intel CI. See the [consolidation comparison](docs/phases/phase-3.3.md).
 
 [Phase 4.0](docs/phases/phase-4.0.md) records the PowerPC toolchain preflight for future reuse of the historical MRC implementation.
+
+The Leopard profile shares the Objective-C/AppKit code, uses MRC and merges ppc and ppc64. Its GCC and XTools pipeline is confined to this profile. [Phase 4.0](docs/phases/phase-4.0-product.md)
