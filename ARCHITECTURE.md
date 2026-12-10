@@ -19,3 +19,5 @@ The Snow Leopard bundle retains its independent Intel pipeline. Lion remains an 
 The Leopard and Tiger profiles share the Objective-C/AppKit code and use MRC. Leopard combines the existing GCC PowerPC slices with Xcode 9.4.1 Intel slices. Tiger uses the same frontends and links both 32-bit slices with Darwin XTools against SDK 10.4u. [Phase 4.1](docs/phases/phase-4.1.md)
 
 Panther and Jaguar extend the same MRC AppKit implementation. They use the matching SDK startup, a patched native-host linker and a 64-bit long double ABI. Their storage provider lists whole IOKit media and mounted volumes independently. [Phase 4.2](docs/phases/phase-4.2.md)
+
+Puma uses the same MRC AppKit implementation as Jaguar. It selects the original SDK 10.1.5 headers and startup, with early display and battery APIs. [Phase 4.3](docs/phases/phase-4.3.md)

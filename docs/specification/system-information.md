@@ -35,3 +35,8 @@ classification unavailable. The historical `hfs` mount type is shown as
 HFS family because that reading does not identify the on-disk variant.
 The two SDKs do not expose the newer swap structure, battery-health key or
 cycle-count key used by later profiles.
+
+Puma uses the Core Graphics active-display list, where the first entry is the
+main display. The selected APIs expose no display connection classification.
+Power uses IOKit battery flags and charge fields. An inventory failure remains
+visible. The graphics renderer inventory is unavailable with the supplied SDK.

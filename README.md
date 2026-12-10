@@ -27,3 +27,5 @@ MacInfo code and project-owned resources are available under the [MIT License](L
 The `legacy-leopard` profile builds one AppKit bundle for i386, x86_64, ppc and ppc64 targeting Mac OS X 10.5. The `legacy-tiger` profile builds i386 and generic ppc with targets 10.4.4 and 10.4. Leopard and Tiger runtime validation is pending. See [Phase 4.1](docs/phases/phase-4.1.md).
 
 The `legacy-panther` and `legacy-jaguar` profiles build generic PowerPC apps with deployment targets 10.3.9 and 10.2.8. See the [Phase 4.2 report](docs/phases/phase-4.2.md).
+
+Phase 4.3 adds the `legacy-puma` PowerPC build for Mac OS X 10.1.5. Cheetah awaits original 10.0.x link inputs. [Phase 4.3](docs/phases/phase-4.3.md)

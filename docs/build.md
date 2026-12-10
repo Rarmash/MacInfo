@@ -167,3 +167,21 @@ done
 
 Each ZIP contains an unsigned, thin PPC executable and LICENSE. The test
 commands cross-link the standalone tests and probes. See [Phase 4.2](phases/phase-4.2.md).
+
+
+## Build the Puma profile
+
+Extract `MacOSX10.1.pkg` from the official Xcode 1.5 disc into a local
+directory. Use the same native PowerPC compiler, XTools and patched linker
+variables as for Panther and Jaguar.
+
+```sh
+export MACINFO_PUMA_SDK=/path/to/MacOSX10.1.5.sdk
+./scripts/build.sh legacy-puma Debug
+./scripts/build.sh legacy-puma Release
+./scripts/test.sh legacy-puma
+./scripts/package.sh legacy-puma
+```
+
+The archive is unsigned and contains a thin PPC bundle plus LICENSE.
+See [Phase 4.3](phases/phase-4.3.md) for SDK limitations.

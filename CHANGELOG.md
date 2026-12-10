@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 (build 14, in progress)
+
+- Added the Puma 10.1.5 PowerPC build and early battery and display providers. Cheetah remains pending. [Phase 4.3](docs/phases/phase-4.3.md)
+
 ## 0.4.2 (build 13)
 
 - Added separate PowerPC AppKit profiles for Panther 10.3.9 and Jaguar 10.2.8.
