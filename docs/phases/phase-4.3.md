@@ -78,3 +78,36 @@ a fork-preserving format for resource forks and Finder metadata. MPW
 and Universal Interfaces have their own licensing. Reuse shared reading
 states and summary semantics without depending on Cocoa objects, Mach
 or IOKit in a classic implementation. [Retro68](https://github.com/autc04/Retro68)
+
+For offline inspection, place the owner-provided media in
+`~/Downloads/MacInfo-toolchains/` and identify which image is the developer
+disc and which contains the system. The combo update is catalogued as
+`Mac_OS_X_10.0.4_UpdateCom.dmg.bin` (20,295,936 bytes). An update package
+requires the original system as its base. The original Apple download
+could not be verified as reachable. Open Darwin source can support the
+loader audit, with the original 10.0.x framework binaries needed for the
+Cocoa import and ABI audit. [10.0.x update catalogue](https://theapplewiki.com/wiki/Firmware/Mac/10.0.x) · [Apple dyld source](https://github.com/apple-oss-distributions/dyld)
+
+## Archive and local regressions
+
+The Puma archive was built from clean commit `bec5fa0`.
+`MacInfo-0.4.3-legacy-puma-ppc.zip` SHA-256 is
+`e75cafc3549dbd635c135f7ec5aaaa90c559c3d158ce74b9b176b013f7f46269`.
+The link map records the scalar PPC register-save objects and static
+`_fixunsdfdi`, `_floatundidf` and `_udivdi3` archive members. Their
+imports were resolved against the original SDK; the app has no GCC
+dylib dependency.
+
+Modern built and passed 16 local XCTest cases. Legacy Intel Local,
+Lion, and Snow Leopard built and ran x86_64 tests locally. Leopard
+rebuilds with all four slices and its x86_64 app and tests ran through
+Rosetta on macOS 27.2.1. Tiger, Panther and Jaguar rebuilt and their
+PowerPC test executables passed static verification. The Tiger
+multiple-stub probe again resolved the expected `_exit` stub.
+
+Hosted regressions passed on Modern ARM64, Big Sur ARM64 and Intel,
+and Legacy Intel. The Modern and Big Sur archives passed SHA-256 and
+signature verification after download. The historical builds ran
+locally. [Modern](https://github.com/Rarmash/MacInfo/actions/runs/48668925587) ·
+[Big Sur](https://github.com/Rarmash/MacInfo/actions/runs/48668924880) ·
+[Legacy Intel](https://github.com/Rarmash/MacInfo/actions/runs/48669296225)
