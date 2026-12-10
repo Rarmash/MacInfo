@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 (build 13)
+
+- Added separate PowerPC AppKit profiles for Panther 10.3.9 and Jaguar 10.2.8.
+- Added older Macintosh model identifiers and historical whole-media collection. [Phase 4.2](docs/phases/phase-4.2.md)
+
 ## 0.4.1 (build 12)
 
 - Added i386 and x86_64 to the Leopard Universal bundle.

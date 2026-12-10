@@ -15,6 +15,7 @@
 | 3.3 | Intel profile consolidation and historical runtime protocol |
 | 4.0 | Leopard ppc and ppc64 build verified. Historical runtime pending. |
 | 4.1 | Four-architecture Leopard and dual-architecture Tiger builds. Historical runtime pending. |
+| 4.2 | Generic PowerPC builds for Panther 10.3.9 and Jaguar 10.2.8. Historical execution pending. |
 | 4.x | Earlier Mac OS X research and validation. |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |

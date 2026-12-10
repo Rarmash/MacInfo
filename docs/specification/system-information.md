@@ -28,3 +28,10 @@ Future PowerPC support will preserve the distinction between process ABI, hardwa
 
 
 For the Leopard and experimental Tiger profiles, the CPU architecture of the process and hardware are separate readings. PowerPC uses the reported subtype to identify G3, G4 or G5 when available. Historical graphics uses CGL renderer data and does not infer a GPU count from the renderer count. Tiger reports the Core Graphics display unit number and treats backing scale as inapplicable. These are build-verified provider paths. See [Phase 4.1](../phases/phase-4.1.md) for runtime evidence.
+
+For Panther and Jaguar, IOKit whole media may include virtual media. MacInfo
+shows these independently of mounted volumes and leaves physical-device
+classification unavailable. The historical `hfs` mount type is shown as
+HFS family because that reading does not identify the on-disk variant.
+The two SDKs do not expose the newer swap structure, battery-health key or
+cycle-count key used by later profiles.

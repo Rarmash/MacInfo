@@ -146,3 +146,24 @@ export MACINFO_TIGER_PPC_LD=/path/to/patched-xtools/bin/ld
 ```
 
 The Tiger output contains i386 (target 10.4.4) and generic ppc (target 10.4). Both profiles link and inspect standalone tests. On Apple Silicon with Rosetta, the Leopard x86_64 tests can also run via `arch -x86_64 build/legacy-leopard/TestDerivedData/LegacyTests-x86_64`. The bundles are unsigned. The archives, SHA-256 files and verification reports are saved beneath each profile's `dist` directory. Tiger link maps identify startup objects and the static compiler runtime members used. See [Phase 4.1](phases/phase-4.1.md) and the [Tiger linker patch instructions](../experiments/tiger-startup/README.md).
+
+
+## Build the Panther and Jaguar profiles
+
+Use the PowerPC GCC and XTools directories described for Tiger, including the
+patched linker variable. Extract the two optional SDK packages from Xcode 2.5
+in a local directory. Leave the symlinks inside each SDK intact.
+
+```sh
+export MACINFO_PANTHER_SDK=/path/to/MacOSX10.3.9.sdk
+export MACINFO_JAGUAR_SDK=/path/to/MacOSX10.2.8.sdk
+for profile in legacy-panther legacy-jaguar; do
+    ./scripts/build.sh "$profile" Debug
+    ./scripts/build.sh "$profile" Release
+    ./scripts/test.sh "$profile"
+    ./scripts/package.sh "$profile"
+done
+```
+
+Each ZIP contains an unsigned, thin PPC executable and LICENSE. The test
+commands cross-link the standalone tests and probes. See [Phase 4.2](phases/phase-4.2.md).
