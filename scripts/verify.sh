@@ -78,10 +78,15 @@ verify_macho() {
             "$root/scripts/verify-leopard-slice.sh" "$artifact" "$slice" "$slice_min"
             case "$profile:$slice" in
                 legacy-leopard:i386|legacy-leopard:x86_64) startup=SDK-10.5/crt1.10.5.o ;;
-                legacy-tiger:i386) startup=SDK-10.4u/crt1.o ;;
+                legacy-tiger:*) startup=SDK-10.4u/crt1.o ;;
                 *) startup=SDK-10.5/crt1.o ;;
             esac
             if [ "$profile" = legacy-tiger ]; then
+                awk -v slice="$slice" '
+                    / linker inputs$/ { active = ($1 == slice) }
+                    active && /^\[[[:space:]]*1\].*\/usr\/lib\/crt1[.]o$/ { found = 1 }
+                    END { exit !found }
+                ' "$provenance" || fail "Missing $slice Tiger startup in the link map."
                 [ "$(plist_field "LSMinimumSystemVersionByArchitecture:$slice")" = "$slice_min" ] ||
                     fail "$slice is missing its deployment target in Info.plist."
             fi

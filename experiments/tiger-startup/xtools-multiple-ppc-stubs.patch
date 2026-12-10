@@ -1,0 +1,329 @@
+diff --git a/ld64/src/ld/ld.hpp b/ld64/src/ld/ld.hpp
+index 1e00d30..47d9fce 100644
+--- a/ld64/src/ld/ld.hpp
++++ b/ld64/src/ld/ld.hpp
+@@ -481,6 +481,7 @@ struct Fixup
+ 	Kind			kind : 8;
+ 	Cluster			clusterSize : 4;
+ 	bool			weakImport : 1;
++	bool			needsStub : 1;
+ 	TargetBinding	binding : 3;
+ 	bool			contentAddendOnly : 1;
+ 	bool			contentDetlaToAddendOnly : 1;
+@@ -489,46 +490,46 @@ struct Fixup
+ 	typedef Fixup*		iterator;
+ 
+ 	Fixup() :
+-		offsetInAtom(0), kind(kindNone), clusterSize(k1of1), weakImport(false), 
++		offsetInAtom(0), kind(kindNone), clusterSize(k1of1), weakImport(false), needsStub(false), 
+ 		binding(bindingNone),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false) { u.target = NULL; }
+ 
+ 	Fixup(Kind k, Atom* targetAtom) :
+-		offsetInAtom(0), kind(k), clusterSize(k1of1), weakImport(false), 
++		offsetInAtom(0), kind(k), clusterSize(k1of1), weakImport(false), needsStub(false), 
+ 		binding(Fixup::bindingDirectlyBound),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false)  
+ 			{ assert(targetAtom != NULL); u.target = targetAtom; }
+ 
+ 	Fixup(uint32_t off, Cluster c, Kind k) :
+-		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), 
++		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), needsStub(false), 
+ 		binding(Fixup::bindingNone),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false)  
+ 			{ u.addend = 0; }
+ 
+ 	Fixup(uint32_t off, Cluster c, Kind k, bool weakIm, const char* name) :
+-		offsetInAtom(off), kind(k), clusterSize(c), weakImport(weakIm), 
++		offsetInAtom(off), kind(k), clusterSize(c), weakImport(weakIm), needsStub(false), 
+ 		binding(Fixup::bindingByNameUnbound),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false) 
+ 			{ assert(name != NULL); u.name = name; }
+ 		
+ 	Fixup(uint32_t off, Cluster c, Kind k, TargetBinding b, const char* name) :
+-		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), binding(b),  
++		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), needsStub(false), binding(b),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false) 
+ 			{ assert(name != NULL); u.name = name; }
+ 		
+ 	Fixup(uint32_t off, Cluster c, Kind k, const Atom* targetAtom) :
+-		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), 
++		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), needsStub(false), 
+ 		binding(Fixup::bindingDirectlyBound),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false) 
+ 			{ assert(targetAtom != NULL); u.target = targetAtom; }
+ 		
+ 	Fixup(uint32_t off, Cluster c, Kind k, TargetBinding b, const Atom* targetAtom) :
+-		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), binding(b),  
++		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), needsStub(false), binding(b),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false) 
+ 			{ assert(targetAtom != NULL); u.target = targetAtom; }
+ 		
+ 	Fixup(uint32_t off, Cluster c, Kind k, uint64_t addend) :
+-		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), 
++		offsetInAtom(off), kind(k), clusterSize(c), weakImport(false), needsStub(false), 
+ 		binding(Fixup::bindingNone),  
+ 		contentAddendOnly(false), contentDetlaToAddendOnly(false), contentIgnoresAddend(false) 
+ 			{ u.addend = addend; }
+@@ -536,7 +537,7 @@ struct Fixup
+ #if SUPPORT_ARCH_arm64
+ 	Fixup(Kind k, uint32_t lohKind, uint32_t off1, uint32_t off2) :
+ 		offsetInAtom(off1), kind(k), clusterSize(k1of1),  
+-		weakImport(false), binding(Fixup::bindingNone), contentAddendOnly(false), 
++		weakImport(false), needsStub(false), binding(Fixup::bindingNone), contentAddendOnly(false), 
+ 		contentDetlaToAddendOnly(false), contentIgnoresAddend(false) {
+ 			assert(k == kindLinkerOptimizationHint);
+ 			LOH_arm64 extra;
+diff --git a/ld64/src/ld/parsers/macho_relocatable_file.cpp b/ld64/src/ld/parsers/macho_relocatable_file.cpp
+index 4146bab..398b3b0 100644
+--- a/ld64/src/ld/parsers/macho_relocatable_file.cpp
++++ b/ld64/src/ld/parsers/macho_relocatable_file.cpp
+@@ -999,12 +999,11 @@ public:
+ 	void											findTargetFromAddress(pint_t addr, TargetDesc& target);
+ 	void											findTargetFromAddress(pint_t baseAddr, pint_t addr, TargetDesc& target);
+ 	void											findTargetFromAddressAndSectionNum(pint_t addr, unsigned int sectNum,
+-																						TargetDesc& target);
++																						TargetDesc& target, bool* needsStub = NULL);
+ 	uint32_t										tentativeDefinitionCount() { return _tentativeDefinitionCount; }
+ 	uint32_t										absoluteSymbolCount() { return _absoluteSymbolCount; }
+ 	
+-	bool											hasStubsSection() { return (_stubsSectionNum != 0); }
+-	unsigned int									stubsSectionNum() { return _stubsSectionNum; }
++	const macho_section<P>* stubSectionForAddress(pint_t addr);
+ 	void											addDtraceExtraInfos(const SourceLocation& src, const char* provider);
+ 	const char*										scanSymbolTableForAddress(uint64_t addr);
+ 	bool											warnUnwindConversionProblems() { return _warnUnwindConversionProblems; }
+@@ -1021,7 +1020,7 @@ public:
+ 	bool											hasOptimizationHints() { return _lohStart != _lohEnd; }
+ 
+ 	
+-	void							addFixups(const SourceLocation& src, ld::Fixup::Kind kind, const TargetDesc& target);
++	void							addFixups(const SourceLocation& src, ld::Fixup::Kind kind, const TargetDesc& target, bool needsStub = false);
+ 	void							addFixups(const SourceLocation& src, ld::Fixup::Kind kind, const TargetDesc& target, const TargetDesc& picBase);
+ 	
+ 
+@@ -1159,8 +1158,6 @@ private:
+ 	bool										_forceDwarfConversion;
+ 	bool										_neverConvertDwarf;
+ 	bool										_verboseOptimizationHints;
+-	unsigned int								_stubsSectionNum;
+-	const macho_section<P>*						_stubsMachOSection;
+ 	std::vector<const char*>					_dtraceProviderInfo;
+ 	std::vector<FixupInAtom>					_allFixups;
+ };
+@@ -1185,8 +1182,7 @@ Parser<A>::Parser(const uint8_t* fileContent, uint64_t fileLength, const char* p
+ 			_overlappingSymbols(false), _warnUnwindConversionProblems(convertDUI), _hasDataInCodeLabels(false),
+ 			_keepDwarfUnwind(keepDwarfUnwind), _forceDwarfConversion(forceDwarfConversion),
+ 			_neverConvertDwarf(neverConvertDwarf),
+-			_verboseOptimizationHints(verboseOptimizationHints),
+-			_stubsSectionNum(0), _stubsMachOSection(NULL)
++			_verboseOptimizationHints(verboseOptimizationHints)
+ {
+ }
+ 
+@@ -2278,12 +2274,6 @@ void Parser<A>::makeSections()
+ 		machOSects[count].sect = sect;
+ 		switch ( sect->flags() & SECTION_TYPE ) {
+ 			case S_SYMBOL_STUBS:
+-				if ( _stubsSectionNum == 0 ) {
+-					_stubsSectionNum = i+1;
+-					_stubsMachOSection = sect;
+-				}
+-				else
+-					assert(1 && "multiple S_SYMBOL_STUBS sections");
+ 			case S_LAZY_SYMBOL_POINTERS:
+ 				break;
+ 			case S_4BYTE_LITERALS:
+@@ -2519,10 +2509,22 @@ Atom<A>* Parser<A>::findAtomByAddress(pint_t addr)
+ 	return section->findAtomByAddress(addr);
+ }
+ 
++template <typename A>
++const macho_section<typename A::P>* Parser<A>::stubSectionForAddress(pint_t addr)
++{
++	for (uint32_t i = 0; i < _machOSectionsCount; ++i) {
++		const macho_section<P>* sect = &_sectionsStart[i];
++		if ((sect->flags() & SECTION_TYPE) == S_SYMBOL_STUBS &&
++			addr >= sect->addr() && addr - sect->addr() < sect->size())
++			return sect;
++	}
++	return NULL;
++}
++
+ template <typename A>
+ Atom<A>* Parser<A>::findAtomByAddressOrNullIfStub(pint_t addr)
+ {
+-	if ( hasStubsSection() && (_stubsMachOSection->addr() <= addr) && (addr < (_stubsMachOSection->addr()+_stubsMachOSection->size())) ) 
++	if ( stubSectionForAddress(addr) != NULL )
+ 		return NULL;
+ 	return findAtomByAddress(addr);
+ }
+@@ -2530,9 +2532,9 @@ Atom<A>* Parser<A>::findAtomByAddressOrNullIfStub(pint_t addr)
+ template <typename A>
+ Atom<A>* Parser<A>::findAtomByAddressOrLocalTargetOfStub(pint_t addr, uint32_t* offsetInAtom)
+ {
+-	if ( hasStubsSection() && (_stubsMachOSection->addr() <= addr) && (addr < (_stubsMachOSection->addr()+_stubsMachOSection->size())) ) {
++	if ( const macho_section<P>* stub = stubSectionForAddress(addr) ) {
+ 		// target is a stub, remove indirection
+-		uint32_t symbolIndex = this->symbolIndexFromIndirectSectionAddress(addr, _stubsMachOSection);
++		uint32_t symbolIndex = this->symbolIndexFromIndirectSectionAddress(addr, stub);
+ 		assert(symbolIndex != INDIRECT_SYMBOL_LOCAL);
+ 		const macho_nlist<P>& sym = this->symbolFromIndex(symbolIndex);
+ 		// can't be to external weak symbol
+@@ -2561,9 +2563,9 @@ Atom<A>* Parser<A>::findAtomByName(const char* name)
+ template <typename A>
+ void Parser<A>::findTargetFromAddress(pint_t addr, TargetDesc& target)
+ {
+-	if ( hasStubsSection() && (_stubsMachOSection->addr() <= addr) && (addr < (_stubsMachOSection->addr()+_stubsMachOSection->size())) ) {
++	if ( const macho_section<P>* stub = stubSectionForAddress(addr) ) {
+ 		// target is a stub, remove indirection
+-		uint32_t symbolIndex = this->symbolIndexFromIndirectSectionAddress(addr, _stubsMachOSection);
++		uint32_t symbolIndex = this->symbolIndexFromIndirectSectionAddress(addr, stub);
+ 		assert(symbolIndex != INDIRECT_SYMBOL_LOCAL);
+ 		const macho_nlist<P>& sym = this->symbolFromIndex(symbolIndex);
+ 		target.atom = NULL;
+@@ -2587,7 +2589,7 @@ void Parser<A>::findTargetFromAddress(pint_t baseAddr, pint_t addr, TargetDesc&
+ }
+ 
+ template <typename A>
+-void Parser<A>::findTargetFromAddressAndSectionNum(pint_t addr, unsigned int sectNum, TargetDesc& target)
++void Parser<A>::findTargetFromAddressAndSectionNum(pint_t addr, unsigned int sectNum, TargetDesc& target, bool* needsStub)
+ {
+ 	if ( sectNum == R_ABS ) {
+ 		// target is absolute symbol that corresponds to addr
+@@ -2603,9 +2605,10 @@ void Parser<A>::findTargetFromAddressAndSectionNum(pint_t addr, unsigned int sec
+ 		throwf("R_ABS reloc but no absolute symbol at target address");
+ 	}
+ 
+-	if ( hasStubsSection() && (stubsSectionNum() == sectNum) ) {
++	const macho_section<P>* stub = sectNum != 0 && sectNum <= _machOSectionsCount ? &_sectionsStart[sectNum-1] : NULL;
++	if ( stub && (stub->flags() & SECTION_TYPE) == S_SYMBOL_STUBS ) {
+ 		// target is a stub, remove indirection
+-		uint32_t symbolIndex = this->symbolIndexFromIndirectSectionAddress(addr, _stubsMachOSection);
++		uint32_t symbolIndex = this->symbolIndexFromIndirectSectionAddress(addr, stub);
+ 		assert(symbolIndex != INDIRECT_SYMBOL_LOCAL);
+ 		const macho_nlist<P>& sym = this->symbolFromIndex(symbolIndex);
+ 		// use direct reference when stub is to a static function
+@@ -2613,6 +2616,8 @@ void Parser<A>::findTargetFromAddressAndSectionNum(pint_t addr, unsigned int sec
+ 			this->findTargetFromAddressAndSectionNum(sym.n_value(), sym.n_sect(), target);
+ 		}
+ 		else {
++			if ( needsStub != NULL )
++				*needsStub = true;
+ 			target.atom = NULL;
+ 			target.name = this->nameFromSymbol(sym);
+ 			target.weakImport = this->weakImportFromSymbol(sym);
+@@ -2703,7 +2708,7 @@ const char* Parser<A>::scanSymbolTableForAddress(uint64_t addr)
+ 
+ 
+ template <typename A>
+-void Parser<A>::addFixups(const SourceLocation& src, ld::Fixup::Kind setKind, const TargetDesc& target)
++void Parser<A>::addFixups(const SourceLocation& src, ld::Fixup::Kind setKind, const TargetDesc& target, bool needsStub)
+ {
+ 	// some fixup pairs can be combined
+ 	ld::Fixup::Cluster cl = ld::Fixup::k1of3;
+@@ -2801,6 +2806,7 @@ void Parser<A>::addFixups(const SourceLocation& src, ld::Fixup::Kind setKind, co
+ 	}
+ 	else {
+ 		addFixup(src, cl, firstKind, target.weakImport, target.name);
++		_allFixups.back().fixup.needsStub = needsStub;
+ 	}
+ 	if ( target.addend == 0 ) {
+ 		if ( ! combined )
+@@ -2985,6 +2991,8 @@ uint32_t Parser<A>::symbolIndexFromIndirectSectionAddress(pint_t addr, const mac
+ 		default:
+ 			throw "section does not use inirect symbol table";
+ 	}	
++	if ( elementSize == 0 || addr < sect->addr() || addr - sect->addr() >= sect->size() )
++		throw "indirect symbol address outside section";
+ 	uint32_t indexInSection = (addr - sect->addr()) / elementSize;
+ 	uint32_t indexIntoIndirectTable = sect->reserved1() + indexInSection;
+ 	return this->indirectSymbol(indexIntoIndirectTable);
+@@ -6282,7 +6290,8 @@ bool Section<A>::addRelocFixup_powerpc(class Parser<A>& parser,
+ 			case PPC_RELOC_PAIR:
+ 				// skip, processed by a previous look ahead
+ 				break;
+-			case PPC_RELOC_LO16:
++			case PPC_RELOC_LO16: {
++				bool needsStub = false;
+ 				if ( nextReloc->r_type() != PPC_RELOC_PAIR )
+ 					throw "PPC_RELOC_LO16 missing following pair";
+ 				result = true;
+@@ -6292,11 +6301,13 @@ bool Section<A>::addRelocFixup_powerpc(class Parser<A>& parser,
+ 					target.addend = dstAddr;
+ 				}
+ 				else {
+-					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target);
++					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target, &needsStub);
+ 				}
+-				parser.addFixups(src, ld::Fixup::kindStorePPCAbsLow16, target);
++				parser.addFixups(src, ld::Fixup::kindStorePPCAbsLow16, target, needsStub);
+ 				break;
+-			case PPC_RELOC_LO14:
++			}
++			case PPC_RELOC_LO14: {
++				bool needsStub = false;
+ 				if ( nextReloc->r_type() != PPC_RELOC_PAIR )
+ 					throw "PPC_RELOC_LO14 missing following pair";
+ 				result = true;
+@@ -6306,11 +6317,13 @@ bool Section<A>::addRelocFixup_powerpc(class Parser<A>& parser,
+ 					target.addend = dstAddr;
+ 				}
+ 				else {
+-					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target);
++					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target, &needsStub);
+ 				}
+-				parser.addFixups(src, ld::Fixup::kindStorePPCAbsLow14, target);
++				parser.addFixups(src, ld::Fixup::kindStorePPCAbsLow14, target, needsStub);
+ 				break;
+-			case PPC_RELOC_HI16:
++			}
++			case PPC_RELOC_HI16: {
++				bool needsStub = false;
+ 				if ( nextReloc->r_type() != PPC_RELOC_PAIR )
+ 					throw "PPC_RELOC_HI16 missing following pair";
+ 				result = true;
+@@ -6320,11 +6333,13 @@ bool Section<A>::addRelocFixup_powerpc(class Parser<A>& parser,
+ 					target.addend = dstAddr;
+ 				}
+ 				else {
+-					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target);
++					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target, &needsStub);
+ 				}
+-				parser.addFixups(src, ld::Fixup::kindStorePPCAbsHigh16, target);
++				parser.addFixups(src, ld::Fixup::kindStorePPCAbsHigh16, target, needsStub);
+ 				break;
+-			case PPC_RELOC_HA16:
++			}
++			case PPC_RELOC_HA16: {
++				bool needsStub = false;
+ 				if ( nextReloc->r_type() != PPC_RELOC_PAIR )
+ 					throw "PPC_RELOC_HA16 missing following pair";
+ 				result = true;
+@@ -6334,10 +6349,11 @@ bool Section<A>::addRelocFixup_powerpc(class Parser<A>& parser,
+ 					target.addend = dstAddr;
+ 				}
+ 				else {
+-					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target);
++					parser.findTargetFromAddressAndSectionNum(dstAddr, reloc->r_symbolnum(), target, &needsStub);
+ 				}
+-				parser.addFixups(src, ld::Fixup::kindStorePPCAbsHigh16AddLow, target);
++				parser.addFixups(src, ld::Fixup::kindStorePPCAbsHigh16AddLow, target, needsStub);
+ 				break;
++			}
+ 			case PPC_RELOC_VANILLA:
+ 				contentValue = P::getP(*((pint_t*)fixUpPtr));
+ 				if ( reloc->r_extern() ) {
+diff --git a/ld64/src/ld/passes/stubs/stubs.cpp b/ld64/src/ld/passes/stubs/stubs.cpp
+index 75db0bc..21d8682 100644
+--- a/ld64/src/ld/passes/stubs/stubs.cpp
++++ b/ld64/src/ld/passes/stubs/stubs.cpp
+@@ -119,7 +119,7 @@ const ld::Atom* Pass::stubableFixup(const ld::Fixup* fixup, ld::Internal& state)
+ {
+ 	if ( fixup->binding == ld::Fixup::bindingsIndirectlyBound ) {
+ 		const ld::Atom* target = state.indirectBindingTable[fixup->u.bindingIndex];
+-		switch ( fixup->kind ) {
++		switch ( fixup->needsStub ? ld::Fixup::kindStoreTargetAddressPPCBranch24 : fixup->kind ) {
+ 			case ld::Fixup::kindStoreTargetAddressPPCBranch24:
+ 			case ld::Fixup::kindStoreTargetAddressX86BranchPCRel32:
+ 			case ld::Fixup::kindStoreTargetAddressARMBranch24:

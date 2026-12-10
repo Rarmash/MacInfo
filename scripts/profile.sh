@@ -122,14 +122,15 @@ select_toolchain() {
     if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
         select_powerpc_tools
         : "${MACINFO_PPC_GCC:?Set MACINFO_PPC_GCC to the built GCC directory containing xgcc}"
-        : "${MACINFO_PPC_SDK:?Set MACINFO_PPC_SDK to MacOSX10.5.sdk}"
-        sdk_path=$MACINFO_PPC_SDK
-        test -f "$sdk_path/usr/lib/crt1.o" || fail "Missing SDK startup object."
-        sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$sdk_path/SDKSettings.plist")
-        same_version "$sdk_version" 10.5 || fail "The PowerPC toolchain requires SDK 10.5."
-        leopard_sdk=$sdk_path
         set -- ""
-        if [ "$profile" = legacy-leopard ]; then set -- "" ppc64/; fi
+        if [ "$profile" = legacy-leopard ]; then
+            : "${MACINFO_PPC_SDK:?Set MACINFO_PPC_SDK to MacOSX10.5.sdk}"
+            leopard_sdk=$MACINFO_PPC_SDK
+            test -f "$leopard_sdk/usr/lib/crt1.o" || fail "Missing SDK startup object."
+            sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$leopard_sdk/SDKSettings.plist")
+            same_version "$sdk_version" 10.5 || fail "legacy-leopard requires SDK 10.5."
+            set -- "" ppc64/
+        fi
         for multilib do
             [ -f "$MACINFO_PPC_GCC/${multilib}libgcc.a" ] &&
                 [ -f "$MACINFO_PPC_GCC/${multilib}libef_ppc.a" ] || fail "Missing target runtime archives."
@@ -150,6 +151,8 @@ select_toolchain() {
             sdk_version=10.5
         elif [ "$profile" = legacy-tiger ]; then
             : "${MACINFO_TIGER_SDK:?Set MACINFO_TIGER_SDK to MacOSX10.4u.sdk}"
+            : "${MACINFO_TIGER_PPC_LD:?Set MACINFO_TIGER_PPC_LD to the patched Tiger linker}"
+            [ -x "$MACINFO_TIGER_PPC_LD" ] || fail "Missing patched Tiger PowerPC linker."
             sdk_path=$MACINFO_TIGER_SDK
             sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$sdk_path/SDKSettings.plist")
             same_version "$sdk_version" 10.4 || fail "legacy-tiger requires SDK 10.4u."

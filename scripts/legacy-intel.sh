@@ -123,15 +123,14 @@ compile_tiger() (
     done
     case "$tiger_arch" in
         ppc)
-            # XTools cannot consume the PPC relocations in the 10.4u startup object.
-            startup="$leopard_sdk/usr/lib/crt1.o"
+            tiger_linker=$MACINFO_TIGER_PPC_LD
             set -- "$MACINFO_PPC_GCC/libef_ppc.a" "$MACINFO_PPC_GCC/libgcc.a" ;;
         i386)
-            startup="$sdk_path/usr/lib/crt1.o"
+            tiger_linker="$MACINFO_PPC_XTOOLS/ld"
             set -- "$sdk_path/usr/lib/gcc/i686-apple-darwin9/4.0.1/libgcc_static.a" ;;
     esac
-    "$MACINFO_PPC_XTOOLS/ld" -arch "$tiger_arch" -macosx_version_min "$tiger_target" \
-        -syslibroot "$sdk_path" "$startup" "$objects/"*.o "$@" \
+    "$tiger_linker" -arch "$tiger_arch" -macosx_version_min "$tiger_target" \
+        -syslibroot "$sdk_path" "$sdk_path/usr/lib/crt1.o" "$objects/"*.o "$@" \
         -framework Cocoa -framework IOKit -framework ApplicationServices -framework DiskArbitration -framework OpenGL \
         -lSystem -map "$output.map" -o "$output"
 )
@@ -200,6 +199,9 @@ build_legacy_tests() {
         if [ "$profile" = legacy-tiger ]; then
             for slice in $slices; do
                 compile_legacy "$slice" "$root/experiments/legacy-leopard/RuntimeProbe.c" -o "$output/RuntimeProbe-$slice"
+                compile_legacy "$slice" "$root/experiments/tiger-startup/StartupProbe.c" -o "$output/StartupProbe-$slice"
+                "$root/scripts/verify-leopard-slice.sh" "$output/StartupProbe-$slice" "$slice" \
+                    "$(slice_deployment "$slice")" >"$output/$slice-startup-verification.txt"
                 "$root/scripts/verify-leopard-slice.sh" "$output/RuntimeProbe-$slice" "$slice" \
                     "$(slice_deployment "$slice")" >"$output/$slice-runtime-verification.txt"
             done

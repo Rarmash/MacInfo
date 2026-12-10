@@ -33,6 +33,8 @@ if [ -f "$debug_binary" ]; then debug_hash=$(binary_hash "$debug_binary"); fi
     if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
         printf 'sdk_origin=Xcode 3.1.4 (9M2809)\n'
         if [ "$profile" = legacy-tiger ]; then
+            printf 'tiger_ppc_linker_sha256=%s\n' "$(binary_hash "$MACINFO_TIGER_PPC_LD")"
+            printf 'tiger_startup_sha256=%s\n' "$(binary_hash "$sdk_path/usr/lib/crt1.o")"
             for slice in $slices; do
                 printf '\n%s linker inputs\n' "$slice"
                 sed -n '/^# Object files:/,/^# Sections:/{ /^# Sections:/!p; }' "$slice_dir/MacInfo-$slice.map"

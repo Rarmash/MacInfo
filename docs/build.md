@@ -139,9 +139,10 @@ The Leopard output contains i386, x86_64, ppc and ppc64. For Tiger use the same 
 
 ```sh
 export MACINFO_TIGER_SDK=/path/to/MacOSX10.4u.sdk
+export MACINFO_TIGER_PPC_LD=/path/to/patched-xtools/bin/ld
 ./scripts/build.sh legacy-tiger Release
 ./scripts/test.sh legacy-tiger
 ./scripts/package.sh legacy-tiger
 ```
 
-The Tiger output contains i386 (target 10.4.4) and generic ppc (target 10.4). Both profiles link and inspect standalone tests. On Apple Silicon with Rosetta, the Leopard x86_64 tests can also run via `arch -x86_64 build/legacy-leopard/TestDerivedData/LegacyTests-x86_64`. The bundles are unsigned. The archives, SHA-256 files and verification reports are saved beneath each profile's `dist` directory. Tiger link maps identify startup objects and the static compiler runtime members used. See [Phase 4.1](phases/phase-4.1.md) for the Tiger startup caveat.
+The Tiger output contains i386 (target 10.4.4) and generic ppc (target 10.4). Both profiles link and inspect standalone tests. On Apple Silicon with Rosetta, the Leopard x86_64 tests can also run via `arch -x86_64 build/legacy-leopard/TestDerivedData/LegacyTests-x86_64`. The bundles are unsigned. The archives, SHA-256 files and verification reports are saved beneath each profile's `dist` directory. Tiger link maps identify startup objects and the static compiler runtime members used. See [Phase 4.1](phases/phase-4.1.md) and the [Tiger linker patch instructions](../experiments/tiger-startup/README.md).

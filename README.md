@@ -24,4 +24,4 @@ See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMA
 
 MacInfo code and project-owned resources are available under the [MIT License](LICENSE). Apple SDKs, system resources and tools retain their own terms.
 
-The `legacy-leopard` profile builds one AppKit bundle for i386, x86_64, ppc and ppc64 targeting Mac OS X 10.5. The experimental `legacy-tiger` profile builds i386 and generic ppc with targets 10.4.4 and 10.4. Leopard and Tiger runtime validation is pending. See [Phase 4.1](docs/phases/phase-4.1.md).
+The `legacy-leopard` profile builds one AppKit bundle for i386, x86_64, ppc and ppc64 targeting Mac OS X 10.5. The `legacy-tiger` profile builds i386 and generic ppc with targets 10.4.4 and 10.4. Leopard and Tiger runtime validation is pending. See [Phase 4.1](docs/phases/phase-4.1.md).
