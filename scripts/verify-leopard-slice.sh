@@ -45,11 +45,19 @@ if [ "$slice" = ppc ]; then
     fi
 fi
 case "$deployment" in
-    10.4|10.4.4)
+    10.2.8|10.3.9)
+        if printf '%s\n' "$commands" | grep -Eq 'LC_(UUID|DYLD_INFO|LOAD_WEAK_DYLIB|FUNCTION_STARTS|DATA_IN_CODE)' ||
+           printf '%s\n' "$imports" | grep -Eq '___cxa_atexit|DiskArbitration|\$LDBL128'; then
+            printf '%s has unexpected Panther or Jaguar imports or loader commands.\n' "$slice" >&2
+            exit 1
+        fi ;;
+esac
+case "$deployment" in
+    10.2.8|10.3.9|10.4|10.4.4)
         if printf '%s\n' "$commands" | grep -q LC_VERSION_MIN_MACOSX ||
            printf '%s\n' "$dependencies" | grep -q libgcc ||
            printf '%s\n' "$imports" | grep -Eq '_objc_(enumerationMutation|getProperty|setProperty)'; then
-            printf '%s has unexpected Tiger loader or runtime dependencies.\n' "$slice" >&2
+            printf '%s has unexpected historical loader or runtime dependencies.\n' "$slice" >&2
             exit 1
         fi
         printf '%s\n' "$commands" | grep -q 'sectname __module_info'

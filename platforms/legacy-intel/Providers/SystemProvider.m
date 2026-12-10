@@ -2,8 +2,14 @@
 #import "SystemProvider.h"
 #import "../Models/Ownership.h"
 #import <AppKit/AppKit.h>
+#if !defined(MI_PRE_TIGER)
 #import <DiskArbitration/DiskArbitration.h>
+#endif
 #import <IOKit/IOKitLib.h>
+#if defined(MI_PRE_TIGER)
+#import <IOKit/IOBSD.h>
+#import <IOKit/storage/IOMedia.h>
+#endif
 #import <IOKit/graphics/IOGraphicsLib.h>
 #import <IOKit/pwr_mgt/IOPM.h>
 #import <IOKit/ps/IOPowerSources.h>
@@ -35,7 +41,9 @@ static NSString *PowerPCProcessor(NSNumber *subtype) {
         case CPU_SUBTYPE_POWERPC_750: return @"PowerPC G3";
         case CPU_SUBTYPE_POWERPC_7400:
         case CPU_SUBTYPE_POWERPC_7450: return @"PowerPC G4";
+#if !defined(MI_JAGUAR)
         case CPU_SUBTYPE_POWERPC_970: return @"PowerPC G5";
+#endif
         default: return @"PowerPC";
     }
 }
@@ -165,6 +173,7 @@ static NSArray *Memory(void) {
     } else [rows addObject:MIStatus(@"VM statistics", MIError,
         [NSString stringWithFormat:@"Mach page/VM64/VM status: %d/%d/%d", pageStatus, result, legacyResult])];
 #endif
+#if !defined(MI_PRE_TIGER)
     struct xsw_usage swap;
     size_t size = sizeof(swap);
     int status = sysctlbyname("vm.swapusage", &swap, &size, NULL, 0);
@@ -172,6 +181,9 @@ static NSArray *Memory(void) {
     [rows addObject:status == 0 && size == sizeof(swap) ? MIValue(@"Swap used", MIBytes(swap.xsu_used, YES)) :
         (error == ENOENT ? MIValue(@"Swap used", nil) :
          MIStatus(@"Swap used", MIError, status == 0 ? @"Unexpected vm.swapusage size" : [NSString stringWithUTF8String:strerror(error)]))];
+#else
+    [rows addObject:MIValue(@"Swap used", nil)];
+#endif
     return rows;
 }
 
@@ -180,8 +192,12 @@ static NSString *RendererVendor(GLint renderer) {
     switch (renderer) {
         case kCGLRendererATIRadeonID:
         case kCGLRendererATIRadeon8500ID:
+#if !defined(MI_JAGUAR)
         case kCGLRendererATIRadeon9700ID:
+#endif
+#if !defined(MI_PRE_TIGER)
         case kCGLRendererATIRadeonX1000ID:
+#endif
 #else
     switch (renderer & kCGLRendererIDMatchingMask) {
 #endif
@@ -201,7 +217,9 @@ static NSString *RendererVendor(GLint renderer) {
 #if defined(MI_LEOPARD)
         case kCGLRendererGeForce2MXID:
         case kCGLRendererGeForce3ID:
+#if !defined(MI_JAGUAR)
         case kCGLRendererGeForceFXID:
+#endif
 #else
         case kCGLRendererGeForceID:
 #endif
@@ -210,7 +228,12 @@ static NSString *RendererVendor(GLint renderer) {
 #endif
             return @"NVIDIA";
         case kCGLRendererAppleSWID:
-        case kCGLRendererGenericFloatID: return @"Apple software renderer";
+#if defined(MI_JAGUAR)
+        case kCGLRendererGenericID:
+#else
+        case kCGLRendererGenericFloatID:
+#endif
+            return @"Apple software renderer";
         default: return nil;
     }
 }
@@ -242,30 +265,52 @@ static NSArray *Graphics(void) {
     CGLRendererInfoObj renderers = NULL;
     GLint count = 0;
     CGLError status = CGLQueryRendererInfo(UINT32_MAX, &renderers, &count);
-    if (status == kCGLNoError && renderers) {
+    if (status == 0 && renderers) {
         [rows addObject:MIValue(@"OpenGL renderers", [NSNumber numberWithInt:count])];
         for (GLint index = 0; index < count; index++) {
             GLint renderer = 0, accelerated = 0, memory = 0;
-            if (CGLDescribeRenderer(renderers, index, kCGLRPRendererID, &renderer) == kCGLNoError) {
+            if (CGLDescribeRenderer(renderers, index, kCGLRPRendererID, &renderer) == 0) {
                 [rows addObject:MIValue(@"OpenGL renderer ID", [NSString stringWithFormat:@"0x%x", (unsigned)renderer])];
                 [rows addObject:MIValue(@"Renderer vendor", RendererVendor(renderer))];
             }
-            if (CGLDescribeRenderer(renderers, index, kCGLRPAccelerated, &accelerated) == kCGLNoError)
+            if (CGLDescribeRenderer(renderers, index, kCGLRPAccelerated, &accelerated) == 0)
                 [rows addObject:MIValue(@"Hardware accelerated", YesNo(accelerated))];
 #if !defined(MI_LEOPARD)
             if (@available(macOS 10.7, *)) {
-                if (accelerated && CGLDescribeRenderer(renderers, index, kCGLRPVideoMemoryMegabytes, &memory) == kCGLNoError && memory > 0)
+                if (accelerated && CGLDescribeRenderer(renderers, index, kCGLRPVideoMemoryMegabytes, &memory) == 0 && memory > 0)
                     [rows addObject:MIValue(@"OpenGL reported video memory", [NSString stringWithFormat:@"%d MB", memory])];
             }
 #endif
         }
         CGLDestroyRendererInfo(renderers);
-    } else if (status != kCGLNoError) [rows addObject:MIStatus(@"OpenGL enumeration", MIError, [NSString stringWithUTF8String:CGLErrorString(status)])];
+    } else if (status != 0) [rows addObject:MIStatus(@"OpenGL enumeration", MIError, [NSString stringWithUTF8String:CGLErrorString(status)])];
     return rows;
 }
 
 static NSArray *Storage(void) {
     NSMutableArray *rows = [NSMutableArray array];
+#if defined(MI_PRE_TIGER)
+    io_iterator_t iterator = MACH_PORT_NULL;
+    kern_return_t result = IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("IOMedia"), &iterator);
+    if (result != KERN_SUCCESS) {
+        [rows addObject:MIStatus(@"Media inventory", MIError, [NSString stringWithFormat:@"IOKit error %d", result])];
+    } else {
+        io_service_t media;
+        while ((media = IOIteratorNext(iterator))) {
+            CFMutableDictionaryRef properties = NULL;
+            if (IORegistryEntryCreateCFProperties(media, &properties, kCFAllocatorDefault, 0) == KERN_SUCCESS) {
+                NSDictionary *fields = MITransferCF(properties);
+                if ([[fields objectForKey:@kIOMediaWholeKey] boolValue]) {
+                    [rows addObject:MIValue(@"Whole media", [fields objectForKey:@kIOBSDNameKey])];
+                    [rows addObject:MIValue(@"Media capacity", Bytes([fields objectForKey:@kIOMediaSizeKey], NO))];
+                }
+            }
+            IOObjectRelease(media);
+        }
+        IOObjectRelease(iterator);
+    }
+    [rows addObject:MIStatus(@"Physical device classification", MIUnavailable, nil)];
+#else
     DASessionRef session = DASessionCreate(kCFAllocatorDefault);
     if (session) {
 #pragma clang diagnostic push
@@ -309,6 +354,7 @@ static NSArray *Storage(void) {
         } else [rows addObject:MIStatus(@"Physical devices", MIError, [NSString stringWithFormat:@"IOKit error %d", error])];
         CFRelease(session);
     } else [rows addObject:MIStatus(@"Physical devices", MIError, @"Disk Arbitration session unavailable")];
+#endif
 #if defined(MI_LEOPARD)
     struct statfs *mounts = NULL;
     int mountCount = getmntinfo(&mounts, MNT_NOWAIT);
@@ -326,7 +372,12 @@ static NSArray *Storage(void) {
         NSDictionary *volume = Volume(path);
         if (![[volume objectForKey:@"local"] boolValue]) continue;
         [rows addObject:MIValue(@"Mounted volume", path)];
-        [rows addObject:MIValue(@"Filesystem", MIFileSystem([volume objectForKey:@"fileSystem"]))];
+        NSString *fileSystem = [volume objectForKey:@"fileSystem"];
+#if defined(MI_PRE_TIGER)
+        [rows addObject:MIValue(@"Filesystem", [fileSystem isEqualToString:@"hfs"] ? @"HFS family" : MIFileSystem(fileSystem))];
+#else
+        [rows addObject:MIValue(@"Filesystem", MIFileSystem(fileSystem))];
+#endif
         [rows addObject:MIValue(@"Allocation capacity", Bytes([volume objectForKey:@"total"], NO))];
         [rows addObject:MIValue(@"Available", Bytes([volume objectForKey:@"free"], NO))];
     }
@@ -363,7 +414,11 @@ static NSArray *Displays(void) {
         if (!name) {
             io_service_t service = CGDisplayIOServicePort(display);
             if (service) {
+#if defined(MI_PRE_TIGER)
+                NSDictionary *info = MITransferCF(IODisplayCreateInfoDictionary(service, 0));
+#else
                 NSDictionary *info = MITransferCF(IODisplayCreateInfoDictionary(service, kIODisplayOnlyPreferredName));
+#endif
                 NSDictionary *names = [info objectForKey:@kDisplayProductName];
                 NSArray *keys = [names.allKeys sortedArrayUsingSelector:@selector(compare:)];
                 if (keys.count) name = [names objectForKey:[keys objectAtIndex:0]];
@@ -450,13 +505,16 @@ static NSArray *Power(void) {
                                                                        minutes && minutes.intValue >= 0
                                                                    ? MIDuration(60 * minutes.doubleValue)
                                                                    : nil),
+#if !defined(MI_PRE_TIGER)
                                                        MIValue(
                                                            @"Battery health",
                                                            [description objectForKey:@kIOPSBatteryHealthKey]),
+#endif
                                                        nil]];
     }
     CFRelease(sources);
     CFRelease(info);
+#if !defined(MI_PRE_TIGER)
     if (batteries == 1) {
         CFArrayRef batteryInfo = NULL;
         IOReturn status = IOPMCopyBatteryInfo(MACH_PORT_NULL, &batteryInfo);
@@ -467,6 +525,7 @@ static NSArray *Power(void) {
             [rows addObject:MIValue(@"Cycle count", nil)];
         } else [rows addObject:MIStatus(@"Cycle count", MIError, [NSString stringWithFormat:@"IOKit error %d", status])];
     }
+#endif
     return rows;
 }
 

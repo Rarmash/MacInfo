@@ -14,14 +14,24 @@ select_profile() {
     archive_arch=universal
     legacy_profile=no
     historical=no
+    powerpc_profile=no
+    sdk_startup=no
+    pre_tiger=no
     resources="AppIcon.icns Assets.car"
     case "$profile" in
         legacy-leopard)
-            legacy_profile=yes; historical=yes; deployment=10.5
+            legacy_profile=yes; historical=yes; powerpc_profile=yes; deployment=10.5
             slices="i386 x86_64 ppc ppc64"; archive_arch=universal; resources=AppIcon.icns ;;
         legacy-tiger)
-            legacy_profile=yes; historical=yes; deployment=10.4
+            legacy_profile=yes; historical=yes; powerpc_profile=yes; sdk_startup=yes; deployment=10.4
             slices="i386 ppc"; resources=AppIcon.icns ;;
+        legacy-panther|legacy-jaguar)
+            legacy_profile=yes; historical=yes; powerpc_profile=yes; sdk_startup=yes; pre_tiger=yes
+            slices=ppc; archive_arch=ppc; resources=AppIcon.icns
+            case "$profile" in
+                legacy-panther) deployment=10.3.9 ;;
+                legacy-jaguar) deployment=10.2.8 ;;
+            esac ;;
         modern) xcode_major=27; deployment=12.0 ;;
         big-sur) xcode_major=26; deployment=11.0 ;;
         legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard)
@@ -34,7 +44,7 @@ select_profile() {
             elif [ "$profile" = legacy-intel ]; then xcode_major=16; deployment=10.13
             else xcode_major=27; deployment=12.0
             fi ;;
-        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel, legacy-intel-local, legacy-lion, legacy-snow-leopard, legacy-leopard or legacy-tiger." ;;
+        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel, legacy-intel-local, legacy-lion, legacy-snow-leopard, legacy-leopard, legacy-tiger, legacy-panther or legacy-jaguar." ;;
     esac
     case "$configuration" in
         Debug|Release) ;;
@@ -51,7 +61,7 @@ build_arguments() {
     shift
     case "${1:-}" in
         Debug|Release) requested_configuration=$1; shift ;;
-        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard|legacy-leopard|legacy-tiger)
+        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard|legacy-leopard|legacy-tiger|legacy-panther|legacy-jaguar)
             requested_profile=$1
             shift
             case "${1:-}" in
@@ -119,7 +129,7 @@ select_powerpc_tools() {
 }
 
 select_toolchain() {
-    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
+    if [ "$powerpc_profile" = yes ]; then
         select_powerpc_tools
         : "${MACINFO_PPC_GCC:?Set MACINFO_PPC_GCC to the built GCC directory containing xgcc}"
         set -- ""
@@ -135,6 +145,21 @@ select_toolchain() {
             [ -f "$MACINFO_PPC_GCC/${multilib}libgcc.a" ] &&
                 [ -f "$MACINFO_PPC_GCC/${multilib}libef_ppc.a" ] || fail "Missing target runtime archives."
         done
+    fi
+    if [ "$pre_tiger" = yes ]; then
+        case "$profile" in
+            legacy-panther) sdk_path=${MACINFO_PANTHER_SDK:?Set MACINFO_PANTHER_SDK to MacOSX10.3.9.sdk} ;;
+            legacy-jaguar) sdk_path=${MACINFO_JAGUAR_SDK:?Set MACINFO_JAGUAR_SDK to MacOSX10.2.8.sdk} ;;
+        esac
+        : "${MACINFO_TIGER_PPC_LD:?Set MACINFO_TIGER_PPC_LD to the patched PowerPC linker}"
+        [ -x "$MACINFO_TIGER_PPC_LD" ] && [ -f "$sdk_path/usr/lib/crt1.o" ] &&
+            [ "$(basename "$sdk_path")" = "MacOSX$deployment.sdk" ] || fail "Missing patched linker or matching SDK."
+        sdk_version=$deployment
+        xcode_version=2.5
+        xcode_build=8M2558
+        clang_info=none
+        swift_info=none
+        return
     fi
     selected=${DEVELOPER_DIR:-$(xcode-select -p)}
     case "$selected" in

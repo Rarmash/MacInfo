@@ -77,11 +77,15 @@ MI_TIGER_ACCESSORS(NSArray *, visible, setVisible, _visible, copy)
 - (NSScrollView *)scrollFor:(NSTableView *)table {
     NSScrollView *scroll = MIAutorelease([[NSScrollView alloc] initWithFrame:table.frame]);
     scroll.hasVerticalScroller = YES;
+#if !defined(MI_JAGUAR)
     scroll.autohidesScrollers = YES;
+#endif
     scroll.documentView = table;
     table.delegate = self;
     table.dataSource = self;
+#if !defined(MI_PRE_TIGER)
     table.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
+#endif
     return scroll;
 }
 
@@ -125,7 +129,9 @@ MI_TIGER_ACCESSORS(NSArray *, visible, setVisible, _visible, copy)
     self.sidebar.rowHeight = 28;
     [self addColumn:@"category" title:@"Sections" width:175 to:self.sidebar];
     self.details = MIAutorelease([[NSTableView alloc] initWithFrame:NSMakeRect(0, 0, 674, 580)]);
+#if !defined(MI_JAGUAR)
     self.details.usesAlternatingRowBackgroundColors = YES;
+#endif
     self.details.rowHeight = 26;
     [self addColumn:@"label" title:@"Characteristic" width:225 to:self.details];
     [self addColumn:@"value" title:@"Value" width:435 to:self.details];
@@ -208,7 +214,11 @@ MI_TIGER_ACCESSORS(NSArray *, visible, setVisible, _visible, copy)
     self.categories = MICategories(self.snapshot);
     [self.sidebar reloadData];
     NSUInteger index = section ? [self.categories indexOfObject:section] : NSNotFound;
+#if defined(MI_JAGUAR)
+    [self.sidebar selectRow:index == NSNotFound ? 0 : index byExtendingSelection:NO];
+#else
     [self.sidebar selectRowIndexes:[NSIndexSet indexSetWithIndex:index == NSNotFound ? 0 : index] byExtendingSelection:NO];
+#endif
     [self renderDetails];
 }
 

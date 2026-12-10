@@ -4,7 +4,7 @@ set -eu
 [ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
 select_profile "${1:-modern}" "${2:-Release}"
 case "$profile" in
-    legacy-leopard|legacy-tiger) select_powerpc_tools ;;
+    legacy-leopard|legacy-tiger|legacy-panther|legacy-jaguar) select_powerpc_tools ;;
     legacy-lion|legacy-snow-leopard)
         # Native Xcode shims cannot load Xcode 9.4.1's Intel-only libxcrun.
         unset DEVELOPER_DIR ;;
@@ -50,9 +50,10 @@ elif [ -n "$debug_hash" ]; then
 fi
 
 read_architectures() {
-    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
+    if [ "$powerpc_profile" = yes ]; then
         info=$(lipo -info "$1") || fail "Could not read PowerPC architectures."
         found=${info##* are: }
+        found=${found##* is architecture: }
         found=${found% }
     else
         found=$(lipo -archs "$1") || fail "Could not read Mach-O architectures."
@@ -64,7 +65,7 @@ read_architectures() {
 }
 architectures=$(read_architectures "$binary")
 signature=unsigned
-if [ "$profile" != legacy-leopard ] && [ "$profile" != legacy-tiger ]; then
+if [ "$powerpc_profile" = no ]; then
     codesign --verify --strict --all-architectures "$app" || fail "Signature verification failed."
     signature=verified
 fi
@@ -73,20 +74,23 @@ verify_macho() {
     artifact=$1
     printf '\n%s\n' "$(basename "$artifact")"
     for slice in $slices; do
-        if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
+        if [ "$powerpc_profile" = yes ]; then
             slice_min=$(slice_deployment "$slice")
             "$root/scripts/verify-leopard-slice.sh" "$artifact" "$slice" "$slice_min"
             case "$profile:$slice" in
                 legacy-leopard:i386|legacy-leopard:x86_64) startup=SDK-10.5/crt1.10.5.o ;;
                 legacy-tiger:*) startup=SDK-10.4u/crt1.o ;;
+                legacy-panther:*|legacy-jaguar:*) startup="SDK-$sdk/crt1.o" ;;
                 *) startup=SDK-10.5/crt1.o ;;
             esac
-            if [ "$profile" = legacy-tiger ]; then
+            if [ "$sdk_startup" = yes ]; then
                 awk -v slice="$slice" '
                     / linker inputs$/ { active = ($1 == slice) }
                     active && /^\[[[:space:]]*1\].*\/usr\/lib\/crt1[.]o$/ { found = 1 }
                     END { exit !found }
-                ' "$provenance" || fail "Missing $slice Tiger startup in the link map."
+                ' "$provenance" || fail "Missing $slice startup in the link map."
+            fi
+            if [ "$profile" = legacy-tiger ]; then
                 [ "$(plist_field "LSMinimumSystemVersionByArchitecture:$slice")" = "$slice_min" ] ||
                     fail "$slice is missing its deployment target in Info.plist."
             fi

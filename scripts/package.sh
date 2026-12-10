@@ -17,7 +17,7 @@ cp "$root/LICENSE" "$stage/payload/LICENSE"
 ditto -c -k --sequesterRsrc "$stage/payload" "$stage/$stem.zip"
 ditto -x -k "$stage/$stem.zip" "$stage/extracted"
 extracted="$stage/extracted/MacInfo.app"
-if [ "$profile" != legacy-leopard ] && [ "$profile" != legacy-tiger ]; then codesign --verify --strict --all-architectures "$extracted"; fi
+if [ "$powerpc_profile" = no ]; then codesign --verify --strict --all-architectures "$extracted"; fi
 test -x "$extracted/Contents/MacOS/MacInfo" || fail "Extracted executable lost its execute permission."
 cmp "$root/LICENSE" "$stage/extracted/LICENSE" || fail "Extracted archive license differs from the repository license."
 diff -qr "$app" "$extracted" || fail "Extracted application differs from the verified bundle."

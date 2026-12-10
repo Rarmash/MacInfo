@@ -30,9 +30,13 @@ if [ -f "$debug_binary" ]; then debug_hash=$(binary_hash "$debug_binary"); fi
         "$xcode_version" "$xcode_build" "$sdk_version" "$deployment" "$hash"
     printf 'debug_dylib_sha256=%s\n' "$debug_hash"
     printf 'swift=%s\nclang=%s\n' "$(printf '%s\n' "$swift_info" | sed -n '1p')" "$(printf '%s\n' "$clang_info" | sed -n '1p')"
-    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
-        printf 'sdk_origin=Xcode 3.1.4 (9M2809)\n'
-        if [ "$profile" = legacy-tiger ]; then
+    if [ "$powerpc_profile" = yes ]; then
+        if [ "$pre_tiger" = yes ]; then
+            printf 'sdk_origin=Xcode 2.5 (8M2558)\n'
+        else
+            printf 'sdk_origin=Xcode 3.1.4 (9M2809)\n'
+        fi
+        if [ "$sdk_startup" = yes ]; then
             printf 'tiger_ppc_linker_sha256=%s\n' "$(binary_hash "$MACINFO_TIGER_PPC_LD")"
             printf 'tiger_startup_sha256=%s\n' "$(binary_hash "$sdk_path/usr/lib/crt1.o")"
             for slice in $slices; do
@@ -42,7 +46,9 @@ if [ -f "$debug_binary" ]; then debug_hash=$(binary_hash "$debug_binary"); fi
         fi
         printf 'ppc_compiler=%s\n' "$("$MACINFO_PPC_GCC/xgcc" --version | sed -n '1p')"
         printf 'ppc_linker=%s\n' "$("$MACINFO_PPC_XTOOLS/ld" -v 2>&1 | sed -n '1p')"
-        printf 'intel_linker=%s\n' "$("$toolchain/bin/ld" -v 2>&1 | sed -n '1p')"
+        if [ "$pre_tiger" = no ]; then
+            printf 'intel_linker=%s\n' "$("$toolchain/bin/ld" -v 2>&1 | sed -n '1p')"
+        fi
     fi
 } > "$metadata"
 mv -f -- "$metadata" "$reports/$configuration-build.txt"

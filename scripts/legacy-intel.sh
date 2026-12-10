@@ -8,7 +8,7 @@ compile_legacy() {
         compile_leopard "$compile_arch" "$@"
         return
     fi
-    if [ "$profile" = legacy-tiger ]; then
+    if [ "$sdk_startup" = yes ]; then
         compile_tiger "$compile_arch" "$@"
         return
     fi
@@ -110,6 +110,10 @@ compile_tiger() (
         object="$objects/$(basename "$source").o"
         set --
         case "$source" in *.m) set -- -fnext-runtime ;; esac
+        if [ "$pre_tiger" = yes ]; then
+            set -- "$@" -mlong-double-64 -DMI_PRE_TIGER=1
+            if [ "$profile" = legacy-jaguar ]; then set -- "$@" -DMI_JAGUAR=1; fi
+        fi
         case "$tiger_arch" in
             ppc)
                 "$MACINFO_PPC_GCC/xgcc" -B"$MACINFO_PPC_GCC/" -B"$MACINFO_PPC_XTOOLS/" \
@@ -129,9 +133,14 @@ compile_tiger() (
             tiger_linker="$MACINFO_PPC_XTOOLS/ld"
             set -- "$sdk_path/usr/lib/gcc/i686-apple-darwin9/4.0.1/libgcc_static.a" ;;
     esac
+    if [ "$pre_tiger" = yes ]; then
+        set -- "$@" -no_uuid
+    else
+        set -- "$@" -framework DiskArbitration
+    fi
     "$tiger_linker" -arch "$tiger_arch" -macosx_version_min "$tiger_target" \
         -syslibroot "$sdk_path" "$sdk_path/usr/lib/crt1.o" "$objects/"*.o "$@" \
-        -framework Cocoa -framework IOKit -framework ApplicationServices -framework DiskArbitration -framework OpenGL \
+        -framework Cocoa -framework IOKit -framework ApplicationServices -framework OpenGL \
         -lSystem -map "$output.map" -o "$output"
 )
 
@@ -146,7 +155,9 @@ build_legacy_app() {
         done
         set --
         for slice in $slices; do set -- "$@" "$slice_dir/MacInfo-$slice"; done
-        if [ "$profile" = legacy-snow-leopard ]; then
+        if [ "$pre_tiger" = yes ]; then
+            cp "$1" "$app/Contents/MacOS/MacInfo"
+        elif [ "$profile" = legacy-snow-leopard ]; then
             env -u DEVELOPER_DIR lipo -create "$@" -output "$app/Contents/MacOS/MacInfo"
         else
             lipo -create "$@" -output "$app/Contents/MacOS/MacInfo"
@@ -185,18 +196,18 @@ $minimum_by_arch
 <key>MacInfoBuildProfile</key><string>$profile</string>
 </dict></plist>
 PLIST
-    if [ "$profile" != legacy-leopard ] && [ "$profile" != legacy-tiger ]; then codesign --force --sign - "$app"; fi
+    if [ "$powerpc_profile" = no ]; then codesign --force --sign - "$app"; fi
 }
 
 build_legacy_tests() {
     output="$root/build/$profile/TestDerivedData"
     mkdir -p "$output"
-    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
+    if [ "$powerpc_profile" = yes ]; then
         for slice in $slices; do
             compile_legacy "$slice" "$legacy_sources/Tests/Tests.m" -o "$output/LegacyTests-$slice"
             "$root/scripts/verify-leopard-slice.sh" "$output/LegacyTests-$slice" "$slice" "$(slice_deployment "$slice")" >"$output/$slice-verification.txt"
         done
-        if [ "$profile" = legacy-tiger ]; then
+        if [ "$sdk_startup" = yes ]; then
             for slice in $slices; do
                 compile_legacy "$slice" "$root/experiments/legacy-leopard/RuntimeProbe.c" -o "$output/RuntimeProbe-$slice"
                 compile_legacy "$slice" "$root/experiments/tiger-startup/StartupProbe.c" -o "$output/StartupProbe-$slice"

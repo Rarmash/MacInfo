@@ -107,6 +107,13 @@ static BOOL MIModelSuffix(NSString *suffix) {
 }
 
 NSString *MIModelName(NSString *identifier) {
+    if ([identifier isEqualToString:@"PowerMac1,1"]) return @"Power Macintosh G3";
+    if ([identifier isEqualToString:@"PowerMac3,1"]) return @"Power Mac G4";
+    if ([identifier isEqualToString:@"PowerMac4,1"]) return @"iMac G3";
+    if ([identifier isEqualToString:@"PowerMac4,2"]) return @"iMac G4";
+    if ([identifier isEqualToString:@"PowerMac4,4"]) return @"eMac";
+    if ([identifier isEqualToString:@"PowerBook3,2"]) return @"PowerBook G4";
+    if ([identifier isEqualToString:@"PowerBook4,1"]) return @"iBook G3";
     if ([identifier isEqualToString:@"PowerMac11,2"]) return @"Power Mac G5";
     if ([identifier isEqualToString:@"PowerBook5,8"]) return @"PowerBook G4";
     if ([identifier isEqualToString:@"PowerMac10,1"] || [identifier isEqualToString:@"PowerMac10,2"]) return @"Mac mini G4";
