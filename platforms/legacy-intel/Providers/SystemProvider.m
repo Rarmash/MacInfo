@@ -498,7 +498,12 @@ static NSArray *Displays(void) {
 static NSArray *Power(void) {
 #if defined(MI_PUMA)
     CFArrayRef batteryInfo = NULL;
-    IOReturn status = IOPMCopyBatteryInfo(MACH_PORT_NULL, &batteryInfo);
+    mach_port_t master = MACH_PORT_NULL;
+    IOReturn status = IOMasterPort(MACH_PORT_NULL, &master);
+    if (status == kIOReturnSuccess) {
+        status = IOPMCopyBatteryInfo(master, &batteryInfo);
+        mach_port_deallocate(mach_task_self(), master);
+    }
     NSArray *batteries = MITransferCF(batteryInfo);
     if (status != kIOReturnSuccess || !batteries)
         return [NSArray arrayWithObject:MIStatus(@"Battery inventory", MIError, @"IOPM battery information unavailable")];
@@ -507,7 +512,7 @@ static NSArray *Power(void) {
     NSDictionary *battery;
     while ((battery = [iterator nextObject])) {
         NSNumber *flags = [battery objectForKey:@kIOBatteryFlagsKey];
-        if (!flags) {
+        if (![flags isKindOfClass:[NSNumber class]]) {
             [rows addObject:MIValue(@"Battery state", nil)];
             continue;
         }

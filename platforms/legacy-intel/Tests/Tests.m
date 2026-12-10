@@ -57,6 +57,8 @@ int main(void) {
         Check([MIModelName(@"PowerBook5,8") isEqualToString:@"PowerBook G4"], "PowerBook G4 model");
         Check([MIModelName(@"PowerMac10,2") isEqualToString:@"Mac mini G4"], "Mac mini G4 model");
         Check([MIModelName(@"PowerMac1,1") isEqualToString:@"Power Macintosh G3"], "Power Macintosh G3 family");
+        Check([MIModelName(@"PowerMac5,1") isEqualToString:@"Power Mac G4 Cube"], "Cube family");
+        Check([MIModelName(@"PowerBook3,1") isEqualToString:@"PowerBook G3"], "PowerBook G3 family");
         Check([MIModelName(@"PowerMac4,4") isEqualToString:@"eMac"], "eMac family");
         Check(!MIModelGeneration(@"Mac999,9"), "unknown generation");
         Check([MIModelName(@"Mac999,9") isEqualToString:@"Mac999,9"], "unknown identifier preserved");
