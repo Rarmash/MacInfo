@@ -3,7 +3,12 @@ set -eu
 . "$(dirname -- "$0")/profile.sh"
 [ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
 select_profile "${1:-modern}" "${2:-Release}"
-if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then select_powerpc_tools; fi
+case "$profile" in
+    legacy-leopard|legacy-tiger) select_powerpc_tools ;;
+    legacy-lion|legacy-snow-leopard)
+        # Native Xcode shims cannot load Xcode 9.4.1's Intel-only libxcrun.
+        unset DEVELOPER_DIR ;;
+esac
 plist="$app/Contents/Info.plist"
 provenance="$reports/$configuration-build.txt"
 [ -f "$plist" ] || fail "Missing $profile $configuration application bundle. Run scripts/build.sh $profile $configuration."
