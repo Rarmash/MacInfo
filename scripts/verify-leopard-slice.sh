@@ -36,6 +36,14 @@ if printf '%s\n' "$dependencies" | grep -Eq 'Metal|Swift|@rpath|^[[:space:]]*/(U
     printf '%s has unexpected runtime imports.\n' "$slice" >&2
     exit 1
 fi
+if [ "$slice" = ppc ]; then
+    disassembly=$(otool -arch ppc -tv "$binary")
+    if printf '%s\n' "$disassembly" |
+       grep -Eq '^[0-9a-f]+[[:space:]]+(mtocrf|mfocrf|lvx|lvxl|lvebx|lvehx|lvewx|stvx|stvxl|stvebx|stvehx|stvewx|v[[:alnum:].]+)[[:space:]]'; then
+        printf 'Generic PowerPC contains a later CPU instruction.\n' >&2
+        exit 1
+    fi
+fi
 case "$deployment" in
     10.4|10.4.4)
         if printf '%s\n' "$commands" | grep -q LC_VERSION_MIN_MACOSX ||

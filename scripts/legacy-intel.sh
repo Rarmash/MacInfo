@@ -32,7 +32,26 @@ compile_legacy() {
         "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" "$@"
 }
 
-compile_leopard() {
+assemble_generic_ppc() (
+    object=$1
+    # XTools upgrades one-field mtcrf to a PowerPC 970 instruction.
+    # Preserve the classic encoding requested by GCC for generic PowerPC.
+    awk '
+        $1 == "mtcrf" {
+            operands = $0
+            sub(/^[[:space:]]*mtcrf[[:space:]]+/, "", operands)
+            sub(/[[:space:]]+#.*$/, "", operands)
+            if (operands !~ /^[0-9]+,[[:space:]]*r[0-9]+[[:space:]]*$/) exit 1
+            split(operands, fields, /,[[:space:]]*r/)
+            printf "\t.long 0x7c000120 + (%d << 12) + (%d << 21)\n", fields[1], fields[2]
+            next
+        }
+        { print }
+    ' "$object.s" >"$object.generic.s"
+    "$MACINFO_PPC_XTOOLS/ppc/as" -arch ppc -o "$object" "$object.generic.s"
+)
+
+compile_leopard() (
     case "$1" in
         i386|x86_64)
             intel_arch=$1
@@ -50,14 +69,30 @@ compile_leopard() {
     shift
     optimization=-O2
     if [ "$configuration" = Debug ]; then optimization=-O0; fi
+    if [ "$bits" = 32 ]; then
+        for output do :; done
+        objects=$(mktemp -d "${output}.objects.XXXXXX")
+        trap 'rm -rf -- "$objects"' EXIT
+        for source in "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" "$@"; do
+            [ "$source" != -o ] || break
+            object="$objects/$(basename "$source").o"
+            "$MACINFO_PPC_GCC/xgcc" -B"$MACINFO_PPC_GCC/" -B"$MACINFO_PPC_XTOOLS/" \
+                -m32 -mcpu=powerpc -mno-altivec -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
+                -std=gnu99 -fnext-runtime -DMI_LEOPARD=1 "$optimization" -S "$source" -o "$object.s"
+            assemble_generic_ppc "$object"
+        done
+        set -- "$objects/"*.o -o "$output"
+    else
+        set -- "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" "$@"
+    fi
     # Keep CRT initialization and GCC end-file helpers with the generic startup object.
     "$MACINFO_PPC_GCC/xgcc" -B"$MACINFO_PPC_GCC/" -B"$MACINFO_PPC_XTOOLS/" \
         -m"$bits" -mcpu="$cpu" -mno-altivec -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
         -std=gnu99 -fnext-runtime -DMI_LEOPARD=1 "$optimization" -static-libgcc -nostartfiles -nodefaultrpaths \
-        "$sdk_path/usr/lib/crt1.o" "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" \
+        "$sdk_path/usr/lib/crt1.o" \
         "$@" -framework Cocoa -framework IOKit -framework ApplicationServices -framework DiskArbitration -framework OpenGL \
         "$runtime/libef_ppc.a"
-}
+)
 
 compile_tiger() (
     tiger_arch=$1
@@ -79,7 +114,8 @@ compile_tiger() (
             ppc)
                 "$MACINFO_PPC_GCC/xgcc" -B"$MACINFO_PPC_GCC/" -B"$MACINFO_PPC_XTOOLS/" \
                     -m32 -mcpu=powerpc -mno-altivec "$@" -std=gnu99 -DMI_LEOPARD=1 -DMI_TIGER=1 \
-                    -isysroot "$sdk_path" -mmacosx-version-min="$tiger_target" "$optimization" -c "$source" -o "$object" ;;
+                    -isysroot "$sdk_path" -mmacosx-version-min="$tiger_target" "$optimization" -S "$source" -o "$object.s"
+                assemble_generic_ppc "$object" ;;
             i386)
                 "$legacy_clang" -arch i386 -fno-objc-arc -std=gnu99 -DMI_LEOPARD=1 -DMI_TIGER=1 \
                     -isysroot "$sdk_path" -mmacosx-version-min="$tiger_target" "$optimization" -c "$source" -o "$object" ;;
@@ -111,7 +147,11 @@ build_legacy_app() {
         done
         set --
         for slice in $slices; do set -- "$@" "$slice_dir/MacInfo-$slice"; done
-        lipo -create "$@" -output "$app/Contents/MacOS/MacInfo"
+        if [ "$profile" = legacy-snow-leopard ]; then
+            env -u DEVELOPER_DIR lipo -create "$@" -output "$app/Contents/MacOS/MacInfo"
+        else
+            lipo -create "$@" -output "$app/Contents/MacOS/MacInfo"
+        fi
     else
         compile_legacy x86_64 "$legacy_sources/Application/main.m" "$legacy_sources/Views/Inspector.m" \
             -o "$app/Contents/MacOS/MacInfo"
