@@ -39,7 +39,7 @@ uses explicit `atexit` registration because the compiler-generated
 `__cxa_atexit` reference is unavailable in both SDKs. A minimal AppKit bundle
 linked on each profile with Objective-C dispatch and ownership, Foundation,
 Core Foundation, Core Graphics, IOKit, IOPowerSources and CGL. Its code also
-exercises variadic arguments and structure return. The values and runtime
+exercises variadic arguments and structure return. See the [AppKit probe commands](../../experiments/panther-jaguar/README.md). The values and runtime
 behavior of these PowerPC probes await execution. The original Tiger synthetic
 multiple-stub regression still linked and resolved the expected stub.
 
@@ -86,3 +86,13 @@ inventory startup, libSystem, fragile Objective-C, AppKit, Foundation and IOKit
 from the actual distribution. Check early Mach-O formats and weak-link behavior
 with the matching dyld and GCC before choosing a supported baseline. No Puma or
 Cheetah archive was downloaded. [Apple cross-development guide](https://leopard-adc.pepas.com/documentation/DeveloperTools/Conceptual/cross_development/cross_development.pdf) · [Apple 10.1 announcement](https://www.apple.com/newsroom/2001/09/25First-Major-Upgrade-to-Mac-OS-X-Hits-Stores-This-Weekend/) · [WWDC Developer Tools history](https://nonstrict.eu/wwdcindex/wwdc2002/900/)
+
+## Hosted regression
+
+Modern ARM64, Big Sur ARM64 and Intel, and Legacy Intel passed.
+The downloaded Modern and Big Sur regressions also passed checksum,
+signature, architecture and deployment verification after extraction.
+The historical products were built separately on the local cross-toolchain.
+[Modern](https://github.com/Rarmash/MacInfo/actions/runs/48640646997) ·
+[Big Sur](https://github.com/Rarmash/MacInfo/actions/runs/48640647710) ·
+[Legacy Intel](https://github.com/Rarmash/MacInfo/actions/runs/48640647013)
