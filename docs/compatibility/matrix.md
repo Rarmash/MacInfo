@@ -20,7 +20,7 @@ Evidence includes the MacInfo 0.3.2 build 9 [Snow Leopard profile](../phases/pha
 | OS X 10.8 Mountain Lion | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |
 | OS X 10.7 Lion | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |
 | Mac OS X 10.5 Leopard | i386, x86_64, ppc, ppc64 | Four-slice build verified at target 10.5 | Not tested | Not tested | Not tested |
-| macOS 27.2.1 with Leopard build via Rosetta | x86_64 | Leopard archive has four slices | App launched | Standalone model, fixture and live-provider tests | See Phase 4.1 |
+| macOS 27.2.1 with Leopard build via Rosetta | x86_64 | Leopard archive has four slices | App launched from the archive | Standalone tests, refresh, Copy Value and both summaries | Seven sections visible in the AppKit inspector |
 | Mac OS X 10.4 Tiger | ppc | Experimental build, 10.4 flags, SDK 10.4u, 10.5 startup object | Not tested | Not tested | Not tested |
 | Mac OS X 10.4.4 Tiger | i386 | Experimental build, 10.4.4 flags, SDK 10.4u startup | Not tested | Not tested | Not tested |
 | Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
