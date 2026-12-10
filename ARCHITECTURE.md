@@ -16,4 +16,4 @@ The Snow Leopard bundle retains its independent Intel pipeline. Lion remains an 
 
 [Phase 4.0](docs/phases/phase-4.0.md) records the PowerPC toolchain preflight for future reuse of the historical MRC implementation.
 
-The Leopard and experimental Tiger profiles share the Objective-C/AppKit code and use MRC. Leopard combines the existing GCC PowerPC slices with Xcode 9.4.1 Intel slices. Tiger uses the same frontends and links both 32-bit slices with Darwin XTools against SDK 10.4u. [Phase 4.1](docs/phases/phase-4.1.md)
+The Leopard and Tiger profiles share the Objective-C/AppKit code and use MRC. Leopard combines the existing GCC PowerPC slices with Xcode 9.4.1 Intel slices. Tiger uses the same frontends and links both 32-bit slices with Darwin XTools against SDK 10.4u. [Phase 4.1](docs/phases/phase-4.1.md)

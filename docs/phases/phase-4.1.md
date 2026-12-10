@@ -46,3 +46,27 @@ Tiger and Leopard remain untested on their respective operating systems. Tiger b
 ## Panther and Jaguar research
 
 Apple documents SDKs 10.3.9 (Panther, Darwin 7) and 10.2.8 (Jaguar, Darwin 6), and its Xcode 2.5 release documentation describes development for both. The initial evaluation should use PowerPC 32-bit fragile Objective-C and MRC, check each AppKit selector against the corresponding SDK, and inspect GCC, assembler, linker and startup object availability. Jaguar in particular needs a check of GCC 3.3 and the oldest supported compiler-runtime and weak-linking behavior. Evaluate any modern GCC target configuration separately. [Apple cross-development guide (archived mirror)](https://leopard-adc.pepas.com/documentation/DeveloperTools/Conceptual/cross_development/cross_development.pdf) · [Apple Xcode 2.5 documentation (archived copy)](https://www.cns.nyu.edu/mac/developer/OLD/Xcode2.5/About%20Xcode%20Tools.pdf)
+
+
+For a future Darwin 7 or Darwin 6 link, verify the historical startup and loader format independently. The multi-stub fix handles the reproduced Tiger object pattern, and GCC 3.3 and 4.0 can produce different stubs and runtime imports. The candidate Apple archive is Xcode 2.5 (8M2558), `xcode25_8m2558_developerdvd.dmg`, catalogued as 946,768,492 bytes. Its optional SDK support includes 10.2.8 and 10.3.9. [Apple download](https://download.developer.apple.com/Developer_Tools/xcode_2.5_developer_tools/xcode25_8m2558_developerdvd.dmg) · [Apple installation guide archive](https://leopard-adc.pepas.com/documentation/Xcode/Conceptual/XcodeCoexistence/Contents/Resources/en.lproj/XcodeInstallation.pdf) · [Archive size catalogue](https://theapplewiki.com/wiki/Xcode)
+
+## Tiger startup recovery artifacts
+
+The final historical archives were built from `871ed59`. Both Tiger
+slices use `crt1.o` from SDK 10.4u. The PowerPC link uses the separately
+patched linker. Debug and Release link successfully. The C startup,
+arithmetic and Objective-C tests were cross-linked and inspected on both
+architectures. The rebuilt four-slice Leopard package passes static
+verification and its x86_64 app and standalone tests run through Rosetta
+on macOS 27.2.1. The modern UI retains Liquid Glass in the local smoke
+test. No Tiger launch has been performed.
+
+| Archive | SHA-256 |
+| --- | --- |
+| `MacInfo-0.4.1-legacy-tiger-universal.zip` | `4b6b07834eda39eea8ab3f186af2b0aa8f165fa0e22b558656128ae917d06d27` |
+| `MacInfo-0.4.1-legacy-leopard-universal.zip` | `a691fa0236444ace504e12c59e8d9584889e1d506e6cdb3d87c6387e013d0ffc` |
+
+Recovery CI passed on [Modern ARM64](https://github.com/Rarmash/MacInfo/actions/runs/48637969414),
+[Big Sur ARM64 and Intel](https://github.com/Rarmash/MacInfo/actions/runs/48637969352)
+and [Legacy Intel](https://github.com/Rarmash/MacInfo/actions/runs/48637969813).
+The historical SDK builds and patched linker checks ran locally.
