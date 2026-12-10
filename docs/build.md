@@ -120,7 +120,7 @@ For installed bundles and per-slice guest checks, see the [historical Intel runt
 
 The [Leopard probe](phases/phase-4.0.md) requires a historical host capable of executing the extracted GCC and cctools.
 
-## Build the Leopard PowerPC profile
+## Build the Leopard and Tiger profiles
 
 Use the pinned ARM64 cross toolchain and the rebuilt biarch runtime from [Phase 4.0](phases/phase-4.0-product.md).
 
@@ -128,10 +128,20 @@ Use the pinned ARM64 cross toolchain and the rebuilt biarch runtime from [Phase 
 export MACINFO_PPC_GCC=/path/to/gcc-build/gcc
 export MACINFO_PPC_XTOOLS=/path/to/xtools-build/bin
 export MACINFO_PPC_SDK=/path/to/MacOSX10.5.sdk
+export DEVELOPER_DIR=/path/to/extracted/Xcode.app/Contents/Developer # 9.4.1
 ./scripts/build.sh legacy-leopard Debug
 ./scripts/build.sh legacy-leopard Release
 ./scripts/test.sh legacy-leopard
 ./scripts/package.sh legacy-leopard
 ```
 
-The Leopard output contains ppc and ppc64. Its test command links and inspects both executables for later use on Leopard.
+The Leopard output contains i386, x86_64, ppc and ppc64. For Tiger use the same environment and the complementary SDK from Xcode 3.1.4.
+
+```sh
+export MACINFO_TIGER_SDK=/path/to/MacOSX10.4u.sdk
+./scripts/build.sh legacy-tiger Release
+./scripts/test.sh legacy-tiger
+./scripts/package.sh legacy-tiger
+```
+
+The Tiger output contains i386 (target 10.4.4) and generic ppc (target 10.4). Both profiles link and inspect standalone tests. On Apple Silicon with Rosetta, the Leopard x86_64 tests can also run via `arch -x86_64 build/legacy-leopard/TestDerivedData/LegacyTests-x86_64`. The bundles are unsigned. The archives, SHA-256 files and verification reports are saved beneath each profile's `dist` directory. Tiger link maps identify startup objects and the static compiler runtime members used. See [Phase 4.1](phases/phase-4.1.md) for the Tiger startup caveat.

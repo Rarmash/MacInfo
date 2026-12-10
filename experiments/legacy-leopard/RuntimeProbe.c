@@ -1,6 +1,6 @@
 #include <stdint.h>
 
-#if defined(__SIZEOF_INT128__)
+#if defined(__SIZEOF_INT128__) && !defined(MI_PROBE_64BIT_ARITHMETIC)
 typedef unsigned __int128 Wide;
 #else
 typedef uint64_t Wide;

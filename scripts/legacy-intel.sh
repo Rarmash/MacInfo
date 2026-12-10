@@ -8,6 +8,10 @@ compile_legacy() {
         compile_leopard "$compile_arch" "$@"
         return
     fi
+    if [ "$profile" = legacy-tiger ]; then
+        compile_tiger "$compile_arch" "$@"
+        return
+    fi
     optimization=-O2
     if [ "$configuration" = Debug ]; then optimization=-O0; fi
     if [ "$compile_arch" != i386 ] && [ -f "$sdk_path/System/Library/Frameworks/Metal.framework/Headers/Metal.h" ]; then
@@ -30,6 +34,16 @@ compile_legacy() {
 
 compile_leopard() {
     case "$1" in
+        i386|x86_64)
+            intel_arch=$1
+            shift
+            historical_optimization=-O2
+            if [ "$configuration" = Debug ]; then historical_optimization=-O0; fi
+            "$legacy_clang" -arch "$intel_arch" -isysroot "$sdk_path" -mmacosx-version-min="$deployment" \
+                -std=gnu99 -fno-objc-arc -DMI_LEOPARD=1 "$historical_optimization" \
+                "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" \
+                "$@" -framework Cocoa -framework IOKit -framework ApplicationServices -framework DiskArbitration -framework OpenGL
+            return ;;
         ppc) bits=32; cpu=powerpc; runtime=$MACINFO_PPC_GCC ;;
         ppc64) bits=64; cpu=powerpc64; runtime="$MACINFO_PPC_GCC/ppc64" ;;
     esac
@@ -44,6 +58,47 @@ compile_leopard() {
         "$@" -framework Cocoa -framework IOKit -framework ApplicationServices -framework DiskArbitration -framework OpenGL \
         "$runtime/libef_ppc.a"
 }
+
+compile_tiger() (
+    tiger_arch=$1
+    shift
+    tiger_target=$(slice_deployment "$tiger_arch")
+    optimization=-O2
+    if [ "$configuration" = Debug ]; then optimization=-O0; fi
+
+    # Compile separately so the original Clang driver cannot pick the linker or runtime.
+    for output do :; done
+    objects=$(mktemp -d "${output}.objects.XXXXXX")
+    trap 'rm -rf -- "$objects"' EXIT
+    for source in "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" "$@"; do
+        [ "$source" != -o ] && [ "$source" != "$output" ] || break
+        object="$objects/$(basename "$source").o"
+        set --
+        case "$source" in *.m) set -- -fnext-runtime ;; esac
+        case "$tiger_arch" in
+            ppc)
+                "$MACINFO_PPC_GCC/xgcc" -B"$MACINFO_PPC_GCC/" -B"$MACINFO_PPC_XTOOLS/" \
+                    -m32 -mcpu=powerpc -mno-altivec "$@" -std=gnu99 -DMI_LEOPARD=1 -DMI_TIGER=1 \
+                    -isysroot "$sdk_path" -mmacosx-version-min="$tiger_target" "$optimization" -c "$source" -o "$object" ;;
+            i386)
+                "$legacy_clang" -arch i386 -fno-objc-arc -std=gnu99 -DMI_LEOPARD=1 -DMI_TIGER=1 \
+                    -isysroot "$sdk_path" -mmacosx-version-min="$tiger_target" "$optimization" -c "$source" -o "$object" ;;
+        esac
+    done
+    case "$tiger_arch" in
+        ppc)
+            # XTools cannot consume the PPC relocations in the 10.4u startup object.
+            startup="$leopard_sdk/usr/lib/crt1.o"
+            set -- "$MACINFO_PPC_GCC/libef_ppc.a" "$MACINFO_PPC_GCC/libgcc.a" ;;
+        i386)
+            startup="$sdk_path/usr/lib/crt1.o"
+            set -- "$sdk_path/usr/lib/gcc/i686-apple-darwin9/4.0.1/libgcc_static.a" ;;
+    esac
+    "$MACINFO_PPC_XTOOLS/ld" -arch "$tiger_arch" -macosx_version_min "$tiger_target" \
+        -syslibroot "$sdk_path" "$startup" "$objects/"*.o "$@" \
+        -framework Cocoa -framework IOKit -framework ApplicationServices -framework DiskArbitration -framework OpenGL \
+        -lSystem -map "$output.map" -o "$output"
+)
 
 build_legacy_app() {
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -65,6 +120,13 @@ build_legacy_app() {
     version=$(sed -n 's/.*MARKETING_VERSION = "\([^"]*\)";/\1/p' "$project/project.pbxproj" | head -1)
     build=$(sed -n 's/.*CURRENT_PROJECT_VERSION = \([0-9]*\);/\1/p' "$project/project.pbxproj" | head -1)
     [ -n "$version" ] && [ -n "$build" ] || fail "Product version unavailable."
+    minimum_by_arch=
+    if [ "$profile" = legacy-tiger ]; then
+        minimum_by_arch="<key>LSMinimumSystemVersionByArchitecture</key><dict>
+<key>ppc</key><string>$(slice_deployment ppc)</string>
+<key>i386</key><string>$(slice_deployment i386)</string>
+</dict>"
+    fi
     cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -77,24 +139,32 @@ build_legacy_app() {
 <key>CFBundleVersion</key><string>$build</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSMinimumSystemVersion</key><string>$deployment</string>
+$minimum_by_arch
 <key>NSHighResolutionCapable</key><true/>
 <key>DTXcodeBuild</key><string>$xcode_build</string>
 <key>DTSDKName</key><string>macosx$sdk_version</string>
 <key>MacInfoBuildProfile</key><string>$profile</string>
 </dict></plist>
 PLIST
-    if [ "$profile" != legacy-leopard ]; then codesign --force --sign - "$app"; fi
+    if [ "$profile" != legacy-leopard ] && [ "$profile" != legacy-tiger ]; then codesign --force --sign - "$app"; fi
 }
 
 build_legacy_tests() {
     output="$root/build/$profile/TestDerivedData"
     mkdir -p "$output"
-    if [ "$profile" = legacy-leopard ]; then
+    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
         for slice in $slices; do
             compile_legacy "$slice" "$legacy_sources/Tests/Tests.m" -o "$output/LegacyTests-$slice"
-            "$root/scripts/verify-leopard-slice.sh" "$output/LegacyTests-$slice" "$slice" >"$output/$slice-verification.txt"
+            "$root/scripts/verify-leopard-slice.sh" "$output/LegacyTests-$slice" "$slice" "$(slice_deployment "$slice")" >"$output/$slice-verification.txt"
         done
-        printf 'Linked ppc and ppc64 tests for execution on Leopard.\n'
+        if [ "$profile" = legacy-tiger ]; then
+            for slice in $slices; do
+                compile_legacy "$slice" "$root/experiments/legacy-leopard/RuntimeProbe.c" -o "$output/RuntimeProbe-$slice"
+                "$root/scripts/verify-leopard-slice.sh" "$output/RuntimeProbe-$slice" "$slice" \
+                    "$(slice_deployment "$slice")" >"$output/$slice-runtime-verification.txt"
+            done
+        fi
+        printf 'Linked tests for %s. Historical execution requires a compatible target host.\n' "$slices"
         return
     fi
     if [ "$profile" = legacy-snow-leopard ]; then

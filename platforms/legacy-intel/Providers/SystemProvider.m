@@ -18,6 +18,7 @@
 #endif
 #import <OpenGL/OpenGL.h>
 #import <OpenGL/CGLRenderers.h>
+#import <OpenGL/gl.h>
 #import <mach/mach.h>
 #import <sys/mount.h>
 #import <stddef.h>
@@ -27,15 +28,19 @@
 #import <mach/machine.h>
 #import <sys/time.h>
 
+#if defined(__ppc__) || defined(__ppc64__)
 static NSString *PowerPCProcessor(NSNumber *subtype) {
     if (!subtype) return nil;
     switch (subtype.intValue) {
+        case CPU_SUBTYPE_POWERPC_750: return @"PowerPC G3";
         case CPU_SUBTYPE_POWERPC_7400:
         case CPU_SUBTYPE_POWERPC_7450: return @"PowerPC G4";
         case CPU_SUBTYPE_POWERPC_970: return @"PowerPC G5";
         default: return @"PowerPC";
     }
 }
+
+#endif
 
 static NSTimeInterval TimeSinceBoot(void) {
     struct timeval boot, now;
@@ -185,7 +190,9 @@ static NSString *RendererVendor(GLint renderer) {
         case kCGLRendererIntelHD4000ID:
         case kCGLRendererIntelHD5000ID: return @"Intel";
 #endif
+#if !defined(MI_TIGER)
         case kCGLRendererATIRadeonX2000ID:
+#endif
 #if !defined(MI_LEOPARD)
         case kCGLRendererATIRadeonX3000ID:
         case kCGLRendererATIRadeonX4000ID:
@@ -198,7 +205,10 @@ static NSString *RendererVendor(GLint renderer) {
 #else
         case kCGLRendererGeForceID:
 #endif
-        case kCGLRendererGeForce8xxxID: return @"NVIDIA";
+#if !defined(MI_TIGER)
+        case kCGLRendererGeForce8xxxID:
+#endif
+            return @"NVIDIA";
         case kCGLRendererAppleSWID:
         case kCGLRendererGenericFloatID: return @"Apple software renderer";
         default: return nil;
@@ -337,9 +347,13 @@ static NSArray *Displays(void) {
     NSMutableArray *rows = [NSMutableArray array];
     for (uint32_t index = 0; index < count; index++) {
         CGDirectDisplayID display = displays[index];
+#if !defined(MI_TIGER)
         NSScreen *screen = nil;
-        for (NSScreen *candidate in [NSScreen screens])
+        NSEnumerator *screens = [[NSScreen screens] objectEnumerator];
+        NSScreen *candidate;
+        while ((candidate = [screens nextObject]))
             if ([[candidate.deviceDescription objectForKey:@"NSScreenNumber"] unsignedIntValue] == display) { screen = candidate; break; }
+#endif
         NSString *name = nil;
 #if __MAC_OS_X_VERSION_MAX_ALLOWED >= 101500
         if (@available(macOS 10.15, *)) name = screen.localizedName;
@@ -357,11 +371,19 @@ static NSArray *Displays(void) {
         }
 #pragma clang diagnostic pop
         [rows addObject:MIValue(@"Display", name ?: [NSString stringWithFormat:@"Display %u", index + 1])];
+#if defined(MI_TIGER)
+        [rows addObject:MIValue(@"Display unit", [NSNumber numberWithUnsignedInt:CGDisplayUnitNumber(display)])];
+#else
         [rows addObject:MIValue(@"Display ID", [NSNumber numberWithUnsignedInt:display])];
+#endif
         [rows addObject:MIValue(@"Connection", CGDisplayIsBuiltin(display) ? @"Built-in" : @"External or virtual")];
         [rows addObject:MIValue(@"Main display", YesNo(CGDisplayIsMain(display)))];
 #if defined(MI_LEOPARD)
+#if defined(MI_TIGER)
+        [rows addObject:MIStatus(@"Backing scale", MINotApplicable, nil)];
+#else
         [rows addObject:MIValue(@"Backing scale", screen ? [NSNumber numberWithInt:1] : nil)];
+#endif
         [rows addObject:MIValue(@"Logical mode", [NSString stringWithFormat:@"%zu × %zu",
             CGDisplayPixelsWide(display), CGDisplayPixelsHigh(display)])];
 #else
@@ -396,7 +418,9 @@ static NSArray *Power(void) {
     }
     NSMutableArray *rows = [NSMutableArray array];
     NSUInteger batteries = 0;
-    for (id source in (MI_BRIDGE NSArray *)sources) {
+    NSEnumerator *enumerator = [(MI_BRIDGE NSArray *)sources objectEnumerator];
+    id source;
+    while ((source = [enumerator nextObject])) {
         NSDictionary *description = (MI_BRIDGE NSDictionary *)IOPSGetPowerSourceDescription(info, (MI_BRIDGE CFTypeRef)source);
 #if defined(MI_LEOPARD)
         NSString *type = [description objectForKey:@kIOPSTransportTypeKey];
@@ -466,9 +490,15 @@ static NSArray *Power(void) {
     }
 #endif
 #if defined(MI_LEOPARD)
+#if defined(__ppc__) || defined(__ppc64__)
     NSString *chip = PowerPCProcessor(Number(@"hw.cpusubtype"));
-    NSTimeInterval uptime = TimeSinceBoot();
     NSNumber *altivec = Number(@"hw.optional.altivec");
+    MIReading *vector = MIValue(@"AltiVec", altivec ? YesNo(altivec.boolValue) : nil);
+#else
+    NSString *chip = String(@"machdep.cpu.brand_string");
+    MIReading *vector = MIStatus(@"AltiVec", MINotApplicable, nil);
+#endif
+    NSTimeInterval uptime = TimeSinceBoot();
     NSNumber *bus = Number(@"hw.busfrequency");
     NSArray *cpu = [NSArray arrayWithObjects:
         MIValue(@"Processor", chip),
@@ -476,7 +506,7 @@ static NSArray *Power(void) {
         MIValue(@"Process architecture", MIProcessArchitecture()),
         MIValue(@"Physical cores", cores),
         MIValue(@"Logical processors", threads ?: Number(@"hw.ncpu")),
-        MIValue(@"AltiVec", altivec ? YesNo(altivec.boolValue) : nil),
+        vector,
         MIValue(@"Reported CPU clock", frequency ? [NSString stringWithFormat:@"%.3g GHz", frequency.doubleValue / 1e9] : nil),
         MIValue(@"Bus frequency", bus ? [NSString stringWithFormat:@"%.3g MHz", bus.doubleValue / 1e6] : nil),
         MIValue(@"L2 cache", Bytes(Number(@"hw.l2cachesize"), YES)),

@@ -17,7 +17,7 @@ int main(void) {
         [application run];
         application.delegate = nil;
 #if defined(MI_LEOPARD)
-    [pool drain];
+    [pool release];
 #else
     }
 #endif

@@ -1,4 +1,10 @@
 #import <Foundation/Foundation.h>
+#if defined(MI_TIGER)
+typedef int NSInteger;
+typedef unsigned int NSUInteger;
+typedef float CGFloat;
+#endif
+
 
 typedef NSInteger MIState;
 enum { MIAvailable, MIUnavailable, MINotApplicable, MIError };

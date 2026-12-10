@@ -13,7 +13,13 @@
 @end
 
 @implementation MIReading
-@synthesize label = _label, value = _value, state = _state;
+@synthesize state = _state;
+#if defined(MI_TIGER)
+MI_TIGER_ACCESSORS(NSString *, label, setLabel, _label, copy)
+MI_TIGER_ACCESSORS(NSString *, value, setValue, _value, copy)
+#else
+@synthesize label = _label, value = _value;
+#endif
 
 #if !__has_feature(objc_arc)
 - (void)dealloc {
@@ -122,7 +128,7 @@ NSString *MIFileSystem(NSString *identifier) {
 }
 
 NSString *MIHardwareArchitecture(BOOL arm, BOOL translated, NSNumber *intel64) {
-#if defined(MI_LEOPARD)
+#if defined(__ppc__) || defined(__ppc64__)
     (void)arm;
     (void)translated;
     (void)intel64;
@@ -173,9 +179,13 @@ NSString *MIReport(NSDictionary *snapshot, BOOL diagnostic, NSString *profile) {
     if ([info objectForKey:@"CFBundleShortVersionString"])
         [report appendFormat:@"Version %@ (%@)\n", [info objectForKey:@"CFBundleShortVersionString"], [info objectForKey:@"CFBundleVersion"]];
     if (diagnostic) [report appendFormat:@"Build profile: %@\n", profile];
-    for (NSString *name in MICategories(snapshot)) {
+    NSEnumerator *names = [MICategories(snapshot) objectEnumerator];
+    NSString *name;
+    while ((name = [names nextObject])) {
         [report appendFormat:@"\n%@\n", name];
-        for (MIReading *reading in [snapshot objectForKey:name]) {
+        NSEnumerator *readings = [[snapshot objectForKey:name] objectEnumerator];
+        MIReading *reading;
+        while ((reading = [readings nextObject])) {
             NSString *text = [reading textForDiagnostics:diagnostic];
             if (text) [report appendFormat:@"%@: %@\n", reading.label, text];
         }

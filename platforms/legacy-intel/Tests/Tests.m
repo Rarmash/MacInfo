@@ -58,13 +58,13 @@ int main(void) {
         Check([MIModelName(@"PowerMac10,2") isEqualToString:@"Mac mini G4"], "Mac mini G4 model");
         Check(!MIModelGeneration(@"Mac999,9"), "unknown generation");
         Check([MIModelName(@"Mac999,9") isEqualToString:@"Mac999,9"], "unknown identifier preserved");
-#if !defined(MI_LEOPARD)
+#if defined(__i386__) || defined(__x86_64__)
         Check([MIHardwareArchitecture(NO, YES, nil) isEqualToString:@"ARM64"], "translated hardware ISA");
 #endif
         Check(MIBytes(1024, YES).length && MIBytes(1000, NO).length && MIDuration(3661).length, "formatting");
         Check(![MIStatus(@"VRAM", MINotApplicable, nil) textForDiagnostics:NO], "inapplicable is hidden");
         Check([[MIValue(@"Value", nil) textForDiagnostics:NO] isEqualToString:@"Unavailable"], "missing reading");
-#if !defined(MI_LEOPARD)
+#if defined(__i386__) || defined(__x86_64__)
         Check([MIHardwareArchitecture(NO, NO, [NSNumber numberWithBool:NO]) isEqualToString:@"i386"], "32-bit Intel hardware");
         Check([MIHardwareArchitecture(NO, NO, [NSNumber numberWithBool:YES]) isEqualToString:@"x86-64"], "64-bit Intel hardware");
 #endif
@@ -81,7 +81,7 @@ int main(void) {
                 NSDictionary *refresh = [MIAutorelease([MISystemProvider new]) snapshot];
                 Check([refresh count] >= 6, "repeated snapshot");
 #if defined(MI_LEOPARD)
-            [iteration drain];
+            [iteration release];
 #else
             }
 #endif
@@ -92,11 +92,12 @@ int main(void) {
         NSDictionary *snapshot = fixture.snapshot;
         NSString *normal = MIReport(snapshot, NO, @"legacy-intel");
         NSString *diagnostic = MIReport(snapshot, YES, @"legacy-intel");
-        for (NSString *entry in
-             [NSArray arrayWithObjects:@"Unknown1,1", @"Physical cores: 2", @"Intel Core 2 Duo",
+        NSEnumerator *entries = [[NSArray arrayWithObjects:@"Unknown1,1", @"Physical cores: 2", @"Intel Core 2 Duo",
                                        @"Backing scale: 1", @"AMD discrete", @"Intel integrated",
                                        @"Mac OS Extended (HFS+)", @"APFS", @"Display 2", @"Charge: 50%",
-                                       @"Free pages: 0", nil])
+                                       @"Free pages: 0", nil] objectEnumerator];
+        NSString *entry;
+        while ((entry = [entries nextObject]))
             Check(Contains(normal, entry), entry.UTF8String);
         Check(!Contains(normal, @"fixture error") && Contains(diagnostic, @"fixture error"), "diagnostic error");
         Check(!Contains(normal, @"Metal devices") && Contains(diagnostic, @"Metal devices: Not applicable"), "pre-Metal platform");
@@ -112,7 +113,7 @@ int main(void) {
         Check(CFSwapInt32BigToHost(big) == CFSwapInt32LittleToHost(little), "explicit byte order");
         puts("Legacy Intel model, fixture and live-provider tests passed.");
 #if defined(MI_LEOPARD)
-    [pool drain];
+    [pool release];
 #else
     }
 #endif

@@ -3,7 +3,7 @@ set -eu
 . "$(dirname -- "$0")/profile.sh"
 [ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
 select_profile "${1:-modern}" "${2:-Release}"
-if [ "$profile" = legacy-leopard ]; then select_leopard_tools; fi
+if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then select_powerpc_tools; fi
 plist="$app/Contents/Info.plist"
 provenance="$reports/$configuration-build.txt"
 [ -f "$plist" ] || fail "Missing $profile $configuration application bundle. Run scripts/build.sh $profile $configuration."
@@ -45,22 +45,21 @@ elif [ -n "$debug_hash" ]; then
 fi
 
 read_architectures() {
-    if [ "$profile" = legacy-leopard ]; then
+    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
         info=$(lipo -info "$1") || fail "Could not read PowerPC architectures."
         found=${info##* are: }
         found=${found% }
     else
         found=$(lipo -archs "$1") || fail "Could not read Mach-O architectures."
     fi
-    if [ "$found" = "$slices" ] || { [ "$archive_arch" = universal ] && [ "$found" = "x86_64 arm64" ]; }; then
-        printf '%s\n' "$found"
-    else
-        fail "Expected $slices. Found $found."
-    fi
+    sorted=$(printf '%s\n' $found | LC_ALL=C sort)
+    expected=$(printf '%s\n' $slices | LC_ALL=C sort)
+    [ "$sorted" = "$expected" ] || fail "Expected $slices. Found $found."
+    printf '%s\n' "$found"
 }
 architectures=$(read_architectures "$binary")
 signature=unsigned
-if [ "$profile" != legacy-leopard ]; then
+if [ "$profile" != legacy-leopard ] && [ "$profile" != legacy-tiger ]; then
     codesign --verify --strict --all-architectures "$app" || fail "Signature verification failed."
     signature=verified
 fi
@@ -69,9 +68,19 @@ verify_macho() {
     artifact=$1
     printf '\n%s\n' "$(basename "$artifact")"
     for slice in $slices; do
-        if [ "$profile" = legacy-leopard ]; then
-            "$root/scripts/verify-leopard-slice.sh" "$artifact" "$slice"
-            printf 'deployment_flag=%s\nstartup=crt1.o\nsdk=%s\n' "$deployment" "$sdk"
+        if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
+            slice_min=$(slice_deployment "$slice")
+            "$root/scripts/verify-leopard-slice.sh" "$artifact" "$slice" "$slice_min"
+            case "$profile:$slice" in
+                legacy-leopard:i386|legacy-leopard:x86_64) startup=SDK-10.5/crt1.10.5.o ;;
+                legacy-tiger:i386) startup=SDK-10.4u/crt1.o ;;
+                *) startup=SDK-10.5/crt1.o ;;
+            esac
+            if [ "$profile" = legacy-tiger ]; then
+                [ "$(plist_field "LSMinimumSystemVersionByArchitecture:$slice")" = "$slice_min" ] ||
+                    fail "$slice is missing its deployment target in Info.plist."
+            fi
+            printf 'deployment_flag=%s\nstartup=%s\nsdk=%s\n' "$slice_min" "$startup" "$sdk"
             continue
         fi
         if [ "$historical" = yes ]; then

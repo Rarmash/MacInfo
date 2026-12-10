@@ -2,7 +2,10 @@
 set -eu
 binary=$1
 slice=$2
+deployment=${3:-10.5}
 case "$slice" in
+    i386) cpu=I386; metadata=__module_info; magic=cefaedfe ;;
+    x86_64) cpu=X86_64; metadata=__objc_imageinfo; magic=cffaedfe ;;
     ppc) cpu=PPC; metadata=__OBJC; magic=feedface ;;
     ppc64) cpu=PPC64; metadata=__objc_imageinfo; magic=feedfacf ;;
     *) exit 2 ;;
@@ -28,8 +31,36 @@ else
     lipo -thin "$slice" "$binary" -output "$thin"
 fi
 [ "$(od -An -tx1 -N4 "$thin" | tr -d '[:space:]')" = "$magic" ]
-if printf '%s\n' "$dependencies" | grep -Eq 'Metal|Swift|libgcc|@rpath|^[[:space:]]*/(Users|Applications)/' ||
+if printf '%s\n' "$dependencies" | grep -Eq 'Metal|Swift|@rpath|^[[:space:]]*/(Users|Applications)/' ||
    printf '%s\n' "$imports" | grep -Eq '_objc_(retain|release|storeStrong|autoreleasePool(Push|Pop))([[:space:]]|$)'; then
     printf '%s has unexpected runtime imports.\n' "$slice" >&2
     exit 1
 fi
+case "$deployment" in
+    10.4|10.4.4)
+        if printf '%s\n' "$commands" | grep -q LC_VERSION_MIN_MACOSX ||
+           printf '%s\n' "$dependencies" | grep -q libgcc ||
+           printf '%s\n' "$imports" | grep -Eq '_objc_(enumerationMutation|getProperty|setProperty)'; then
+            printf '%s has unexpected Tiger loader or runtime dependencies.\n' "$slice" >&2
+            exit 1
+        fi
+        printf '%s\n' "$commands" | grep -q 'sectname __module_info'
+        exit ;;
+esac
+case "$slice" in
+    ppc|ppc64)
+        if printf '%s\n' "$dependencies" | grep -q 'libgcc'; then
+            printf '%s unexpectedly links a GCC dylib.\n' "$slice" >&2
+            exit 1
+        fi ;;
+    i386|x86_64)
+        if printf '%s\n' "$dependencies" | grep 'libgcc' | grep -qvE '^[[:space:]]*/usr/lib/libgcc_s[.]1[.]dylib '; then
+            printf '%s links an unexpected GCC dylib.\n' "$slice" >&2
+            exit 1
+        fi
+        printf '%s\n' "$commands" | awk '
+            $1 == "cmd" { minimum = ($2 == "LC_VERSION_MIN_MACOSX") }
+            minimum && $1 == "version" && $2 ~ /^10[.]5([.]0)?$/ { ok = 1 }
+            END { exit !ok }
+        ' ;;
+esac

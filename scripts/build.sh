@@ -30,6 +30,18 @@ if [ -f "$debug_binary" ]; then debug_hash=$(binary_hash "$debug_binary"); fi
         "$xcode_version" "$xcode_build" "$sdk_version" "$deployment" "$hash"
     printf 'debug_dylib_sha256=%s\n' "$debug_hash"
     printf 'swift=%s\nclang=%s\n' "$(printf '%s\n' "$swift_info" | sed -n '1p')" "$(printf '%s\n' "$clang_info" | sed -n '1p')"
+    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
+        printf 'sdk_origin=Xcode 3.1.4 (9M2809)\n'
+        if [ "$profile" = legacy-tiger ]; then
+            for slice in $slices; do
+                printf '\n%s linker inputs\n' "$slice"
+                sed -n '/^# Object files:/,/^# Sections:/{ /^# Sections:/!p; }' "$slice_dir/MacInfo-$slice.map"
+            done
+        fi
+        printf 'ppc_compiler=%s\n' "$("$MACINFO_PPC_GCC/xgcc" --version | sed -n '1p')"
+        printf 'ppc_linker=%s\n' "$("$MACINFO_PPC_XTOOLS/ld" -v 2>&1 | sed -n '1p')"
+        printf 'intel_linker=%s\n' "$("$toolchain/bin/ld" -v 2>&1 | sed -n '1p')"
+    fi
 } > "$metadata"
 mv -f -- "$metadata" "$reports/$configuration-build.txt"
 "$root/scripts/verify.sh" "$profile" "$configuration"

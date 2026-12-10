@@ -18,7 +18,10 @@ select_profile() {
     case "$profile" in
         legacy-leopard)
             legacy_profile=yes; historical=yes; deployment=10.5
-            slices="ppc ppc64"; archive_arch=powerpc-universal; resources=AppIcon.icns ;;
+            slices="i386 x86_64 ppc ppc64"; archive_arch=universal; resources=AppIcon.icns ;;
+        legacy-tiger)
+            legacy_profile=yes; historical=yes; deployment=10.4
+            slices="i386 ppc"; resources=AppIcon.icns ;;
         modern) xcode_major=27; deployment=12.0 ;;
         big-sur) xcode_major=26; deployment=11.0 ;;
         legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard)
@@ -31,7 +34,7 @@ select_profile() {
             elif [ "$profile" = legacy-intel ]; then xcode_major=16; deployment=10.13
             else xcode_major=27; deployment=12.0
             fi ;;
-        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel legacy-intel-local legacy-lion or legacy-snow-leopard." ;;
+        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel, legacy-intel-local, legacy-lion, legacy-snow-leopard, legacy-leopard or legacy-tiger." ;;
     esac
     case "$configuration" in
         Debug|Release) ;;
@@ -48,7 +51,7 @@ build_arguments() {
     shift
     case "${1:-}" in
         Debug|Release) requested_configuration=$1; shift ;;
-        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard|legacy-leopard)
+        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard|legacy-leopard|legacy-tiger)
             requested_profile=$1
             shift
             case "${1:-}" in
@@ -99,7 +102,14 @@ select_lion_toolchain() {
     swift_info=none
 }
 
-select_leopard_tools() {
+slice_deployment() {
+    case "$profile:$1" in
+        legacy-tiger:i386) printf '10.4.4\n' ;;
+        *) printf '%s\n' "$deployment" ;;
+    esac
+}
+
+select_powerpc_tools() {
     : "${MACINFO_PPC_XTOOLS:?Set MACINFO_PPC_XTOOLS to the XTools bin directory}"
     for utility in ld as lipo otool nm; do
         [ -x "$MACINFO_PPC_XTOOLS/$utility" ] || fail "Missing XTools $utility."
@@ -109,23 +119,21 @@ select_leopard_tools() {
 }
 
 select_toolchain() {
-    if [ "$profile" = legacy-leopard ]; then
-        select_leopard_tools
+    if [ "$profile" = legacy-leopard ] || [ "$profile" = legacy-tiger ]; then
+        select_powerpc_tools
         : "${MACINFO_PPC_GCC:?Set MACINFO_PPC_GCC to the built GCC directory containing xgcc}"
         : "${MACINFO_PPC_SDK:?Set MACINFO_PPC_SDK to MacOSX10.5.sdk}"
         sdk_path=$MACINFO_PPC_SDK
         test -f "$sdk_path/usr/lib/crt1.o" || fail "Missing SDK startup object."
         sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$sdk_path/SDKSettings.plist")
-        same_version "$sdk_version" 10.5 || fail "legacy-leopard requires SDK 10.5."
-        for multilib in "" ppc64/; do
+        same_version "$sdk_version" 10.5 || fail "The PowerPC toolchain requires SDK 10.5."
+        leopard_sdk=$sdk_path
+        set -- ""
+        if [ "$profile" = legacy-leopard ]; then set -- "" ppc64/; fi
+        for multilib do
             [ -f "$MACINFO_PPC_GCC/${multilib}libgcc.a" ] &&
                 [ -f "$MACINFO_PPC_GCC/${multilib}libef_ppc.a" ] || fail "Missing target runtime archives."
         done
-        clang_info=$("$MACINFO_PPC_GCC/xgcc" --version)
-        xcode_version=3.1.4
-        xcode_build=9M2809
-        swift_info=none
-        return
     fi
     selected=${DEVELOPER_DIR:-$(xcode-select -p)}
     case "$selected" in
@@ -135,7 +143,17 @@ select_toolchain() {
         fail "Profile '$profile' needs a full Xcode installation. Set DEVELOPER_DIR or pass --xcode PATH."
     DEVELOPER_DIR=$(CDPATH= cd -- "$selected" && pwd -P)
     if [ "$historical" = yes ]; then
+        leopard_sdk=${leopard_sdk:-}
         select_lion_toolchain
+        if [ "$profile" = legacy-leopard ]; then
+            sdk_path=$leopard_sdk
+            sdk_version=10.5
+        elif [ "$profile" = legacy-tiger ]; then
+            : "${MACINFO_TIGER_SDK:?Set MACINFO_TIGER_SDK to MacOSX10.4u.sdk}"
+            sdk_path=$MACINFO_TIGER_SDK
+            sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$sdk_path/SDKSettings.plist")
+            same_version "$sdk_version" 10.4 || fail "legacy-tiger requires SDK 10.4u."
+        fi
         return
     fi
     export DEVELOPER_DIR

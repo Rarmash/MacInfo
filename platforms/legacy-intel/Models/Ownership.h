@@ -23,3 +23,14 @@ static inline id MITransferCF(CFTypeRef object) {
     return MIAutorelease((id)object);
 #endif
 }
+
+#if defined(MI_TIGER)
+// Tiger's Objective-C runtime lacks the compiler's synthesized ownership helpers.
+#define MI_TIGER_ACCESSORS(type, getter, setter, ivar, ownership) \
+    - (type)getter { return ivar; } \
+    - (void)setter:(type)value { \
+        type owned = [value ownership]; \
+        [ivar release]; \
+        ivar = owned; \
+    }
+#endif

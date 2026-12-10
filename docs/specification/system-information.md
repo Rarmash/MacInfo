@@ -25,3 +25,6 @@ The Objective-C provider can expose a system version description when the numeri
 For the Snow Leopard Intel profile, the process architecture can be i386 or x86-64. The Intel hardware capability is read independently of pointer width. The i386 slice excludes Metal. On Snow Leopard both slices use the CGL path and do not query renderer video memory in megabytes. Non-Retina screens can report 1× when AppKit identifies the screen. Local mount classification uses the native filesystem flags. Storage and memory figures use 64-bit arithmetic on both slices.
 
 Future PowerPC support will preserve the distinction between process ABI, hardware architecture and optional capabilities. Native typed integers use the host byte order. Raw hardware payloads require format-specific decoding.
+
+
+For the Leopard and experimental Tiger profiles, the CPU architecture of the process and hardware are separate readings. PowerPC uses the reported subtype to identify G3, G4 or G5 when available. Historical graphics uses CGL renderer data and does not infer a GPU count from the renderer count. Tiger reports the Core Graphics display unit number and treats backing scale as inapplicable. These are build-verified provider paths. See [Phase 4.1](../phases/phase-4.1.md) for runtime evidence.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (build 12, validation pending)
+
+- Added i386 and x86_64 to the Leopard Universal bundle.
+- Added the experimental Tiger Universal profile with i386 and generic PowerPC slices, historical AppKit controls, and classic ICNS representations.
+- Historical OS launches remain pending. [Phase 4.1](docs/phases/phase-4.1.md)
+
 ## 0.4.0
 
 - Added the Leopard PowerPC Universal AppKit build for ppc and ppc64.

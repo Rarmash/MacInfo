@@ -19,6 +19,10 @@ Evidence includes the MacInfo 0.3.2 build 9 [Snow Leopard profile](../phases/pha
 | OS X 10.9 Mavericks | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |
 | OS X 10.8 Mountain Lion | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |
 | OS X 10.7 Lion | x86_64 | Build verified at minimum 10.7 with SDK 10.13 | Not tested | Not tested | Not tested |
+| Mac OS X 10.5 Leopard | i386, x86_64, ppc, ppc64 | Four-slice build verified at target 10.5 | Not tested | Not tested | Not tested |
+| macOS 27.2.1 with Leopard build via Rosetta | x86_64 | Leopard archive has four slices | App launched | Standalone model, fixture and live-provider tests | See Phase 4.1 |
+| Mac OS X 10.4 Tiger | ppc | Experimental build, 10.4 flags, SDK 10.4u, 10.5 startup object | Not tested | Not tested | Not tested |
+| Mac OS X 10.4.4 Tiger | i386 | Experimental build, 10.4.4 flags, SDK 10.4u startup | Not tested | Not tested | Not tested |
 | Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 27 on physical Intel | x86_64 | Unsupported | Unsupported | Unsupported | Unsupported |
 | macOS 26.7.2 ARM / 26.6.1 Intel on GitHub runners | arm64 and x86_64 respectively | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for the 16 XCTest cases per runner | Not tested |
@@ -35,4 +39,4 @@ macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.c
 
 The 0.3.3 consolidation preserves the Snow Leopard build floor. Historical runtime evidence remains open. See the [Intel runtime protocol](intel-runtime.md) and [Phase 3.3](../phases/phase-3.3.md).
 
-PowerPC ppc and ppc64 with target 10.5 are build-verified. Leopard runtime remains pending. See [Phase 4.0](../phases/phase-4.0-product.md).
+Legacy loader output may omit an encoded minimum. See the [Phase 4.1 report](../phases/phase-4.1.md) for the evidence available per slice.

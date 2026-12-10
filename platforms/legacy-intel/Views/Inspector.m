@@ -12,8 +12,18 @@
 @end
 
 @implementation MIInspector
+#if defined(MI_TIGER)
+MI_TIGER_ACCESSORS(id<MIProvider>, provider, setProvider, _provider, retain)
+MI_TIGER_ACCESSORS(NSWindow *, window, setWindow, _window, retain)
+MI_TIGER_ACCESSORS(NSTableView *, sidebar, setSidebar, _sidebar, retain)
+MI_TIGER_ACCESSORS(NSTableView *, details, setDetails, _details, retain)
+MI_TIGER_ACCESSORS(NSDictionary *, snapshot, setSnapshot, _snapshot, copy)
+MI_TIGER_ACCESSORS(NSArray *, categories, setCategories, _categories, copy)
+MI_TIGER_ACCESSORS(NSArray *, visible, setVisible, _visible, copy)
+#else
 @synthesize provider = _provider, window = _window, sidebar = _sidebar, details = _details;
 @synthesize snapshot = _snapshot, categories = _categories, visible = _visible;
+#endif
 
 #if !__has_feature(objc_arc)
 - (void)dealloc {
@@ -99,6 +109,7 @@
     self.window.title = @"MacInfo";
     self.sidebar = MIAutorelease([[NSTableView alloc] initWithFrame:NSMakeRect(0, 0, 175, 580)]);
     self.sidebar.headerView = nil;
+#if !defined(MI_TIGER)
 #if __MAC_OS_X_VERSION_MAX_ALLOWED >= 110000
     if (@available(macOS 11, *)) {
         self.sidebar.style = NSTableViewStyleSourceList;
@@ -110,6 +121,7 @@
         self.sidebar.selectionHighlightStyle = NSTableViewSelectionHighlightStyleSourceList;
 #pragma clang diagnostic pop
     }
+#endif
     self.sidebar.rowHeight = 28;
     [self addColumn:@"category" title:@"Sections" width:175 to:self.sidebar];
     self.details = MIAutorelease([[NSTableView alloc] initWithFrame:NSMakeRect(0, 0, 674, 580)]);
@@ -143,7 +155,9 @@
         NSRect bounds = [[self.window contentView] bounds];
         NSSplitView *split = MIAutorelease([[NSSplitView alloc] initWithFrame:bounds]);
         split.vertical = YES;
+#if !defined(MI_TIGER)
         split.dividerStyle = NSSplitViewDividerStyleThin;
+#endif
         split.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         sidebar.frame = NSMakeRect(0, 0, 175, NSHeight(bounds));
         details.frame = NSMakeRect(175 + split.dividerThickness, 0,
@@ -157,7 +171,11 @@
     }
     NSToolbar *toolbar = MIAutorelease([[NSToolbar alloc] initWithIdentifier:@"MacInfoToolbar"]);
     toolbar.delegate = self;
+#if defined(MI_TIGER)
+    toolbar.displayMode = NSToolbarDisplayModeLabelOnly;
+#else
     toolbar.displayMode = NSToolbarDisplayModeIconAndLabel;
+#endif
     self.window.toolbar = toolbar;
     [self refresh:nil];
     [self.window center];
@@ -174,7 +192,9 @@
     item.label = identifier;
     item.target = self;
     BOOL refresh = [identifier isEqualToString:@"Refresh"];
+#if !defined(MI_TIGER)
     item.image = [NSImage imageNamed:refresh ? NSImageNameRefreshTemplate : NSImageNameMultipleDocuments];
+#endif
     item.action = refresh ? @selector(refresh:) : @selector(copySummary:);
     return item;
 }
@@ -196,7 +216,9 @@
     NSInteger row = self.sidebar.selectedRow;
     NSString *section = row >= 0 && (NSUInteger)row < self.categories.count ? [self.categories objectAtIndex:row] : @"Overview";
     NSMutableArray *visible = [NSMutableArray array];
-    for (MIReading *reading in [self.snapshot objectForKey:section])
+    NSEnumerator *readings = [[self.snapshot objectForKey:section] objectEnumerator];
+    MIReading *reading;
+    while ((reading = [readings nextObject]))
         if ([reading textForDiagnostics:NO]) [visible addObject:reading];
     self.visible = visible;
     self.window.title = [@"MacInfo — " stringByAppendingString:section];
