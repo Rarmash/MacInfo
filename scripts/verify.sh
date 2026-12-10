@@ -4,7 +4,7 @@ set -eu
 [ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
 select_profile "${1:-modern}" "${2:-Release}"
 case "$profile" in
-    legacy-leopard|legacy-tiger|legacy-panther|legacy-jaguar) select_powerpc_tools ;;
+    legacy-leopard|legacy-tiger|legacy-panther|legacy-jaguar|legacy-puma) select_powerpc_tools ;;
     legacy-lion|legacy-snow-leopard)
         # Native Xcode shims cannot load Xcode 9.4.1's Intel-only libxcrun.
         unset DEVELOPER_DIR ;;
@@ -80,7 +80,7 @@ verify_macho() {
             case "$profile:$slice" in
                 legacy-leopard:i386|legacy-leopard:x86_64) startup=SDK-10.5/crt1.10.5.o ;;
                 legacy-tiger:*) startup=SDK-10.4u/crt1.o ;;
-                legacy-panther:*|legacy-jaguar:*) startup="SDK-$sdk/crt1.o" ;;
+                legacy-panther:*|legacy-jaguar:*|legacy-puma:*) startup="SDK-$sdk/crt1.o" ;;
                 *) startup=SDK-10.5/crt1.o ;;
             esac
             if [ "$sdk_startup" = yes ]; then

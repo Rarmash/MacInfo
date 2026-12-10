@@ -12,8 +12,10 @@
 #endif
 #import <IOKit/graphics/IOGraphicsLib.h>
 #import <IOKit/pwr_mgt/IOPM.h>
+#if !defined(MI_PUMA)
 #import <IOKit/ps/IOPowerSources.h>
 #import <IOKit/ps/IOPSKeys.h>
+#endif
 #import <IOKit/pwr_mgt/IOPMLib.h>
 #import <IOKit/storage/IOStorageDeviceCharacteristics.h>
 #if !defined(MI_LEOPARD)
@@ -187,6 +189,7 @@ static NSArray *Memory(void) {
     return rows;
 }
 
+#if !defined(MI_PUMA)
 static NSString *RendererVendor(GLint renderer) {
 #if defined(MI_LEOPARD)
     switch (renderer) {
@@ -287,11 +290,27 @@ static NSArray *Graphics(void) {
     return rows;
 }
 
+#else
+static NSArray *Graphics(void) {
+    return [NSArray arrayWithObjects:MIStatus(@"Metal devices", MINotApplicable, nil),
+        MIStatus(@"OpenGL renderer inventory", MIUnavailable, nil), nil];
+}
+#endif
+
 static NSArray *Storage(void) {
     NSMutableArray *rows = [NSMutableArray array];
 #if defined(MI_PRE_TIGER)
     io_iterator_t iterator = MACH_PORT_NULL;
+#if defined(MI_PUMA)
+    mach_port_t master = MACH_PORT_NULL;
+    kern_return_t result = IOMasterPort(MACH_PORT_NULL, &master);
+    if (result == KERN_SUCCESS) {
+        result = IOServiceGetMatchingServices(master, IOServiceMatching("IOMedia"), &iterator);
+        mach_port_deallocate(mach_task_self(), master);
+    }
+#else
     kern_return_t result = IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("IOMedia"), &iterator);
+#endif
     if (result != KERN_SUCCESS) {
         [rows addObject:MIStatus(@"Media inventory", MIError, [NSString stringWithFormat:@"IOKit error %d", result])];
     } else {
@@ -384,14 +403,20 @@ static NSArray *Storage(void) {
     return rows;
 }
 
+#if defined(MI_PUMA)
+#define MIGetDisplays CGGetActiveDisplayList
+#else
+#define MIGetDisplays CGGetOnlineDisplayList
+#endif
+
 static NSArray *Displays(void) {
     uint32_t count = 0;
-    CGError status = CGGetOnlineDisplayList(0, NULL, &count);
+    CGError status = MIGetDisplays(0, NULL, &count);
     if (status != kCGErrorSuccess)
         return [NSArray arrayWithObjects:MIStatus(@"Display inventory", MIError, [NSString stringWithFormat:@"Core Graphics error %d", status]), nil];
     if (count == 0) return [NSArray arrayWithObjects:MIValue(@"Online displays", [NSNumber numberWithInt:0]), nil];
     NSMutableData *ids = [NSMutableData dataWithLength:count * sizeof(CGDirectDisplayID)];
-    status = CGGetOnlineDisplayList(count, ids.mutableBytes, &count);
+    status = MIGetDisplays(count, ids.mutableBytes, &count);
     if (status != kCGErrorSuccess)
         return [NSArray arrayWithObjects:MIStatus(@"Display inventory", MIError, [NSString stringWithFormat:@"Core Graphics error %d", status]), nil];
     const CGDirectDisplayID *displays = ids.bytes;
@@ -405,6 +430,7 @@ static NSArray *Displays(void) {
         while ((candidate = [screens nextObject]))
             if ([[candidate.deviceDescription objectForKey:@"NSScreenNumber"] unsignedIntValue] == display) { screen = candidate; break; }
 #endif
+#if !defined(MI_PUMA)
         NSString *name = nil;
 #if __MAC_OS_X_VERSION_MAX_ALLOWED >= 101500
         if (@available(macOS 10.15, *)) name = screen.localizedName;
@@ -433,6 +459,11 @@ static NSArray *Displays(void) {
 #endif
         [rows addObject:MIValue(@"Connection", CGDisplayIsBuiltin(display) ? @"Built-in" : @"External or virtual")];
         [rows addObject:MIValue(@"Main display", YesNo(CGDisplayIsMain(display)))];
+#else
+        [rows addObject:MIValue(@"Display", [NSString stringWithFormat:@"Display %u", index + 1])];
+        [rows addObject:MIValue(@"Main display", YesNo(index == 0))];
+        [rows addObject:MIValue(@"Connection", nil)];
+#endif
 #if defined(MI_LEOPARD)
 #if defined(MI_TIGER)
         [rows addObject:MIStatus(@"Backing scale", MINotApplicable, nil)];
@@ -465,6 +496,31 @@ static NSArray *Displays(void) {
 }
 
 static NSArray *Power(void) {
+#if defined(MI_PUMA)
+    CFArrayRef batteryInfo = NULL;
+    IOReturn status = IOPMCopyBatteryInfo(MACH_PORT_NULL, &batteryInfo);
+    NSArray *batteries = MITransferCF(batteryInfo);
+    if (status != kIOReturnSuccess || !batteries)
+        return [NSArray arrayWithObject:MIStatus(@"Battery inventory", MIError, @"IOPM battery information unavailable")];
+    NSMutableArray *rows = [NSMutableArray array];
+    NSEnumerator *iterator = [batteries objectEnumerator];
+    NSDictionary *battery;
+    while ((battery = [iterator nextObject])) {
+        NSNumber *flags = [battery objectForKey:@kIOBatteryFlagsKey];
+        if (!flags) {
+            [rows addObject:MIValue(@"Battery state", nil)];
+            continue;
+        }
+        if (!(flags.unsignedIntValue & kIOBatteryInstalled)) continue;
+        NSNumber *charge = [battery objectForKey:@kIOBatteryCurrentChargeKey];
+        NSNumber *capacity = [battery objectForKey:@kIOBatteryCapacityKey];
+        double current = charge.doubleValue, maximum = capacity.doubleValue;
+        [rows addObject:MIValue(@"Charge", charge && maximum > 0 && current >= 0 && current <= maximum
+            ? [NSString stringWithFormat:@"%.0f%%", 100 * current / maximum] : nil)];
+        [rows addObject:MIValue(@"Charging", YesNo((flags.unsignedIntValue & kIOBatteryCharge) != 0))];
+    }
+    return rows;
+#else
     CFTypeRef info = IOPSCopyPowerSourcesInfo();
     CFArrayRef sources = info ? IOPSCopyPowerSourcesList(info) : NULL;
     if (!sources) {
@@ -527,11 +583,14 @@ static NSArray *Power(void) {
     }
 #endif
     return rows;
+#endif
 }
 
 @implementation MISystemProvider
 - (NSDictionary *)snapshot {
+#if !defined(MI_PUMA)
     NSProcessInfo *process = [NSProcessInfo processInfo];
+#endif
     NSString *model = String(@"hw.model");
     BOOL translated = Number(@"sysctl.proc_translated").boolValue;
     NSString *hardware = MIHardwareArchitecture(Number(@"hw.optional.arm64").boolValue, translated, Number(@"hw.optional.x86_64"));
@@ -541,7 +600,12 @@ static NSArray *Power(void) {
 #else
     NSNumber *frequency = translated ? nil : Number(@"hw.cpufrequency_max");
 #endif
+#if defined(MI_PUMA)
+    NSDictionary *system = [NSDictionary dictionaryWithContentsOfFile:@"/System/Library/CoreServices/SystemVersion.plist"];
+    NSString *version = [system objectForKey:@"ProductVersion"];
+#else
     NSString *version = process.operatingSystemVersionString;
+#endif
 #if !defined(MI_LEOPARD)
     if (@available(macOS 10.10, *)) {
         NSOperatingSystemVersion os = process.operatingSystemVersion;

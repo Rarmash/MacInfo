@@ -69,7 +69,7 @@ NSString *MIBytes(uint64_t bytes, BOOL memory) {
 }
 
 NSString *MIDuration(NSTimeInterval seconds) {
-    if (!isfinite(seconds) || seconds < 0 || seconds >= (double)LLONG_MAX) return nil;
+    if (!isfinite(seconds) || seconds < 0 || seconds >= (double)INT64_MAX) return nil;
 #if !defined(__i386__) && !defined(MI_LEOPARD)
     if (@available(macOS 10.10, *)) {
     NSDateComponentsFormatter *format = MIAutorelease([NSDateComponentsFormatter new]);

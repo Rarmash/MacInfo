@@ -25,12 +25,13 @@ select_profile() {
         legacy-tiger)
             legacy_profile=yes; historical=yes; powerpc_profile=yes; sdk_startup=yes; deployment=10.4
             slices="i386 ppc"; resources=AppIcon.icns ;;
-        legacy-panther|legacy-jaguar)
+        legacy-panther|legacy-jaguar|legacy-puma)
             legacy_profile=yes; historical=yes; powerpc_profile=yes; sdk_startup=yes; pre_tiger=yes
             slices=ppc; archive_arch=ppc; resources=AppIcon.icns
             case "$profile" in
                 legacy-panther) deployment=10.3.9 ;;
                 legacy-jaguar) deployment=10.2.8 ;;
+                legacy-puma) deployment=10.1.5 ;;
             esac ;;
         modern) xcode_major=27; deployment=12.0 ;;
         big-sur) xcode_major=26; deployment=11.0 ;;
@@ -44,7 +45,7 @@ select_profile() {
             elif [ "$profile" = legacy-intel ]; then xcode_major=16; deployment=10.13
             else xcode_major=27; deployment=12.0
             fi ;;
-        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel, legacy-intel-local, legacy-lion, legacy-snow-leopard, legacy-leopard, legacy-tiger, legacy-panther or legacy-jaguar." ;;
+        *) fail "Unknown profile '$profile'. Choose modern, big-sur, legacy-intel, legacy-intel-local, legacy-lion, legacy-snow-leopard, legacy-leopard, legacy-tiger, legacy-panther legacy-jaguar or legacy-puma." ;;
     esac
     case "$configuration" in
         Debug|Release) ;;
@@ -61,7 +62,7 @@ build_arguments() {
     shift
     case "${1:-}" in
         Debug|Release) requested_configuration=$1; shift ;;
-        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard|legacy-leopard|legacy-tiger|legacy-panther|legacy-jaguar)
+        modern|big-sur|legacy-intel|legacy-intel-local|legacy-lion|legacy-snow-leopard|legacy-leopard|legacy-tiger|legacy-panther|legacy-jaguar|legacy-puma)
             requested_profile=$1
             shift
             case "${1:-}" in
@@ -149,6 +150,7 @@ select_toolchain() {
     if [ "$pre_tiger" = yes ]; then
         case "$profile" in
             legacy-panther) sdk_path=${MACINFO_PANTHER_SDK:?Set MACINFO_PANTHER_SDK to MacOSX10.3.9.sdk} ;;
+            legacy-puma) sdk_path=${MACINFO_PUMA_SDK:?Set MACINFO_PUMA_SDK to MacOSX10.1.5.sdk} ;;
             legacy-jaguar) sdk_path=${MACINFO_JAGUAR_SDK:?Set MACINFO_JAGUAR_SDK to MacOSX10.2.8.sdk} ;;
         esac
         : "${MACINFO_TIGER_PPC_LD:?Set MACINFO_TIGER_PPC_LD to the patched PowerPC linker}"
@@ -157,6 +159,7 @@ select_toolchain() {
         sdk_version=$deployment
         xcode_version=2.5
         xcode_build=8M2558
+        if [ "$profile" = legacy-puma ]; then xcode_version=1.5; xcode_build=7K571; fi
         clang_info=none
         swift_info=none
         return

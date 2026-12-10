@@ -105,6 +105,12 @@ compile_tiger() (
     for output do :; done
     objects=$(mktemp -d "${output}.objects.XXXXXX")
     trap 'rm -rf -- "$objects"' EXIT
+    frontend="$MACINFO_PPC_GCC"
+    if [ "$profile" = legacy-puma ]; then
+        frontend="$objects/frontend"
+        mkdir "$frontend"
+        ln -s "$MACINFO_PPC_GCC/cc1" "$MACINFO_PPC_GCC/cc1obj" "$frontend/"
+    fi
     for source in "$legacy_sources/Models/Snapshot.m" "$legacy_sources/Providers/SystemProvider.m" "$@"; do
         [ "$source" != -o ] && [ "$source" != "$output" ] || break
         object="$objects/$(basename "$source").o"
@@ -112,11 +118,17 @@ compile_tiger() (
         case "$source" in *.m) set -- -fnext-runtime ;; esac
         if [ "$pre_tiger" = yes ]; then
             set -- "$@" -mlong-double-64 -DMI_PRE_TIGER=1
-            if [ "$profile" = legacy-jaguar ]; then set -- "$@" -DMI_JAGUAR=1; fi
+            case "$profile" in
+                legacy-jaguar) set -- "$@" -DMI_JAGUAR=1 ;;
+                legacy-puma)
+                    set -- "$@" -DMI_JAGUAR=1 -DMI_PUMA=1 -U__STDC_VERSION__ -nostdinc \
+                        -isystem "$MACINFO_PPC_GCC/include" -isystem "$sdk_path/usr/include" \
+                        -F"$sdk_path/System/Library/Frameworks" ;;
+            esac
         fi
         case "$tiger_arch" in
             ppc)
-                "$MACINFO_PPC_GCC/xgcc" -B"$MACINFO_PPC_GCC/" -B"$MACINFO_PPC_XTOOLS/" \
+                "$MACINFO_PPC_GCC/xgcc" -B"$frontend/" -B"$MACINFO_PPC_XTOOLS/" \
                     -m32 -mcpu=powerpc -mno-altivec "$@" -std=gnu99 -DMI_LEOPARD=1 -DMI_TIGER=1 \
                     -isysroot "$sdk_path" -mmacosx-version-min="$tiger_target" "$optimization" -S "$source" -o "$object.s"
                 assemble_generic_ppc "$object" ;;
@@ -138,9 +150,10 @@ compile_tiger() (
     else
         set -- "$@" -framework DiskArbitration
     fi
+    if [ "$profile" != legacy-puma ]; then set -- "$@" -framework OpenGL; fi
     "$tiger_linker" -arch "$tiger_arch" -macosx_version_min "$tiger_target" \
         -syslibroot "$sdk_path" "$sdk_path/usr/lib/crt1.o" "$objects/"*.o "$@" \
-        -framework Cocoa -framework IOKit -framework ApplicationServices -framework OpenGL \
+        -framework Cocoa -framework IOKit -framework ApplicationServices \
         -lSystem -map "$output.map" -o "$output"
 )
 
