@@ -103,6 +103,20 @@ int main(void) {
         Check(!Contains(normal, @"Metal devices") && Contains(diagnostic, @"Metal devices: Not applicable"), "pre-Metal platform");
         Check(!Contains(normal, @"Compressor footprint") && Contains(diagnostic, @"Compressor footprint: Not applicable"), "pre-Mavericks memory");
         Check(Contains(diagnostic, @"legacy-intel"), "diagnostic provenance");
+        NSDictionary *tiger = [NSDictionary dictionaryWithObjectsAndKeys:
+            [NSArray arrayWithObjects:MIValue(@"Processor", @"PowerPC G3"),
+                                      MIValue(@"AltiVec", @"No"), nil], @"Processor",
+            [NSArray arrayWithObjects:MIValue(@"Transport", @"FireWire"),
+                                      MIValue(@"Filesystem", MIFileSystem(@"hfs")),
+                                      MIValue(@"Allocation capacity", MIBytes(10000000000ULL, NO)), nil], @"Storage",
+            nil];
+        NSString *tigerSummary = MIReport(tiger, NO, @"legacy-tiger");
+        Check(Contains(tigerSummary, @"Processor: PowerPC G3") && Contains(tigerSummary, @"AltiVec: No"),
+              "G3 without AltiVec in historical report fixture");
+        Check(Contains(tigerSummary, @"Transport: FireWire") && Contains(tigerSummary, @"Filesystem: Mac OS Extended (HFS+)"),
+              "historical storage transport and filesystem fixture");
+        Check(Contains(tigerSummary, MIBytes(10000000000ULL, NO)), "historical allocation above 4 GB");
+
         NSDictionary *live = [MIAutorelease([MISystemProvider new]) snapshot];
         Check(Contains(MIReport(live, YES, @"legacy-intel"),  [@"Process architecture: " stringByAppendingString:MIProcessArchitecture()]), "live process architecture");
         const uint8_t bigEndian[] = {0x01, 0x23, 0x45, 0x67};
