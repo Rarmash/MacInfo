@@ -222,3 +222,22 @@ export MACINFO_RETRO68_ROOT=/path/to/retro68/toolchain
 The ZIP and SHA-256 appear in `build/classic-ppc/dist`. Transfer
 `MacInfo.bin` with a MacBinary decoder or use the HFS image in
 `build/classic-ppc/Release` for a historical test guest.
+
+## Classic Motorola 68k
+
+Set `MACINFO_RETRO68_68K_ROOT` to the separate 68k Retro68 install built
+with Multiversal Interfaces. The shared Classic scripts use distinct
+toolchain roots and output directories. [Phase 5.1](phases/phase-5.1.md)
+
+```sh
+export MACINFO_RETRO68_68K_ROOT=/path/to/retro68-68k/toolchain
+./scripts/build.sh classic-68k Debug
+./scripts/test.sh classic-68k Debug
+./scripts/build.sh classic-68k Release
+./scripts/verify.sh classic-68k Release
+./scripts/package.sh classic-68k
+```
+
+The Release ZIP is in `build/classic-68k/dist`. The fork-preserving HFS image,
+intermediate ELF, link map, instruction report and provenance are in
+`build/classic-68k/Release`. The ZIP ships the MacBinary application.

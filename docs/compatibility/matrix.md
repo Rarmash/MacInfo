@@ -56,3 +56,12 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 | Mac OS 9.0–9.2.2 PPC | Same CFM product | Untested | Untested |
 
 [Classic build, imports and validation protocol](../phases/phase-5.0.md)
+
+## Classic Motorola 68k
+
+| Candidate OS | Build evidence | Runtime | Functional and UI |
+| --- | --- | --- | --- |
+| Mac OS 8.0–8.1 on 68040/68LC040 | Traditional CODE 0/1, 68000 instruction audit, no FPU instructions | Untested | Untested |
+| Mac OS 9 on PowerPC, using Apple 68k emulation | Same traditional 68k product | Untested | Untested |
+
+[68k evidence and validation protocol](../phases/phase-5.1.md)

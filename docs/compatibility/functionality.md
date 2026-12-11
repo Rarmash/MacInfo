@@ -28,3 +28,8 @@ install names, versions and strong exports. See the [Puma audit](../phases/phase
 Classic PowerPC uses a separate set of Toolbox providers with the same seven
 sections and reading states. See the [Classic provider matrix](../phases/phase-5.0.md#product-and-baseline)
 for per-section capabilities and historical API boundaries.
+
+The Motorola 68k build shares Classic PowerPC section coverage. It adds
+68k family identifiers and the optional hardware FPU reading for 68k hardware.
+The [68k product report](../phases/phase-5.1.md#product-and-baseline) records
+the API and resource boundaries.

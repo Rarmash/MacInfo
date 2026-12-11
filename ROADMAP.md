@@ -19,6 +19,7 @@
 | 4.3 | Puma 10.1.5 and Cheetah 10.0.4 PowerPC builds verified. Historical execution pending. |
 | 4.4 | Mac OS X consolidation, historical runtime validation and Classic architecture research. |
 | 5.0 | Classic PowerPC CFM/PEF, native Toolbox interface and fork-preserving build. Historical launch remains open. |
+| 5.1 | Classic Motorola 68k CODE build for the Mac OS 8.x API baseline. Historical launch remains open. |
 | 4.x | Earlier Mac OS X research and validation. |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |

@@ -24,4 +24,4 @@ Puma uses the same MRC AppKit implementation as Jaguar. It selects the original 
 
 Cheetah uses the same AppKit and MRC layer as Puma with historical Objective-C string literals, flat namespace linkage and the original Cheetah OpenGL inputs.
 
-Classic PowerPC uses a bounded C snapshot with independent Toolbox providers and List Manager views. It exports through the original Scrap Manager. Build and runtime evidence are recorded in [Phase 5.0](docs/phases/phase-5.0.md). See [Classic Mac OS architecture](docs/compatibility/classic-architecture.md).
+The Classic Motorola 68k and PowerPC builds share a bounded C snapshot with independent Toolbox providers and List Manager views. It exports through the original Scrap Manager. Build and runtime evidence are recorded in [Phase 5.0](docs/phases/phase-5.0.md). See [Classic Mac OS architecture](docs/compatibility/classic-architecture.md).

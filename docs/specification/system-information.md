@@ -53,3 +53,8 @@ and TEXT exports. Its display device is a QuickDraw GDevice. Application heap
 free space, logical RAM and the mounted volume allocation reported by the OS
 are separate measurements. The [Classic provider matrix](../phases/phase-5.0.md#product-and-baseline)
 records which fields the initial implementation can read.
+
+Classic MacInfo reports Gestalt hardware architecture separately from
+the architecture of the executing binary. A 68k program on hardware
+reported as PowerPC can identify emulated execution. A hardware FPU
+reading comes from Gestalt and is independent of the CPU family.

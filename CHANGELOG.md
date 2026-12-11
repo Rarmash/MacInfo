@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (build 17)
+
+- Added the Classic Motorola 68k CODE build, shared 68k hardware readings and fork-preserving packaging. Historical launch remains open. [Phase 5.1](docs/phases/phase-5.1.md)
+
 ## 0.5.0 (build 16)
 
 - Added the Classic PowerPC CFM/PEF build, native Toolbox interface and verified fork-preserving MacBinary archive. Historical launch remains pending. [Phase 5.0](docs/phases/phase-5.0.md)
