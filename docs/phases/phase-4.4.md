@@ -25,7 +25,7 @@ MacInfo 0.4.4 (build 15) preserves the SwiftUI and AppKit families and all exist
 | legacy-puma | 10.1.5 | 10.1.5, ppc | Local build, startup and arithmetic links, archive verification |
 | legacy-cheetah | Reconstructed 4Q12 | 10.0.4, ppc | Local build, startup and arithmetic links, archive verification |
 
-Original Darwin XTools ld again failed the Tiger synthetic regression at `sectionForNum(3)`. The patched linker resolved the generated branch to the expected `_exit` stub. The historical PPC verification audited the generic instruction set. The production Cheetah sysroot and independent reconstruction matched byte-for-byte for `crt1.o`, `libSystem.B.dylib` and `SystemVersion.plist`. For historical Mach-O files without a minimum version load command, target evidence comes from flags, startup objects, Mach-O format and link inputs. The table records build baselines. [Historical SDKs and tools](../compatibility/historical-toolchains.md)
+Original Darwin XTools ld again failed the Tiger synthetic regression at `sectionForNum(3)`. The patched linker resolved the generated branch to the expected `_exit` stub. The historical PPC verification audited the generic instruction set. A fresh Cheetah sysroot reconstruction from the original media matched the production tree in a checksum-based dry comparison of regular files, link targets and directory structure. Direct byte comparisons also matched `crt1.o`, `libSystem.B.dylib` and `SystemVersion.plist`. For historical Mach-O files without a minimum version load command, target evidence comes from flags, startup objects, Mach-O format and link inputs. The table records build baselines. [Historical SDKs and tools](../compatibility/historical-toolchains.md)
 
 The local Modern release showed native Liquid Glass in dark appearance, displayed the host model, Apple M5 Pro, 24 GB and macOS 27.2.1, and copied the 0.4.4 build 15 system summary after refresh.
 
@@ -60,3 +60,18 @@ For future CI work, keep push and pull request checks for paths shared with the 
 The current profile set preserves API coverage and gives comparable artifacts for later runtime trials. Test Big Sur against Modern first, then compare the four-slice Leopard package and the smaller PPC archives on their target systems. Duplicate architecture slices with different minimum OS versions cannot select themselves by OS version. [Distribution research](../compatibility/distribution-research.md) · [Functional matrix](../compatibility/functionality.md)
 
 Classic Mac OS research proposes a third implementation using C, Toolbox and QuickDraw with Retro68 as the first toolchain candidate, pinned before validation. Treat 68k CODE resources and PowerPC CFM/PEF as independent build products. Keep native installation and license evidence for interfaces, packaging tools and emulator media. [Architecture and proposed subphases](../compatibility/classic-architecture.md)
+
+## Cheetah VM evidence
+
+QEMU 11.1.1 booted the owner-provided retail 4K78 installer using
+`mac99,via=cuda`, a G4 CPU, 384 MiB of RAM and no network device.
+The installer accepted an Apple Partition Map/HFS+ volume on a sparse
+6 GiB qcow2 disk. After installation, the VM booted from the disk,
+finished setup with a local test account and reached Finder. The CUDA
+diagnostics and the first-boot HFS check message did not prevent that
+boot. The original Combo Update disk image mounted in Disk Copy and
+its Apple installer reached the license screen. The exact product
+archive and executable were hashed before preparing the read-only
+transfer medium. These observations cover installation and startup of
+the base OS. Product launch, probes, UI and provider results on 4Q12
+are still pending.
