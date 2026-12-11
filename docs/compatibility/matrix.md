@@ -26,7 +26,7 @@ Evidence includes the MacInfo 0.3.2 build 9 [Snow Leopard profile](../phases/pha
 | Mac OS X 10.3.9 Panther | ppc | Build verified with SDK and startup 10.3.9 | Not tested | Not tested | Not tested |
 | Mac OS X 10.2.8 Jaguar | ppc | Build verified with SDK and startup 10.2.8 | Not tested | Not tested | Not tested |
 | Mac OS X 10.1.5 Puma | ppc | Build verified with SDK and original startup 10.1.5 | Not tested | Not tested | Not tested |
-| Mac OS X 10.0.4 Cheetah | ppc | Build verified with reconstructed 4Q12 link sysroot and original Cheetah startup | Not tested | Not tested | Not tested |
+| Mac OS X 10.0.4 Cheetah | ppc | Build verified with reconstructed 4Q12 link sysroot and original Cheetah startup | 4Q12 app not tested. Startup and arithmetic probes passed on 4K78 in QEMU G4 single-user mode. | Not tested | Not tested |
 | Other macOS 27 releases, Apple Silicon | arm64 | Build verified | Not tested | Not tested | Not tested |
 | macOS 27 on physical Intel | x86_64 | Unsupported | Unsupported | Unsupported | Unsupported |
 | macOS 26.7.2 ARM / 26.6.1 Intel on GitHub runners | arm64 and x86_64 respectively | Build verified with both slices | Runtime verified in the hosted XCTest app | Functional verified for the 16 XCTest cases per runner | Not tested |

@@ -1,6 +1,6 @@
 # Phase 4.4 · Mac OS X consolidation
 
-MacInfo 0.4.4 (build 15) preserves the SwiftUI and AppKit families and all existing deployment profiles. The product and test artifacts below were built from `e577675`.
+MacInfo 0.4.4 (build 15) preserves the SwiftUI and AppKit families and all existing deployment profiles. The product and test artifacts below were built from `e577675`, except the corrected Cheetah archive, built from `ca43a1b`.
 
 ## Shared AppKit audit
 
@@ -41,7 +41,7 @@ For future CI work, keep push and pull request checks for paths shared with the 
 
 | Archive or profile | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `MacInfo-0.4.4-legacy-cheetah-ppc.zip` (local) | 57599 | `cda68e5df5c35bd925a7f12d13f870abc83ff1b62f24e82e3f26b9644d2e6651` |
+| `MacInfo-0.4.4-legacy-cheetah-ppc.zip` (local) | 57593 | `1ad37984cad852ffbaff8b5443d1a53c5d8195e67108f74756bb3e32c5c50c8c` |
 | `MacInfo-0.4.4-legacy-intel-local-x86_64.zip` (local) | 147096 | `cd2c7a4eae611faaa27db0936cbf475c0b25baa9429397da66ea744164166ded` |
 | `MacInfo-0.4.4-legacy-jaguar-ppc.zip` (local) | 57179 | `084cb5a7c45f9fce4a6652bbdfd4d262dc97ac6a72d05955925a753eac99ae58` |
 | `MacInfo-0.4.4-legacy-leopard-universal.zip` (local) | 127623 | `262c8eb31bd444a9e6d0a912905cb0d0ee191a48971712e0a15445cbd446ee36` |
@@ -73,5 +73,20 @@ boot. The original Combo Update disk image mounted in Disk Copy and
 its Apple installer reached the license screen. The exact product
 archive and executable were hashed before preparing the read-only
 transfer medium. These observations cover installation and startup of
-the base OS. Product launch, probes, UI and provider results on 4Q12
-are still pending.
+the base OS. The installation session was interrupted before the updater wrote the
+target disk. On cold boot, loginwindow rejected the test account and
+reported “No entry for user 0”. A retry with an emulated NIC whose link
+was down and which had no network backend behaved the same. Single-user
+mode confirmed the installed build was still 4K78 and had no
+`/usr/sbin/installer` for a command-line retry.
+
+On 4K78, both original command-line probes exited 66 because dyld saw
+two definitions of `_mach_init_routine`. The original startup object
+declares common symbols and both the retail and 4Q12 libSystem supply
+them. The Cheetah link now uses `-commons use_dylibs` with its existing
+flat namespace. The verifier rejects executable definitions of the two
+startup globals. Both rebuilt startup and arithmetic probes exited 0
+on 4K78 in single-user mode. The shared AppKit runner reached the
+display provider and reported “No display interlock” in that mode.
+The Finder launch, application UI and provider checks on an installed
+4Q12 system remain pending.
