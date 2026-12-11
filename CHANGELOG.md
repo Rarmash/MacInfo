@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4 (build 15)
+
+- Consolidated Mac OS X build and runtime evidence.
+- Guarded historical filesystem allocation readings against negative counts and malformed filesystem names.
+
 ## 0.4.3 (build 14)
 
 - Added the Puma 10.1.5 PowerPC build and early battery and display providers. Added the Cheetah 10.0.4 PowerPC profile with a reconstructed historical sysroot. [Phase 4.3](docs/phases/phase-4.3.md)

@@ -45,3 +45,5 @@ Cheetah uses the early display and battery APIs shared with Puma. Its
 original OpenGL libraries allow the provider to report CGL renderer IDs
 and acceleration. The renderer count is independent of physical GPU
 inventory.
+
+A failed filesystem name conversion does not discard capacity or locality. Negative historical block counts and invalid block sizes are unavailable. See the [functional matrix](../compatibility/functionality.md).

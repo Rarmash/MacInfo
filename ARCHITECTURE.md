@@ -23,3 +23,5 @@ Panther and Jaguar extend the same MRC AppKit implementation. They use the match
 Puma uses the same MRC AppKit implementation as Jaguar. It selects the original SDK 10.1.5 headers and startup, with early display and battery APIs. [Phase 4.3](docs/phases/phase-4.3.md)
 
 Cheetah uses the same AppKit and MRC layer as Puma with historical Objective-C string literals, flat namespace linkage and the original Cheetah OpenGL inputs.
+
+The Classic Mac OS design is a separate proposal. See [Classic Mac OS architecture](docs/compatibility/classic-architecture.md).

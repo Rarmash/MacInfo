@@ -5,7 +5,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.4.2 has two native implementations. SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch testing remains pending. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.4.4 has two native implementations. SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch testing remains pending. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
 
@@ -29,3 +29,5 @@ The `legacy-leopard` profile builds one AppKit bundle for i386, x86_64, ppc and 
 The `legacy-panther` and `legacy-jaguar` profiles build generic PowerPC apps with deployment targets 10.3.9 and 10.2.8. See the [Phase 4.2 report](docs/phases/phase-4.2.md).
 
 Phase 4.3 adds generic PowerPC builds for Puma 10.1.5 and Cheetah 10.0.4. [Phase 4.3](docs/phases/phase-4.3.md)
+
+See the [Mac OS X consolidation report](docs/phases/phase-4.4.md) for audited profiles and historical runtime evidence.

@@ -44,3 +44,5 @@ macOS 27 is supported by Apple on [Apple Silicon models](https://support.apple.c
 The 0.3.3 consolidation preserves the Snow Leopard build floor. Historical runtime evidence remains open. See the [Intel runtime protocol](intel-runtime.md) and [Phase 3.3](../phases/phase-3.3.md).
 
 Legacy loader output may omit an encoded minimum. See the [Phase 4.1 report](../phases/phase-4.1.md) for the evidence available per slice.
+
+For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/phase-4.4.md) and the [historical runtime plan](historical-runtime.md).
