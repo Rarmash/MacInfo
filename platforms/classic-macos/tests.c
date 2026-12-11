@@ -1,0 +1,35 @@
+#include "snapshot.h"
+#include <assert.h>
+#include <string.h>
+
+int main(void)
+{
+    Snapshot snapshot = {0};
+    uint64_t bytes;
+    char number[21], report[512];
+    unsigned char pascal[256];
+    assert(allocation_bytes(0, 512, &bytes) && bytes == 0);
+    assert(allocation_bytes(65535, 131072, &bytes) && bytes == 8589803520ULL);
+    assert(!allocation_bytes(UINT64_MAX, 2, &bytes));
+    assert(!allocation_bytes(5, 0, &bytes));
+    decimal(number, UINT64_MAX);
+    assert(!strcmp(number, "18446744073709551615"));
+    pascal_text(pascal, "Disque \216");
+    assert(pascal[0] == 8);
+    Reading *name = add_reading(&snapshot, 4, "Volume", Available, 0);
+    set_pascal_reading(name, pascal);
+    assert(!strcmp(reading_value(name), "Disque \216"));
+    add_reading(&snapshot, 0, "Optional selector", Unavailable, -5551);
+    add_reading(&snapshot, 3, "Metal", NotApplicable, 0);
+    add_reading(&snapshot, 6, "Provider", ReadingError, -50);
+    summary(&snapshot, 0, report, sizeof report);
+    assert(strstr(report, "Volume: Disque \216"));
+    assert(strstr(report, "Optional selector: Unavailable\r"));
+    assert(strstr(report, "Metal: Not applicable"));
+    assert(!strstr(report, "-50"));
+    summary(&snapshot, 1, report, sizeof report);
+    assert(strstr(report, "Optional selector: Unavailable (-5551)"));
+    assert(strstr(report, "Provider: Error (-50)"));
+    assert(summary(&snapshot, 1, report, 10) == 9 && report[9] == 0);
+    return 0;
+}

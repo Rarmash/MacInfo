@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+if [ "${1:-}" = classic-ppc ]; then shift; exec "$(dirname -- "$0")/classic-ppc.sh" verify "$@"; fi
 . "$(dirname -- "$0")/profile.sh"
 [ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
 select_profile "${1:-modern}" "${2:-Release}"

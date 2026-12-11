@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+if [ "${1:-}" = classic-ppc ]; then shift; exec "$(dirname -- "$0")/classic-ppc.sh" test "$@"; fi
 . "$(dirname -- "$0")/profile.sh"
 build_arguments Debug "$@"
 [ "$configuration" = Debug ] || fail "The shared XCTest scheme uses Debug."

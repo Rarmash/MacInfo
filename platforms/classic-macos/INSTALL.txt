@@ -1,0 +1,10 @@
+MacInfo 0.5.0 (build 16), Classic PowerPC
+=======================================
+Transfer MacInfo.bin in binary mode. Decode it on a Classic Mac using a
+MacBinary-capable utility, with both data and resource forks enabled.
+The decoded file should appear as an APPL with creator McIn in Finder.
+MacInfo.dsk is an alternative local build output for HFS-aware emulators.
+
+Mac OS 8.0 is the provisional API baseline. The application was verified
+as a PowerPC CFM/PEF build. A historical launch still needs verification.
+See LICENSE for the MacInfo source and project-owned resources.
