@@ -3,6 +3,7 @@
 ## 0.4.4 (build 15)
 
 - Consolidated Mac OS X build and runtime evidence.
+- Fixed duplicate startup symbols on Cheetah’s flat-namespace loader. Verified the startup and arithmetic probes on retail 4K78 in QEMU.
 - Guarded historical filesystem allocation readings against negative counts and malformed filesystem names.
 
 ## 0.4.3 (build 14)

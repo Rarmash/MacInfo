@@ -87,6 +87,6 @@ them. The Cheetah link now uses `-commons use_dylibs` with its existing
 flat namespace. The verifier rejects executable definitions of the two
 startup globals. Both rebuilt startup and arithmetic probes exited 0
 on 4K78 in single-user mode. The shared AppKit runner reached the
-display provider and reported “No display interlock” in that mode.
+display provider, reported “No display interlock” and was stopped.
 The Finder launch, application UI and provider checks on an installed
 4Q12 system remain pending.
