@@ -77,7 +77,7 @@ def verify(archive, pef, marker, product=False):
         raise ValueError("Missing Rez marker")
     if product:
         if blob[69:73] != b"McIn" or not {b"BNDL", b"FREF", b"vers", b"SIZE",
-                                           b"ICN#", b"icl4", b"ics#", b"ics4"} <= types:
+                                           b"ICN#", b"icl4", b"ics#", b"ics4", b"MENU", b"WIND"} <= types:
             raise ValueError("Missing MacInfo Finder metadata or resources")
     section, offset, libraries = imports(data)
     if any(name not in {"InterfaceLib", "MathLib"} for name, _ in libraries):

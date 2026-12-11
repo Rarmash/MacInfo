@@ -260,19 +260,19 @@ static void menu_choice(long result)
     HiliteMenu(0);
 }
 
-static void menus(void)
+static Boolean menus(void)
 {
-    MenuHandle apple = NewMenu(AppleMenu, "\p\024");
-    AppendMenu(apple, "\pAbout MacInfo;(-");
+    MenuHandle apple = GetMenu(AppleMenu);
+    MenuHandle file = GetMenu(FileMenu);
+    MenuHandle edit = GetMenu(EditMenu);
+    if (!apple || !file || !edit)
+        return 0;
     AppendResMenu(apple, 'DRVR');
     InsertMenu(apple, 0);
-    MenuHandle file = NewMenu(FileMenu, "\pFile");
-    AppendMenu(file, "\pRefresh/R;(-;Quit/Q");
     InsertMenu(file, 0);
-    MenuHandle edit = NewMenu(EditMenu, "\pEdit");
-    AppendMenu(edit, "\pCopy Value/C;(-;Copy System Summary;Copy Diagnostic Summary");
     InsertMenu(edit, 0);
     DrawMenuBar();
+    return 1;
 }
 
 static void select_detail(unsigned index)
@@ -292,7 +292,7 @@ static void handle_key(const EventRecord *event)
         detail_focus = !detail_focus;
     } else if (key == 30 || key == 31) {
         int delta = key == 30 ? -1 : 1;
-        int next = (detail_focus ? selection : section) + delta;
+        int next = (int)(detail_focus ? selection : section) + delta;
         unsigned limit = detail_focus ? snapshot.count[section] : SectionCount;
         if (next >= 0 && (unsigned)next < limit) {
             if (detail_focus) select_detail(next);
@@ -352,9 +352,8 @@ int main(void)
     TEInit();
     InitDialogs(0);
     InitCursor();
-    menus();
-    Rect bounds = { 50, 36, 370, 604 };
-    window = NewWindow(NULL, &bounds, "\pMacInfo", 1, documentProc, (WindowPtr)-1, 1, 0);
+    if (!menus()) return 1;
+    window = GetNewWindow(128, NULL, (WindowPtr)-1);
     if (!window) return 1;
     SetPort(window);
     TextFont(0);

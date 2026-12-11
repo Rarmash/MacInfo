@@ -10,7 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root, output = map(Path, sys.argv[1:])
 artifact = bytearray((output / "MacInfo.bin").read_bytes())
-# Normalize the MacBinary timestamp and renew its header checksum.
+# Set the Finder bundle flag for the BNDL resource and normalize timestamps.
+artifact[73] |= 0x20
 struct.pack_into(">II", artifact, 91, 3850070400, 3850070400)
 struct.pack_into(">H", artifact, 124, binascii.crc_hqx(artifact[:124], 0))
 checksum = f"{hashlib.sha256(artifact).hexdigest()}  MacInfo.bin\n"

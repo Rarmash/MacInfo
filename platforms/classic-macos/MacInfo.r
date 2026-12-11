@@ -1,6 +1,31 @@
 #include "Dialogs.r"
 #include "Finder.r"
 
+resource 'WIND' (128) {
+    { 50, 36, 370, 604 }, documentProc, visible, goAway, 0,
+    "MacInfo", noAutoCenter
+};
+resource 'MENU' (128) {
+    128, textMenuProc, allEnabled, enabled, apple, {
+        "About MacInfo", noIcon, noKey, noMark, plain;
+        "-", noIcon, noKey, noMark, plain;
+    }
+};
+resource 'MENU' (129) {
+    129, textMenuProc, allEnabled, enabled, "File", {
+        "Refresh", noIcon, "R", noMark, plain;
+        "-", noIcon, noKey, noMark, plain;
+        "Quit", noIcon, "Q", noMark, plain;
+    }
+};
+resource 'MENU' (130) {
+    130, textMenuProc, allEnabled, enabled, "Edit", {
+        "Copy Value", noIcon, "C", noMark, plain;
+        "-", noIcon, noKey, noMark, plain;
+        "Copy System Summary", noIcon, noKey, noMark, plain;
+        "Copy Diagnostic Summary", noIcon, noKey, noMark, plain;
+    }
+};
 resource 'DLOG' (128) {
     { 60, 100, 185, 460 }, dBoxProc, visible, noGoAway, 0,
     128, "About MacInfo", centerMainScreen
