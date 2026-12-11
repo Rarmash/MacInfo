@@ -34,7 +34,7 @@ int main(void)
 #if PROBE_WINDOW
     Rect bounds;
     SetRect(&bounds, 50, 60, 410, 220);
-    WindowPtr window = NewWindow(0, &bounds, "\pMacInfo CFM probe", 1,
+    WindowPtr window = NewWindow(0, &bounds, "\pMacInfo Toolbox probe", 1,
                                  documentProc, (WindowPtr)-1, 1, 0);
     if (!window)
         return 3;
@@ -58,7 +58,7 @@ int main(void)
             SetPort(window);
             BeginUpdate(window);
             MoveTo(16, 30);
-            DrawString("\pClassic PowerPC");
+            DrawString("\pClassic Mac OS");
             EndUpdate(window);
         }
         if (event.what == keyDown && (event.modifiers & cmdKey) &&

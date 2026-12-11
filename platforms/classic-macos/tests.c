@@ -8,6 +8,25 @@ int main(void)
     uint64_t bytes;
     char number[21], report[512];
     unsigned char pascal[256];
+    assert(!strcmp(cpu_name(0), "Motorola 68000"));
+    assert(!strcmp(cpu_name(2), "Motorola 68020"));
+    assert(!strcmp(cpu_name(3), "Motorola 68030"));
+    assert(!strcmp(cpu_name(4), "Motorola 68040 family"));
+    assert(!strcmp(cpu_name(0x10c), "PowerPC G4"));
+    assert(cpu_name(-1) == NULL);
+    assert(!strcmp(machine_family(35), "Macintosh Quadra"));
+    assert(!strcmp(machine_family(60), "Macintosh Centris/Quadra 660AV"));
+    assert(architecture_name(0) == NULL);
+    assert(!strcmp(architecture_name(2), "PowerPC"));
+    assert(!strcmp(process_architecture(1), "Motorola 68k (32-bit CODE)"));
+    assert(!strcmp(execution_mode(2, 1), "68k emulation"));
+    assert(!strcmp(execution_mode(1, 1), "Native"));
+    assert(!strcmp(fpu_name(0), "Absent") && fpu_name(-1) == NULL);
+    assert(sizeof(snapshot) < 64 * 1024);
+    for (unsigned i = 0; i < RowLimit; ++i)
+        assert(add_reading(&snapshot, 5, "Display", Available, 0));
+    assert(add_reading(&snapshot, 5, "Overflow", Available, 0) == NULL);
+    snapshot.count[5] = 0;
     assert(allocation_bytes(0, 512, &bytes) && bytes == 0);
     assert(allocation_bytes(65535, 131072, &bytes) && bytes == 8589803520ULL);
     assert(!allocation_bytes(UINT64_MAX, 2, &bytes));

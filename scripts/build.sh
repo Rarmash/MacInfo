@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-if [ "${1:-}" = classic-ppc ]; then shift; exec "$(dirname -- "$0")/classic-ppc.sh" build "$@"; fi
+case "${1:-}" in classic-ppc|classic-68k) exec "$(dirname -- "$0")/classic.sh" build "$@" ;; esac
 . "$(dirname -- "$0")/profile.sh"
 build_arguments Release "$@"
 select_toolchain

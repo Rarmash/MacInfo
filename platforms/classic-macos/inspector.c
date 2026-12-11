@@ -6,6 +6,14 @@
 enum { AppleMenu = 128, FileMenu, EditMenu };
 /* Documented QuickDraw gdFlags bit indices absent from Multiversal. */
 enum { ScreenDeviceBit = 13, ScreenActiveBit = 15 };
+#if defined(__m68k__)
+/* File Manager parameter blocks use two-byte alignment on the 68k ABI. */
+typedef char CheckVolumeParamLayout[
+    offsetof(HVolumeParam, ioVolIndex) == 28 &&
+    offsetof(HVolumeParam, ioVNmAlBlks) == 46 &&
+    offsetof(HVolumeParam, ioVAlBlkSiz) == 48 &&
+    offsetof(HVolumeParam, ioVFrBlk) == 62 ? 1 : -1];
+#endif
 static Snapshot snapshot;
 static WindowPtr window;
 static ListHandle navigation, details;
@@ -42,35 +50,6 @@ static void missing(unsigned group, const char *label, OSErr error)
     add_reading(&snapshot, group, label, gestalt_state(error), error);
 }
 
-static const char *cpu_name(long value)
-{
-    switch (value) {
-    case gestaltCPU601: return "PowerPC 601";
-    case gestaltCPU603: return "PowerPC 603";
-    case gestaltCPU603e: return "PowerPC 603e";
-    case gestaltCPU603ev: return "PowerPC 603ev";
-    case gestaltCPU604: return "PowerPC 604";
-    case gestaltCPU604e: return "PowerPC 604e";
-    case gestaltCPU604ev: return "PowerPC 604ev";
-    case gestaltCPU750: return "PowerPC 740/750 (G3)";
-    /* Apple Gestalt.h identifiers absent from Multiversal. */
-    case 0x010C: case 0x0110: case 0x0111: case 0x0112: return "PowerPC G4";
-    case 0x0120: return "PowerPC 750FX (G3)";
-    default: return NULL;
-    }
-}
-
-static const char *machine_family(long value)
-{
-    /* Apple Gestalt.h machine identifiers. NewWorld is a shared identifier. */
-    switch (value) {
-    case 312: case 313: case 314: return "PowerBook G3";
-    case 406: return "NewWorld Macintosh";
-    case 510: return "Power Macintosh G3";
-    default: return NULL;
-    }
-}
-
 static void collect(void)
 {
     memset(&snapshot, 0, sizeof(snapshot));
@@ -98,11 +77,26 @@ static void collect(void)
         text(0, "Macintosh family", NULL, Unavailable);
     }
     error = Gestalt(gestaltSysArchitecture, &value);
-    if (!error)
-        text(0, "Hardware architecture", value == gestaltPowerPC ? "PowerPC" : NULL,
-             value == gestaltPowerPC ? Available : Unavailable);
+    const char *hardware = error ? NULL : architecture_name(value);
+    if (!error) text(0, "Hardware architecture", hardware, hardware ? Available : Unavailable);
     else missing(0, "Hardware architecture", error);
-    text(0, "Process architecture", "PowerPC (32-bit CFM)", Available);
+#if defined(__m68k__)
+    const int process_68k = 1;
+#else
+    const int process_68k = 0;
+#endif
+    text(0, "Process architecture", process_architecture(process_68k), Available);
+    if (!error && hardware)
+        text(0, "CPU execution", execution_mode(value, process_68k), Available);
+    else text(0, "CPU execution", NULL, Unavailable);
+    if (!error && value == gestalt68k) {
+        long fpu;
+        OSErr fpu_error = Gestalt(gestaltFPUType, &fpu);
+        if (!fpu_error) {
+            const char *kind = fpu_name(fpu);
+            text(1, "Hardware FPU (Gestalt)", kind, kind ? Available : Unavailable);
+        } else missing(1, "Hardware FPU (Gestalt)", fpu_error);
+    } else text(1, "68k hardware FPU", NULL, hardware ? NotApplicable : Unavailable);
 
     error = Gestalt(gestaltNativeCPUtype, &value);
     if (!error) {

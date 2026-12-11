@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Check MacBinary forks and the PPC PEF and Rez markers in a probe."""
 import argparse
-import binascii
 from pathlib import Path
 import struct
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from classic_resources import read_macbinary
 
 
 def imports(data):
@@ -37,46 +41,20 @@ def imports(data):
 
 
 def verify(archive, pef, marker, product=False):
-    blob = archive.read_bytes()
-    if len(blob) < 128 or blob[65:69] != b"APPL":
-        raise ValueError("Missing MacBinary APPL header")
-    if binascii.crc_hqx(blob[:124], 0) != struct.unpack_from(">H", blob, 124)[0]:
-        raise ValueError("Invalid MacBinary header CRC")
-    data_len, resource_len = struct.unpack_from(">II", blob, 83)
-    resource_start = 128 + ((data_len + 127) // 128) * 128
-    data = blob[128:128 + data_len]
-    resources = blob[resource_start:resource_start + resource_len]
+    creator, data, resources, entries = read_macbinary(archive)
     if data != pef.read_bytes() or data[:12] != b"Joy!peffpwpc":
         raise ValueError("MacBinary data fork does not match the PowerPC PEF")
-    if len(resources) != resource_len or resource_len < 28:
-        raise ValueError("Missing MacBinary resource fork")
-    data_offset, map_offset, data_size, map_size = struct.unpack_from(">IIII", resources)
-    if data_offset + data_size > len(resources) or map_offset + map_size > len(resources):
-        raise ValueError("Resource fork extends beyond its declared bounds")
-    type_offset = map_offset + struct.unpack_from(">H", resources, map_offset + 24)[0]
-    type_count = struct.unpack_from(">H", resources, type_offset)[0] + 1
-    entries = {}
-    for index in range(type_count):
-        kind, count, references = struct.unpack_from(">4sHH", resources, type_offset + 2 + index * 8)
-        for reference in range(count + 1):
-            entry = type_offset + references + reference * 12
-            resource_id = struct.unpack_from(">h", resources, entry)[0]
-            offset = data_offset + int.from_bytes(resources[entry + 5:entry + 8], "big")
-            length = struct.unpack_from(">I", resources, offset)[0]
-            if offset + 4 + length > data_offset + data_size:
-                raise ValueError("Invalid resource entry")
-            entries[kind, resource_id] = resources[offset + 4:offset + 4 + length]
     types = {kind for kind, _ in entries}
     fragment = entries.get((b"cfrg", 0), b"")
     if len(fragment) < 75 or fragment[32:36] != b"pwpc":
         raise ValueError("Missing or invalid PowerPC cfrg member")
     location, offset, length = struct.unpack_from(">BII", fragment, 55)
-    if location != 1 or offset != 0 or length not in {0, data_len}:
+    if location != 1 or offset != 0 or length not in {0, len(data)}:
         raise ValueError("CFM resource does not address the complete data fork")
     if marker and entries.get((b"MInf", 128)) != b"MacInfo":
         raise ValueError("Missing Rez marker")
     if product:
-        if blob[69:73] != b"McIn" or not {b"BNDL", b"FREF", b"vers", b"SIZE",
+        if creator != b"McIn" or not {b"BNDL", b"FREF", b"vers", b"SIZE",
                                            b"ICN#", b"icl4", b"ics#", b"ics4", b"MENU", b"WIND"} <= types:
             raise ValueError("Missing MacInfo Finder metadata or resources")
     section, offset, libraries = imports(data)
@@ -85,8 +63,8 @@ def verify(archive, pef, marker, product=False):
     print(f"PEF main: section {section}, offset {offset}")
     for library, symbols in libraries:
         print(f"{library}: {', '.join(symbols)}")
-    print(f"{archive.name}: APPL/{blob[69:73].decode('ascii')}, "
-          f"PPC PEF {data_len} bytes, resource fork {resource_len} bytes")
+    print(f"{archive.name}: APPL/{creator.decode('ascii')}, "
+          f"PPC PEF {len(data)} bytes, resource fork {len(resources)} bytes")
 
 
 if __name__ == "__main__":

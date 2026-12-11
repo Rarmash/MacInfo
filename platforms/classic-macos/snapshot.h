@@ -18,6 +18,12 @@ typedef struct {
 } Snapshot;
 
 extern const char *const section_names[SectionCount];
+const char *cpu_name(long);
+const char *machine_family(long);
+const char *architecture_name(int32_t);
+const char *process_architecture(int);
+const char *execution_mode(int32_t, int);
+const char *fpu_name(int32_t);
 Reading *add_reading(Snapshot *, unsigned, const char *, State, int32_t);
 int allocation_bytes(uint64_t, uint64_t, uint64_t *);
 void decimal(char [21], uint64_t);
