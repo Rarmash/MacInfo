@@ -4,6 +4,8 @@
 #include <string.h>
 
 enum { AppleMenu = 128, FileMenu, EditMenu };
+enum { LeftMargin = 10, NavWidth = 100, DetailLeft = 121, ListTop = 25,
+       DetailPadding = 19, ListBottom = 33, CellHeight = 17, DetailColumn = 452 };
 /* Documented QuickDraw gdFlags bit indices absent from Multiversal. */
 enum { ScreenDeviceBit = 13, ScreenActiveBit = 15 };
 #if defined(__m68k__)
@@ -19,7 +21,7 @@ static WindowPtr window;
 static ListHandle navigation, details;
 static unsigned section, selection;
 static Boolean detail_focus, done;
-static char export_text[SectionCount * RowLimit * 120 + 512];
+
 
 static void text(unsigned group, const char *label, const char *value, State state)
 {
@@ -48,6 +50,23 @@ static State gestalt_state(OSErr error)
 static void missing(unsigned group, const char *label, OSErr error)
 {
     add_reading(&snapshot, group, label, gestalt_state(error), error);
+}
+
+static void read_display(Rect bounds, const char *role, short depth)
+{
+    text(5, "Display", role, Available);
+    if (bounds.right > bounds.left && bounds.bottom > bounds.top) {
+        char width[21], height[21], dimensions[45];
+        decimal(width, bounds.right - bounds.left);
+        decimal(height, bounds.bottom - bounds.top);
+        strcpy(dimensions, width);
+        strcat(dimensions, " x ");
+        strcat(dimensions, height);
+        text(5, "Logical bounds", dimensions, Available);
+    } else text(5, "Logical bounds", NULL, ReadingError);
+    if (depth > 0)
+        number(5, "Pixel depth (bits)", depth);
+    else text(5, "Pixel depth", NULL, Unavailable);
 }
 
 static void collect(void)
@@ -99,10 +118,19 @@ static void collect(void)
     } else text(1, "68k hardware FPU", NULL, hardware ? NotApplicable : Unavailable);
 
     error = Gestalt(gestaltNativeCPUtype, &value);
+    const char *cpu_label = "Gestalt CPU identifier";
+    if (error == gestaltUndefSelectorErr && hardware && !strcmp(hardware, "Motorola 68k")) {
+        error = Gestalt(gestaltProcessorType, &value);
+        if (!error) {
+            number(1, "Legacy Gestalt CPU identifier", (uint32_t)value);
+            value = value >= 1 && value <= 5 ? value - 1 : -1;
+        }
+        cpu_label = NULL;
+    }
     if (!error) {
         const char *name = cpu_name(value);
         text(1, "Processor", name, name ? Available : Unavailable);
-        number(1, "Gestalt CPU identifier", (uint32_t)value);
+        if (cpu_label) number(1, cpu_label, (uint32_t)value);
     } else missing(1, "Processor", error);
     text(1, "Clock frequency", NULL, Unavailable);
 
@@ -115,6 +143,9 @@ static void collect(void)
     error = Gestalt(gestaltVMAttr, &value);
     if (!error) text(2, "Virtual memory", value & gestaltVMPresent ? "Enabled" : "Disabled", Available);
     else missing(2, "Virtual memory", error);
+    error = Gestalt(gestaltAddressingModeAttr, &value);
+    if (!error) text(2, "Addressing mode", addressing_mode((uint32_t)value), Available);
+    else missing(2, "Addressing mode", error);
     Size free_bytes = FreeMem();
     if (free_bytes >= 0) number(2, "Application heap free (bytes)", (uint32_t)free_bytes);
     else add_reading(&snapshot, 2, "Application heap free (bytes)", ReadingError, 0);
@@ -150,7 +181,10 @@ static void collect(void)
     }
 
     error = Gestalt(gestaltQuickdrawVersion, &value);
-    if (!error && value >= gestalt8BitQD) {
+    if (!error && (value == gestaltOriginalQD || has_color_quickdraw(value)))
+        text(3, "Drawing system", has_color_quickdraw(value) ? "Color QuickDraw" : "Basic QuickDraw", Available);
+    else text(3, "Drawing system", NULL, Unavailable);
+    if (!error && has_color_quickdraw(value)) {
         for (GDHandle device = GetDeviceList(); device && snapshot.count[5] + 3 <= RowLimit;
              device = GetNextDevice(device)) {
             if (!TestDeviceAttribute(device, ScreenDeviceBit) ||
@@ -158,22 +192,13 @@ static void collect(void)
                 continue;
             const Rect rect = (**device).gdRect;
             PixMapHandle pixmap = (**device).gdPMap;
-            text(5, "Display", device == GetMainDevice() ? "Main" : "Additional", Available);
-            if (rect.right > rect.left && rect.bottom > rect.top) {
-                char width[21], height[21], dimensions[45];
-                decimal(width, rect.right - rect.left);
-                decimal(height, rect.bottom - rect.top);
-                strcpy(dimensions, width);
-                strcat(dimensions, " x ");
-                strcat(dimensions, height);
-                text(5, "Logical bounds", dimensions, Available);
-            } else text(5, "Logical bounds", NULL, ReadingError);
-            if (pixmap && (**pixmap).pixelSize > 0)
-                number(5, "Pixel depth (bits)", (**pixmap).pixelSize);
+            read_display(rect, device == GetMainDevice() ? "Main" : "Additional",
+                         pixmap ? (**pixmap).pixelSize : 0);
         }
     }
     if (!snapshot.count[5])
-        text(5, "Display inventory", NULL, Unavailable);
+        read_display(qd.screenBits.bounds, "Main (QuickDraw screen)",
+                     !error && value == gestaltOriginalQD ? 1 : 0);
     error = Gestalt(gestaltPowerMgrAttr, &value);
     if (!error) {
         text(6, "Power Manager", value & 1 ? "Present" : "Absent", Available);
@@ -196,7 +221,7 @@ static void fill_details(void)
     LDelRow(0, 0, details);
     LAddRow(snapshot.count[section], 0, details);
     for (unsigned index = 0; index < snapshot.count[section]; ++index) {
-        const Reading *row = &snapshot.rows[section][index];
+        const Reading *row = snapshot_row(&snapshot, section, index);
         char line[180];
         strcpy(line, row->label);
         strcat(line, ": ");
@@ -245,11 +270,16 @@ static void menu_choice(long result)
     } else if (menu == FileMenu && item == 3) {
         done = 1;
     } else if (menu == EditMenu && item == 1 && selection < snapshot.count[section]) {
-        const char *value = reading_value(&snapshot.rows[section][selection]);
+        const char *value = reading_value(snapshot_row(&snapshot, section, selection));
         copy(value, strlen(value));
     } else if (menu == EditMenu && (item == 3 || item == 4)) {
-        size_t length = summary(&snapshot, item == 4, export_text, sizeof(export_text));
-        copy(export_text, length);
+        size_t length = summary(&snapshot, item == 4, NULL, 0);
+        Ptr report = NewPtr(length + 1);
+        if (report) {
+            summary(&snapshot, item == 4, report, length + 1);
+            copy(report, length);
+            DisposePtr(report);
+        } else SysBeep(1);
     }
     HiliteMenu(0);
 }
@@ -308,13 +338,15 @@ static void mouse(EventRecord *event)
     } else if (part == inGoAway && hit == window && TrackGoAway(hit, event->where)) {
         done = 1;
     } else if (part == inGrow && hit == window) {
-        Rect limits = { 180, 400, 900, 1200 };
+        Rect screen = qd.screenBits.bounds;
+        Rect limits = { 190, 342, screen.bottom - screen.top - 48, screen.right - screen.left - 10 };
         long size = GrowWindow(hit, event->where, &limits);
         if (size) {
             SizeWindow(hit, (uint16_t)size, ((uint32_t)size >> 16), 1);
-            LSize(106, ((uint32_t)size >> 16) - 44, navigation);
-            LSize((uint16_t)size - 152, ((uint32_t)size >> 16) - 44, details);
-            LCellSize((Point){17, (uint16_t)size - 152}, details);
+            short height = (uint32_t)size >> 16;
+            LSize(NavWidth, height - ListTop - ListBottom, navigation);
+            LSize((uint16_t)size - DetailLeft - DetailPadding,
+                  height - ListTop - ListBottom, details);
             InvalRect(&window->portRect);
         }
     } else if (part == inContent && hit == window) {
@@ -326,7 +358,7 @@ static void mouse(EventRecord *event)
         SetPort(window);
         GlobalToLocal(&local);
         Cell cell = {0, 0};
-        detail_focus = local.h >= 137;
+        detail_focus = local.h >= DetailLeft;
         if (detail_focus) {
             LClick(local, event->modifiers, details);
             if (LGetSelect(1, &cell, details)) selection = cell.v;
@@ -349,15 +381,19 @@ int main(void)
     if (!menus()) return 1;
     window = GetNewWindow(128, NULL, (WindowPtr)-1);
     if (!window) return 1;
+    Rect screen = qd.screenBits.bounds;
+    WindowSize size = window_size(screen.right - screen.left, screen.bottom - screen.top);
+    MoveWindow(window, screen.left + 12, screen.top + 44, 1);
+    SizeWindow(window, size.width, size.height, 0);
     SetPort(window);
     TextFont(0);
     TextSize(12);
-    Rect nav_view = { 25, 10, 301, 116 };
-    Rect detail_view = { 25, 137, 301, 553 };
+    Rect nav_view = { ListTop, LeftMargin, size.height - ListBottom, LeftMargin + NavWidth };
+    Rect detail_view = { ListTop, DetailLeft, size.height - ListBottom, size.width - DetailPadding };
     Rect nav_cells = { 0, 0, SectionCount, 1 };
     Rect detail_cells = {0, 0, 0, 1};
-    navigation = LNew(&nav_view, &nav_cells, (Point){17, 106}, 0, window, 1, 0, 0, 0);
-    details = LNew(&detail_view, &detail_cells, (Point){17, 410}, 0, window, 1, 0, 0, 1);
+    navigation = LNew(&nav_view, &nav_cells, (Point){CellHeight, NavWidth}, 0, window, 1, 0, 0, 0);
+    details = LNew(&detail_view, &detail_cells, (Point){CellHeight, DetailColumn}, 0, window, 1, 0, 1, 1);
     if (!navigation || !details) {
         if (navigation) LDispose(navigation);
         if (details) LDispose(details);
@@ -381,10 +417,10 @@ int main(void)
             if ((WindowPtr)event.message != window) break;
             SetPort(window);
             BeginUpdate(window);
-            MoveTo(10, 17); DrawString("\pSections");
+            MoveTo(LeftMargin, 17); DrawString("\pSections");
             Str255 title;
             pascal_text(title, section_names[section]);
-            MoveTo(137, 17); DrawString(title);
+            MoveTo(DetailLeft, 17); DrawString(title);
             LUpdate(window->visRgn, navigation);
             LUpdate(window->visRgn, details);
             DrawGrowIcon(window);

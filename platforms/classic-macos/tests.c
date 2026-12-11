@@ -22,12 +22,27 @@ int main(void)
     assert(!strcmp(execution_mode(2, 1), "68k emulation"));
     assert(!strcmp(execution_mode(1, 1), "Native"));
     assert(!strcmp(fpu_name(0), "Absent") && fpu_name(-1) == NULL);
-    assert(sizeof(snapshot) < 64 * 1024);
+    assert(sizeof(snapshot) < 20 * 1024);
+    WindowSize compact = window_size(512, 342);
+    assert(compact.width == 488 && compact.height == 278);
+    assert(!has_color_quickdraw(0) && has_color_quickdraw(0x100));
+    assert(!strcmp(machine_family(4), "Macintosh Plus"));
+    assert(!strcmp(machine_family(10), "Macintosh Portable"));
+    assert(!strcmp(machine_family(75), "Power Macintosh 6100 family"));
+    assert(!strcmp(addressing_mode(0), "24-bit"));
+    assert(!strcmp(addressing_mode(4), "24-bit"));
+    assert(!strcmp(addressing_mode(5), "32-bit"));
     for (unsigned i = 0; i < RowLimit; ++i)
         assert(add_reading(&snapshot, 5, "Display", Available, 0));
     assert(add_reading(&snapshot, 5, "Overflow", Available, 0) == NULL);
     snapshot.count[5] = 0;
     assert(allocation_bytes(0, 512, &bytes) && bytes == 0);
+    assert(allocation_bytes(2880, 512, &bytes) && bytes == 1474560);
+    Reading *ram = add_reading(&snapshot, 2, "Physical RAM (bytes)", Available, 0);
+    decimal(ram->value, 2 * 1024 * 1024);
+    assert(!strcmp(reading_value(ram), "2097152"));
+    assert(!strcmp(reading_value(add_reading(&snapshot, 2, "Virtual memory", Unavailable, -5551)),
+                   "Unavailable"));
     assert(allocation_bytes(65535, 131072, &bytes) && bytes == 8589803520ULL);
     assert(!allocation_bytes(UINT64_MAX, 2, &bytes));
     assert(!allocation_bytes(5, 0, &bytes));
@@ -49,6 +64,7 @@ int main(void)
     summary(&snapshot, 1, report, sizeof report);
     assert(strstr(report, "Optional selector: Unavailable (-5551)"));
     assert(strstr(report, "Provider: Error (-50)"));
+    assert(summary(&snapshot, 1, NULL, 0) == strlen(report));
     assert(summary(&snapshot, 1, report, 10) == 9 && report[9] == 0);
     return 0;
 }

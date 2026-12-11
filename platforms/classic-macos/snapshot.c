@@ -5,6 +5,23 @@ const char *const section_names[SectionCount] = {
     "Overview", "Processor", "Memory", "Graphics", "Storage", "Displays", "Power"
 };
 
+WindowSize window_size(short screen_width, short screen_height)
+{
+    short width = screen_width - 24;
+    short height = screen_height - 64;
+    return (WindowSize){width < 568 ? width : 568, height < 320 ? height : 320};
+}
+
+const char *addressing_mode(uint32_t attributes)
+{
+    return attributes & 1 ? "32-bit" : "24-bit";
+}
+
+int has_color_quickdraw(long version)
+{
+    return version >= 0x0100;
+}
+
 const char *cpu_name(long value)
 {
     switch (value) {
@@ -32,6 +49,19 @@ const char *machine_family(long value)
 {
     /* Apple Gestalt.h machine identifiers. NewWorld is a shared identifier. */
     switch (value) {
+    case 4: return "Macintosh Plus";
+    case 5: return "Macintosh SE";
+    case 9: return "Macintosh SE/30";
+    case 17: return "Macintosh Classic";
+    case 23: return "Macintosh Classic II";
+    case 6: case 7: case 8: case 11: case 13: case 18: return "Macintosh II family";
+    case 10: return "Macintosh Portable";
+    case 19: case 27: case 37: return "Macintosh LC family";
+    case 21: case 24: case 25: case 33: case 34: case 50: case 54: case 71: case 84:
+        return "Early Macintosh PowerBook";
+    case 75: case 100: return "Power Macintosh 6100 family";
+    case 47: case 112: return "Power Macintosh 7100 family";
+    case 12: case 40: case 55: case 65: return "Power Macintosh 8100 family";
     case 20: case 22: case 26: case 35: case 36: case 53: case 78: case 94: return "Macintosh Quadra";
     case 98: return "Macintosh 630 family";
     case 30: case 52: return "Macintosh Centris";
@@ -76,12 +106,21 @@ const char *fpu_name(int32_t value)
     }
 }
 
+static const unsigned row_offset[SectionCount + 1] = {
+    0, 8, 16, 24, 28, 28 + RowLimit, 28 + 2 * RowLimit, SnapshotRows
+};
+
+const Reading *snapshot_row(const Snapshot *snapshot, unsigned section, unsigned row)
+{
+    return &snapshot->rows[row_offset[section] + row];
+}
+
 Reading *add_reading(Snapshot *snapshot, unsigned section, const char *label,
                      State state, int32_t error)
 {
-    if (snapshot->count[section] == RowLimit)
+    if (snapshot->count[section] == row_offset[section + 1] - row_offset[section])
         return NULL;
-    Reading *row = &snapshot->rows[section][snapshot->count[section]++];
+    Reading *row = &snapshot->rows[row_offset[section] + snapshot->count[section]++];
     *row = (Reading){ .label = label, .state = state, .error = error };
     return row;
 }
@@ -140,6 +179,10 @@ const char *reading_value(const Reading *row)
 
 static void append(char *output, size_t capacity, size_t *used, const char *text)
 {
+    if (!output) {
+        *used += strlen(text);
+        return;
+    }
     while (*text && *used < capacity - 1)
         output[(*used)++] = *text++;
     output[*used] = 0;
@@ -147,18 +190,19 @@ static void append(char *output, size_t capacity, size_t *used, const char *text
 
 size_t summary(const Snapshot *snapshot, int diagnostics, char *output, size_t capacity)
 {
-    if (!capacity)
+    if (output && !capacity)
         return 0;
     size_t used = 0;
-    output[0] = 0;
-    append(output, capacity, &used, diagnostics ? "MacInfo Diagnostic Summary - 0.5.1 (17)\r" :
-                                                 "MacInfo System Summary - 0.5.1 (17)\r");
+    if (output)
+        output[0] = 0;
+    append(output, capacity, &used, diagnostics ? "MacInfo Diagnostic Summary - 0.5.2 (18)\r" :
+                                                 "MacInfo System Summary - 0.5.2 (18)\r");
     for (unsigned section = 0; section < SectionCount; ++section) {
         append(output, capacity, &used, "\r");
         append(output, capacity, &used, section_names[section]);
         append(output, capacity, &used, "\r");
         for (unsigned i = 0; i < snapshot->count[section]; ++i) {
-            const Reading *row = &snapshot->rows[section][i];
+            const Reading *row = snapshot_row(snapshot, section, i);
             append(output, capacity, &used, row->label);
             append(output, capacity, &used, ": ");
             append(output, capacity, &used, reading_value(row));

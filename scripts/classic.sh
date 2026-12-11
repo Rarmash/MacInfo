@@ -17,7 +17,7 @@ case "$profile" in
         toolchain_name=retroppc
         converter=MakePEF
         executable_extension=pef
-        probe_names="Entry Toolbox GestaltProbe WindowProbe MenuProbe ResourceProbe"
+        probe_names="Entry Toolbox GestaltProbe WindowProbe MenuProbe ResourceProbe CompactProbe"
         marker=ResourceProbe ;;
     classic-68k)
         retro_root=${MACINFO_RETRO68_68K_ROOT:-}
@@ -25,7 +25,7 @@ case "$profile" in
         toolchain_name=retro68
         converter=Elf2Mac
         executable_extension=code.bin.gdb
-        probe_names="Entry68000 Entry68020 Toolbox68k Gestalt68k Window68k Menu68k Resource68k Scrap68k Arithmetic68k"
+        probe_names="Entry68000 Entry68020 Toolbox68k Gestalt68k Window68k Menu68k Resource68k Scrap68k Arithmetic68k Compact68k"
         marker=Resource68k ;;
     *) fail "Unknown Classic profile." ;;
 esac
@@ -41,9 +41,13 @@ audit_68k() {
 }
 verify() {
     python3 "$probes/verify.py" "$output/MacInfo.bin" "$output/MacInfo.$executable_extension" --product
+    select_retro_tools
     if [ "$profile" = classic-68k ]; then
-        select_retro_tools
         audit_68k "$output/MacInfo.$executable_extension" --report "$output/instructions.txt"
+    else
+        python3 "$probes/audit.py" "$retro_root/bin/$target-objdump" "$output/MacInfo.xcoff" \
+            >"$output/instructions.txt"
+        cat "$output/instructions.txt"
     fi
 }
 configure() {

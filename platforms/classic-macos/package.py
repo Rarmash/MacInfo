@@ -18,7 +18,7 @@ struct.pack_into(">H", artifact, 124, binascii.crc_hqx(artifact[:124], 0))
 checksum = f"{hashlib.sha256(artifact).hexdigest()}  MacInfo.bin\n"
 dist = output.parent / "dist"
 dist.mkdir(exist_ok=True)
-archive = dist / f"MacInfo-0.5.1-{profile}.zip"
+archive = dist / f"MacInfo-0.5.2-{profile}.zip"
 with tempfile.TemporaryDirectory(dir=dist) as temporary:
     staging = Path(temporary)
     candidate = staging / archive.name

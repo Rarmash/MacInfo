@@ -1,12 +1,11 @@
-MacInfo 0.5.1 (build 17), @PROFILE@
+MacInfo 0.5.2 (build 18), @PROFILE@
 ==================================
 Transfer MacInfo.bin in binary mode. Decode it on a Classic Mac using a
-MacBinary-capable utility, with both data and resource forks enabled.
+MacBinary-capable utility that preserves both forks and Finder metadata.
 The decoded file should appear as an APPL with creator McIn in Finder.
 MacInfo.dsk is an alternative local build output for HFS-aware emulators.
 
-Mac OS 8.0 is the provisional API baseline. The classic-68k build uses
-traditional CODE resources for Motorola 68040 or 68LC040 systems.
-The classic-ppc build uses CFM/PEF for PowerPC.
-Historical launch still needs verification. See LICENSE for MacInfo source
-and project-owned resources.
+The traditional CODE build targets the System 7.0 API floor on 68k.
+The CFM/PEF build targets the System 7.1.2 API floor on PowerPC.
+These floors are provisional. Historical launches, including 24-bit mode,
+still need verification. See LICENSE for MacInfo source and resources.

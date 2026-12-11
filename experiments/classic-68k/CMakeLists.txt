@@ -24,3 +24,5 @@ probe(Resource68k 68000 "${shared}/toolbox.c" "${shared}/probe.r")
 target_compile_definitions(Resource68k PRIVATE PROBE_WINDOW=1 PROBE_MENU=1 PROBE_RESOURCE=1)
 probe(Scrap68k 68000 scrap.c)
 probe(Arithmetic68k 68000 arithmetic.c)
+
+probe(Compact68k 68000 "${shared}/compact.c")

@@ -13,3 +13,5 @@ add_application(MenuProbe toolbox.c)
 target_compile_definitions(MenuProbe PRIVATE PROBE_WINDOW=1 PROBE_MENU=1)
 add_application(ResourceProbe toolbox.c probe.r)
 target_compile_definitions(ResourceProbe PRIVATE PROBE_WINDOW=1 PROBE_MENU=1 PROBE_RESOURCE=1)
+
+add_application(CompactProbe compact.c)

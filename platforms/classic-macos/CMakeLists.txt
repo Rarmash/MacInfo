@@ -11,4 +11,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Retro68")
     target_compile_options(MacInfo PRIVATE -mcpu=68000 -msoft-float -Os -fno-jump-tables)
     target_link_options(MacInfo PRIVATE -mcpu=68000 -msoft-float
         -Wl,--mac-single,--mac-strip-macsbug,-Map,${CMAKE_CURRENT_BINARY_DIR}/MacInfo.map)
+else()
+    target_compile_options(MacInfo PRIVATE -mcpu=powerpc -mtune=601 -mno-altivec)
 endif()
