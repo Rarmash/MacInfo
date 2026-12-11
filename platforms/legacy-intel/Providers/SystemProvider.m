@@ -101,11 +101,14 @@ static NSNumber *AllocationBytes(uint64_t blocks, uint64_t blockSize) {
 static NSDictionary *Volume(NSString *path) {
     struct statfs info;
     if (statfs(path.fileSystemRepresentation, &info) != 0) return nil;
+    NSString *fileSystem = [NSString stringWithUTF8String:info.f_fstypename];
+    NSNumber *total = info.f_blocks >= 0 && info.f_bsize > 0 ? AllocationBytes(info.f_blocks, info.f_bsize) : nil;
+    NSNumber *available = info.f_bavail >= 0 && info.f_bsize > 0 ? AllocationBytes(info.f_bavail, info.f_bsize) : nil;
     return [NSDictionary
-        dictionaryWithObjectsAndKeys:[NSString stringWithUTF8String:info.f_fstypename], @"fileSystem",
+        dictionaryWithObjectsAndKeys:fileSystem ?: [NSNull null], @"fileSystem",
                                      [NSNumber numberWithBool:(info.f_flags & MNT_LOCAL) != 0], @"local",
-                                     AllocationBytes(info.f_blocks, info.f_bsize) ?: [NSNull null], @"total",
-                                     AllocationBytes(info.f_bavail, info.f_bsize) ?: [NSNull null], @"free",
+                                     total ?: [NSNull null], @"total",
+                                     available ?: [NSNull null], @"free",
                                      nil];
 }
 
@@ -411,7 +414,8 @@ static NSArray *Storage(void) {
         NSDictionary *volume = Volume(path);
         if (![[volume objectForKey:@"local"] boolValue]) continue;
         [rows addObject:MIValue(@"Mounted volume", path)];
-        NSString *fileSystem = [volume objectForKey:@"fileSystem"];
+        id rawFileSystem = [volume objectForKey:@"fileSystem"];
+        NSString *fileSystem = [rawFileSystem isKindOfClass:[NSString class]] ? rawFileSystem : nil;
 #if defined(MI_PRE_TIGER)
         [rows addObject:MIValue(@"Filesystem", [fileSystem isEqualToString:@"hfs"] ? @"HFS family" : MIFileSystem(fileSystem))];
 #else
