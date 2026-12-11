@@ -1,4 +1,6 @@
+#if !defined(MI_CHEETAH)
 #include <stdint.h>
+#endif
 
 #if defined(__SIZEOF_INT128__) && !defined(MI_PROBE_64BIT_ARITHMETIC)
 typedef unsigned __int128 Wide;

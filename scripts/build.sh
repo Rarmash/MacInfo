@@ -32,7 +32,11 @@ if [ -f "$debug_binary" ]; then debug_hash=$(binary_hash "$debug_binary"); fi
     printf 'swift=%s\nclang=%s\n' "$(printf '%s\n' "$swift_info" | sed -n '1p')" "$(printf '%s\n' "$clang_info" | sed -n '1p')"
     if [ "$powerpc_profile" = yes ]; then
         if [ "$pre_tiger" = yes ]; then
-            printf 'sdk_origin=Xcode %s (%s)\n' "$xcode_version" "$xcode_build"
+            if [ "$profile" = legacy-cheetah ]; then
+                printf 'sdk_origin=reconstructed Cheetah 4Q12 system and March 2001 Developer Tools\n'
+            else
+                printf 'sdk_origin=Xcode %s (%s)\n' "$xcode_version" "$xcode_build"
+            fi
         else
             printf 'sdk_origin=Xcode 3.1.4 (9M2809)\n'
         fi

@@ -17,7 +17,9 @@
 #import <IOKit/ps/IOPSKeys.h>
 #endif
 #import <IOKit/pwr_mgt/IOPMLib.h>
+#if !defined(MI_PRE_TIGER)
 #import <IOKit/storage/IOStorageDeviceCharacteristics.h>
+#endif
 #if !defined(MI_LEOPARD)
 #if __has_include(<Metal/Metal.h>) && !defined(MI_DISABLE_METAL)
 #import <Metal/Metal.h>
@@ -189,8 +191,19 @@ static NSArray *Memory(void) {
     return rows;
 }
 
-#if !defined(MI_PUMA)
+#if !defined(MI_PUMA) || defined(MI_CHEETAH)
 static NSString *RendererVendor(GLint renderer) {
+#if defined(MI_CHEETAH)
+    switch (renderer) {
+        case kCGLRendererATIRadeonID:
+        case kCGLRendererATIRage128ID:
+        case kCGLRendererATIRageProID: return @"AMD / ATI";
+        case kCGLRendererMesa3DFXID: return @"3dfx";
+        case kCGLRendererAppleSWID:
+        case kCGLRendererGenericID: return @"Apple software renderer";
+        default: return nil;
+    }
+#else
 #if defined(MI_LEOPARD)
     switch (renderer) {
         case kCGLRendererATIRadeonID:
@@ -239,6 +252,7 @@ static NSString *RendererVendor(GLint renderer) {
             return @"Apple software renderer";
         default: return nil;
     }
+#endif
 }
 
 static NSArray *Graphics(void) {
@@ -266,12 +280,17 @@ static NSArray *Graphics(void) {
     else [rows addObject:MIStatus(@"Metal devices", MINotApplicable, nil)];
 #endif
     CGLRendererInfoObj renderers = NULL;
-    GLint count = 0;
+#if defined(MI_CHEETAH)
+    typedef long RendererProperty;
+#else
+    typedef GLint RendererProperty;
+#endif
+    RendererProperty count = 0;
     CGLError status = CGLQueryRendererInfo(UINT32_MAX, &renderers, &count);
     if (status == 0 && renderers) {
         [rows addObject:MIValue(@"OpenGL renderers", [NSNumber numberWithInt:count])];
-        for (GLint index = 0; index < count; index++) {
-            GLint renderer = 0, accelerated = 0, memory = 0;
+        for (RendererProperty index = 0; index < count; index++) {
+            RendererProperty renderer = 0, accelerated = 0;
             if (CGLDescribeRenderer(renderers, index, kCGLRPRendererID, &renderer) == 0) {
                 [rows addObject:MIValue(@"OpenGL renderer ID", [NSString stringWithFormat:@"0x%x", (unsigned)renderer])];
                 [rows addObject:MIValue(@"Renderer vendor", RendererVendor(renderer))];
@@ -279,6 +298,7 @@ static NSArray *Graphics(void) {
             if (CGLDescribeRenderer(renderers, index, kCGLRPAccelerated, &accelerated) == 0)
                 [rows addObject:MIValue(@"Hardware accelerated", YesNo(accelerated))];
 #if !defined(MI_LEOPARD)
+            RendererProperty memory = 0;
             if (@available(macOS 10.7, *)) {
                 if (accelerated && CGLDescribeRenderer(renderers, index, kCGLRPVideoMemoryMegabytes, &memory) == 0 && memory > 0)
                     [rows addObject:MIValue(@"OpenGL reported video memory", [NSString stringWithFormat:@"%d MB", memory])];

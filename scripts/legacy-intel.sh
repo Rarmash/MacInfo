@@ -106,7 +106,7 @@ compile_tiger() (
     objects=$(mktemp -d "${output}.objects.XXXXXX")
     trap 'rm -rf -- "$objects"' EXIT
     frontend="$MACINFO_PPC_GCC"
-    if [ "$profile" = legacy-puma ]; then
+    if [ "$profile" = legacy-puma ] || [ "$profile" = legacy-cheetah ]; then
         frontend="$objects/frontend"
         mkdir "$frontend"
         ln -s "$MACINFO_PPC_GCC/cc1" "$MACINFO_PPC_GCC/cc1obj" "$frontend/"
@@ -120,10 +120,13 @@ compile_tiger() (
             set -- "$@" -mlong-double-64 -DMI_PRE_TIGER=1
             case "$profile" in
                 legacy-jaguar) set -- "$@" -DMI_JAGUAR=1 ;;
-                legacy-puma)
+                legacy-puma|legacy-cheetah)
                     set -- "$@" -DMI_JAGUAR=1 -DMI_PUMA=1 -U__STDC_VERSION__ -nostdinc \
                         -isystem "$MACINFO_PPC_GCC/include" -isystem "$sdk_path/usr/include" \
-                        -F"$sdk_path/System/Library/Frameworks" ;;
+                        -F"$sdk_path/System/Library/Frameworks"
+                    if [ "$profile" = legacy-cheetah ]; then
+                        set -- "$@" -DMI_CHEETAH=1 -mno-constant-cfstrings -include "$legacy_sources/Models/CheetahIntegerTypes.h"
+                    fi ;;
             esac
         fi
         case "$tiger_arch" in
@@ -151,6 +154,7 @@ compile_tiger() (
         set -- "$@" -framework DiskArbitration
     fi
     if [ "$profile" != legacy-puma ]; then set -- "$@" -framework OpenGL; fi
+    if [ "$profile" = legacy-cheetah ]; then set -- "$@" -flat_namespace; fi
     "$tiger_linker" -arch "$tiger_arch" -macosx_version_min "$tiger_target" \
         -syslibroot "$sdk_path" "$sdk_path/usr/lib/crt1.o" "$objects/"*.o "$@" \
         -framework Cocoa -framework IOKit -framework ApplicationServices \

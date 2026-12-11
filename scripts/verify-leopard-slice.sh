@@ -44,8 +44,14 @@ if [ "$slice" = ppc ]; then
         exit 1
     fi
 fi
+if [ "$deployment" = 10.0.4 ]; then
+    if printf '%s\n' "$header" | grep -Eq 'TWOLEVEL|WEAK_DEFINES|BINDS_TO_WEAK'; then
+        printf 'Cheetah requires flat namespace without weak binding.\n' >&2
+        exit 1
+    fi
+fi
 case "$deployment" in
-    10.1.5|10.2.8|10.3.9)
+    10.0.4|10.1.5|10.2.8|10.3.9)
         if printf '%s\n' "$commands" | grep -Eq 'LC_(UUID|DYLD_INFO|LOAD_WEAK_DYLIB|FUNCTION_STARTS|DATA_IN_CODE)' ||
            printf '%s\n' "$imports" | grep -Eq '___cxa_atexit|DiskArbitration|\$LDBL128'; then
             printf '%s has unexpected early Mac OS X imports or loader commands.\n' "$slice" >&2
@@ -53,7 +59,7 @@ case "$deployment" in
         fi ;;
 esac
 case "$deployment" in
-    10.1.5|10.2.8|10.3.9|10.4|10.4.4)
+    10.0.4|10.1.5|10.2.8|10.3.9|10.4|10.4.4)
         if printf '%s\n' "$commands" | grep -q LC_VERSION_MIN_MACOSX ||
            printf '%s\n' "$dependencies" | grep -q libgcc ||
            printf '%s\n' "$imports" | grep -Eq '_objc_(enumerationMutation|getProperty|setProperty)'; then
