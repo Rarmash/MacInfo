@@ -130,3 +130,45 @@ signature verification after download. The historical builds ran
 locally. [Modern](https://github.com/Rarmash/MacInfo/actions/runs/48668925587) ·
 [Big Sur](https://github.com/Rarmash/MacInfo/actions/runs/48668924880) ·
 [Legacy Intel](https://github.com/Rarmash/MacInfo/actions/runs/48669296225)
+
+## Cheetah completion evidence
+
+A fresh run of the reconstruction script produced a second 4Q12 link
+tree. Debug and Release, the startup and arithmetic probes, the AppKit
+probe and the archived app passed static checks. The final Cheetah
+archive was produced from that reconstructed tree.
+
+| Mach-O link input | Current version |
+| --- | --- |
+| AppKit | 577.0.0 |
+| Foundation | 397.4.0 |
+| CoreFoundation | 196.4.0 |
+| IOKit | 52.1.0 |
+| ApplicationServices | 16.0.0 |
+| OpenGL | 1.0.0 |
+| libobjc.A | 208.0.0 |
+| libSystem.B | 50.0.0 |
+
+| Local unsigned archive | SHA-256 |
+| --- | --- |
+| `MacInfo-0.4.3-legacy-cheetah-ppc.zip` | `9b2465a8c399ae12da284ebeb4098660c0d1da95b199242682fc7a1601dc3c3b` |
+| `MacInfo-0.4.3-legacy-puma-ppc.zip` | `bccdf6876195669eadb61e4b46d8cbc89477203477443413cb05b1a7c03ca610` |
+
+The previous Puma hash above refers to the intermediate build; the table
+records the packages rebuilt with the Cheetah changes. Both archive
+checks verified LICENSE, executable permissions and byte content after
+extraction. Local regressions include the original suite on Modern,
+standalone Intel tests on Legacy Intel Local, Lion, Snow Leopard and
+Leopard via Rosetta, and static build and test verification for Tiger,
+Panther, Jaguar and Puma. The Tiger synthetic stub test also passed.
+
+The rebuilt Leopard x86_64 app showed ARM64 hardware and an x86-64
+process through Rosetta. Refresh and the 0.4.3 system summary were
+checked in the app. Liquid Glass was inspected in the rebuilt Modern
+app on macOS 27.2.1.
+
+Hosted regression passed on [Modern ARM64](https://github.com/Rarmash/MacInfo/actions/runs/48689952428),
+[Big Sur ARM64 and Intel](https://github.com/Rarmash/MacInfo/actions/runs/48689953343)
+and [Legacy Intel](https://github.com/Rarmash/MacInfo/actions/runs/48690366435).
+The Modern and Big Sur archives passed SHA-256 and signature checks
+after download.
