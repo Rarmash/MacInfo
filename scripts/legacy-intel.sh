@@ -154,7 +154,10 @@ compile_tiger() (
         set -- "$@" -framework DiskArbitration
     fi
     if [ "$profile" != legacy-puma ]; then set -- "$@" -framework OpenGL; fi
-    if [ "$profile" = legacy-cheetah ]; then set -- "$@" -flat_namespace; fi
+    if [ "$profile" = legacy-cheetah ]; then
+        # Bind the original crt1 commons to libSystem for the flat-namespace dyld.
+        set -- "$@" -flat_namespace -commons use_dylibs
+    fi
     "$tiger_linker" -arch "$tiger_arch" -macosx_version_min "$tiger_target" \
         -syslibroot "$sdk_path" "$sdk_path/usr/lib/crt1.o" "$objects/"*.o "$@" \
         -framework Cocoa -framework IOKit -framework ApplicationServices \

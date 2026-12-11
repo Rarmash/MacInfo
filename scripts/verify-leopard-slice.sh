@@ -49,6 +49,12 @@ if [ "$deployment" = 10.0.4 ]; then
         printf 'Cheetah requires flat namespace without weak binding.\n' >&2
         exit 1
     fi
+    if nm -arch "$slice" -m "$binary" |
+       grep -E ' (_mach_init_routine|__cthread_init_routine)$' |
+       grep -qv '(undefined)'; then
+        printf 'Cheetah startup globals must bind to libSystem.\n' >&2
+        exit 1
+    fi
 fi
 case "$deployment" in
     10.0.4|10.1.5|10.2.8|10.3.9)
