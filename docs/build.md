@@ -185,3 +185,19 @@ export MACINFO_PUMA_SDK=/path/to/MacOSX10.1.5.sdk
 
 The archive is unsigned and contains a thin PPC bundle plus LICENSE.
 See [Phase 4.3](phases/phase-4.3.md) for SDK limitations.
+
+
+## Build the Cheetah profile
+
+Follow the [offline media reconstruction procedure](../experiments/cheetah/README.md)
+and set `MACINFO_CHEETAH_SYSROOT` to the resulting 4Q12 directory. Use the same
+PowerPC GCC, XTools and patched linker variables as for Puma.
+
+```sh
+./scripts/build.sh legacy-cheetah Debug
+./scripts/build.sh legacy-cheetah Release
+./scripts/test.sh legacy-cheetah
+./scripts/package.sh legacy-cheetah
+```
+
+The archive is unsigned and contains a thin PPC bundle plus LICENSE.

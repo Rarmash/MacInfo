@@ -1,7 +1,6 @@
 # Phase 4.3 · Puma and Cheetah
 
-MacInfo 0.4.3 (build 14) has an intermediate Puma product. The Cheetah
-product and the final tag are pending.
+MacInfo 0.4.3 (build 14) builds for Puma 10.1.5 and Cheetah 10.0.4. Both are PowerPC releases with historical runtime validation pending.
 
 ## Puma toolchain
 
@@ -53,19 +52,48 @@ from SystemVersion.plist and uses the public IOKit master port and
 inventory remains visible. Cube and PowerBook G3 identifiers supplement
 the existing G3, G4 and iBook families. [Cube catalogue](https://everymac.com/ultimate-mac-lookup/?identify=PowerMac5%2C1) · [Apple PowerBook developer note](https://leopard-adc.pepas.com/documentation/Hardware/Developer_Notes/Macintosh_CPUs-G3/PowerBook/PowerBook.pdf#page=99)
 
-## Cheetah inputs needed
+## Cheetah reconstruction and loader audit
 
-No 10.0.x SDK or original system was available locally. For the proposed
-10.0.4 baseline, provide a read-only image of the March 2001 **Mac OS X
-Developer Tools CD** (catalogued as 691-2963-A) or the **May 2001
-Developer Tools CD** (Developer Tools 10.0.1), plus a legally obtained
-Mac OS X **10.0.4** system tree or original 10.0 installation media and
-Apple's 10.0.4 update to obtain that tree. If available, provide the
-10.0.4 build number from SystemVersion.plist. Historical catalogues
-identify 4Q12. The system tree is needed for the original libSystem,
-dyld and frameworks. The tools supply matching headers, startup and
-historical compiler inputs. A local reconstruction from those inputs
-would be documented as such. [Apple launch announcement](https://www.apple.com/newsroom/2001/03/21Mac-OS-X-Hits-Stores-This-Weekend/) · [March disc inventory](https://www.applepc.org/part-number-reference/macintosh-system-software/) · [May Developer Tools description](https://preserve.mactech.com/articles/mactech/Vol.17/17.08/Aug01ADCDirect/index.html) · [Version catalogue](https://magnusviri.com/macos-info)
+The local system is constructed from the original 10.0 retail disc (4K78),
+March 2001 Developer Tools and the 10.0.4 Combo Update. Original link
+inputs, symlinks, PowerPC slices and framework structures are preserved.
+The original Cheetah `crt1.o` and dyld are inherited from 4K78. The update
+contains `libSystem.B.dylib` with a different payload and the same
+50.0.0 current version. Its SystemVersion.plist identifies 10.0.4
+(4Q12). The supplied archive is a reconstructed link sysroot.
+
+The MacBinary data fork contained an ADC-compressed DMG with a big-endian
+UFS1 partition. The original Combo package's BOM, payload and scripts
+were recovered without mounting UFS. Preflight invokes process shutdown
+and telnet configuration. Postflight handles Classic/printer metadata
+and receipts. Only link inputs and the system version were overlaid.
+The history and hashes are in the [reconstruction procedure](../../experiments/cheetah/README.md).
+
+The build uses GCC for Darwin 16.1 and the existing patched XTools,
+PowerPC 32-bit big-endian, generic subtype, 64-bit long double and
+fragile Objective-C MRC. The Cheetah SDK headers lack C99 stdint.h.
+The profile supplies only the integer types it needs from GCC's
+target macros. GCC selects historical NSString literals because 4Q12
+does not export `__CFConstantStringClassReference`. The modern CF
+constant-object layout is therefore excluded.
+
+The shipped dyld and the product were inspected. The product uses
+flat namespace, `LC_UNIXTHREAD`, legacy stub and pointer sections,
+and strong imports only. Apple documents partial two-level support in
+10.0.4 and compatibility problems with two-level hints on 10.0.
+Flat namespace is the conservative selection. There is no prebinding
+requirement in this build and no modern loader commands.
+[Apple prebinding guidance](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/LaunchTime/Articles/Prebinding.html) ·
+[Apple compiler tools notes](https://web.mit.edu/darwin/src/modules/cctools/RelNotes/CompilerTools.html)
+
+Minimal C linked with 4K78 at the 10.0 flag. That experiment does not
+establish an application baseline for 10.0.0. Startup, arithmetic,
+AppKit and ABI probes and the product linked for 4Q12. The Cheetah
+product independently links original OpenGL, libGL and libGLU. The
+provider uses the SDK's long-width CGL properties and early ATI and
+3dfx IDs. The other six sections reuse Puma's paths. Debug and
+Release and standalone tests were verified statically. Neither the
+probes nor the application were run on Cheetah.
 
 ## Classic Mac OS research
 
@@ -78,15 +106,6 @@ a fork-preserving format for resource forks and Finder metadata. MPW
 and Universal Interfaces have their own licensing. Reuse shared reading
 states and summary semantics without depending on Cocoa objects, Mach
 or IOKit in a classic implementation. [Retro68](https://github.com/autc04/Retro68)
-
-For offline inspection, place the owner-provided media in
-`~/Downloads/MacInfo-toolchains/` and identify which image is the developer
-disc and which contains the system. The combo update is catalogued as
-`Mac_OS_X_10.0.4_UpdateCom.dmg.bin` (20,295,936 bytes). An update package
-requires the original system as its base. The original Apple download
-could not be verified as reachable. Open Darwin source can support the
-loader audit, with the original 10.0.x framework binaries needed for the
-Cocoa import and ABI audit. [10.0.x update catalogue](https://theapplewiki.com/wiki/Firmware/Mac/10.0.x) · [Apple dyld source](https://github.com/apple-oss-distributions/dyld)
 
 ## Archive and local regressions
 

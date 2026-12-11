@@ -28,4 +28,4 @@ The `legacy-leopard` profile builds one AppKit bundle for i386, x86_64, ppc and 
 
 The `legacy-panther` and `legacy-jaguar` profiles build generic PowerPC apps with deployment targets 10.3.9 and 10.2.8. See the [Phase 4.2 report](docs/phases/phase-4.2.md).
 
-Phase 4.3 adds the `legacy-puma` PowerPC build for Mac OS X 10.1.5. Cheetah awaits original 10.0.x link inputs. [Phase 4.3](docs/phases/phase-4.3.md)
+Phase 4.3 adds generic PowerPC builds for Puma 10.1.5 and Cheetah 10.0.4. [Phase 4.3](docs/phases/phase-4.3.md)

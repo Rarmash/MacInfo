@@ -21,3 +21,5 @@ The Leopard and Tiger profiles share the Objective-C/AppKit code and use MRC. Le
 Panther and Jaguar extend the same MRC AppKit implementation. They use the matching SDK startup, a patched native-host linker and a 64-bit long double ABI. Their storage provider lists whole IOKit media and mounted volumes independently. [Phase 4.2](docs/phases/phase-4.2.md)
 
 Puma uses the same MRC AppKit implementation as Jaguar. It selects the original SDK 10.1.5 headers and startup, with early display and battery APIs. [Phase 4.3](docs/phases/phase-4.3.md)
+
+Cheetah uses the same AppKit and MRC layer as Puma with historical Objective-C string literals, flat namespace linkage and the original Cheetah OpenGL inputs.

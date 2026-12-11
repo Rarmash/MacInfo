@@ -40,3 +40,8 @@ Puma uses the Core Graphics active-display list, where the first entry is the
 main display. The selected APIs expose no display connection classification.
 Power uses IOKit battery flags and charge fields. An inventory failure remains
 visible. The graphics renderer inventory is unavailable with the supplied SDK.
+
+Cheetah uses the early display and battery APIs shared with Puma. Its
+original OpenGL libraries allow the provider to report CGL renderer IDs
+and acceleration. The renderer count is independent of physical GPU
+inventory.

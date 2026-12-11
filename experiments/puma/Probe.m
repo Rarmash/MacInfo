@@ -3,7 +3,9 @@
 #import <IOKit/IOKitLib.h>
 #import <IOKit/pwr_mgt/IOPMLib.h>
 #include <stdarg.h>
+#if !defined(MI_CHEETAH)
 #include <stdint.h>
+#endif
 #include <string.h>
 
 typedef struct { uint64_t bytes; long double ratio; } Sample;
@@ -25,7 +27,7 @@ int main(void) {
     const unsigned char expected[] = {1, 2, 3, 4};
     volatile uint64_t bytes = UINT64_C(0x100000005);
     Sample result = sample(0, bytes, 1.25L);
-    CFStringRef label = CFStringCreateCopy(kCFAllocatorDefault, CFSTR("MacInfo probe"));
+    CFStringRef label = CFStringCreateWithCString(kCFAllocatorDefault, "MacInfo probe", kCFStringEncodingASCII);
     CFMutableDictionaryRef media = IOServiceMatching("IOMedia");
     CFArrayRef power = NULL;
     mach_port_t master = MACH_PORT_NULL;

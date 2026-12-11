@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.4.3 (build 14, in progress)
+## 0.4.3 (build 14)
 
-- Added the Puma 10.1.5 PowerPC build and early battery and display providers. Cheetah remains pending. [Phase 4.3](docs/phases/phase-4.3.md)
+- Added the Puma 10.1.5 PowerPC build and early battery and display providers. Added the Cheetah 10.0.4 PowerPC profile with a reconstructed historical sysroot. [Phase 4.3](docs/phases/phase-4.3.md)
 
 ## 0.4.2 (build 13)
 
