@@ -241,3 +241,7 @@ export MACINFO_RETRO68_68K_ROOT=/path/to/retro68-68k/toolchain
 The Release ZIP is in `build/classic-68k/dist`. The fork-preserving HFS image,
 intermediate ELF, link map, instruction report and provenance are in
 `build/classic-68k/Release`. The ZIP ships the MacBinary application.
+
+Both Classic profiles also verify linked instructions and Finder resources.
+See [Phase 5.2](phases/phase-5.2.md) for the provisional System 7 floors and
+runtime test media. Existing Retro68 installations suffice.

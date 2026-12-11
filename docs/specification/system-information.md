@@ -58,3 +58,7 @@ Classic MacInfo reports Gestalt hardware architecture separately from
 the architecture of the executing binary. A 68k program on hardware
 reported as PowerPC can identify emulated execution. A hardware FPU
 reading comes from Gestalt and is independent of the CPU family.
+
+Classic System 7 builds report the Gestalt address-mode bit independently
+of hardware and executing architecture. Original QuickDraw provides one
+1-bit screen's bounds. A missing capability reading leaves depth unavailable.

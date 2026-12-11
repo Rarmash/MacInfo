@@ -33,3 +33,8 @@ The Motorola 68k build shares Classic PowerPC section coverage. It adds
 68k family identifiers and the optional hardware FPU reading for 68k hardware.
 The [68k product report](../phases/phase-5.1.md#product-and-baseline) records
 the API and resource boundaries.
+
+Classic System 7 builds add original QuickDraw display bounds, smaller
+window geometry, the Gestalt address-mode reading and a guarded legacy CPU
+selector. Provider and UI runtime evidence remains open.
+[Phase 5.2](../phases/phase-5.2.md)

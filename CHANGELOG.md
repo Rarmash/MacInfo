@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 (build 18)
+
+- Added provisional System 7 baselines, original monochrome QuickDraw support, a compact layout and lower static memory usage for Classic. [Phase 5.2](docs/phases/phase-5.2.md)
+
 ## 0.5.1 (build 17)
 
 - Added the Classic Motorola 68k CODE build, shared 68k hardware readings and fork-preserving packaging. Historical launch remains open. [Phase 5.1](docs/phases/phase-5.1.md)

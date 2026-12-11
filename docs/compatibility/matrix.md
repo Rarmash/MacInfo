@@ -65,3 +65,14 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 | Mac OS 9 on PowerPC, using Apple 68k emulation | Same traditional 68k product | Untested | Untested |
 
 [68k evidence and validation protocol](../phases/phase-5.1.md)
+
+## System 7 candidates
+
+| System and eligible architecture | Build evidence | Runtime |
+| --- | --- | --- |
+| System 7.0/7.0.1 and applicable System 7.1 variants, 68k | Traditional CODE 0/1 with provisional 7.0 API floor, 68000 instruction and no-FPU audit | Untested, including Macintosh Plus and 24-bit mode |
+| System 7.1.2, early Power Macintosh | CFM/PEF, InterfaceLib-only imports, generic PPC tuned for 601 | Untested |
+| System 7.5–7.5.5 on eligible 68k/PPC machines | Same Classic builds | Untested |
+| Mac OS 7.6/7.6.1 on eligible 32-bit-clean 68030+ and PPC machines | Same Classic builds | Untested |
+
+[System 7 API and hardware evidence](../phases/phase-5.2.md)
