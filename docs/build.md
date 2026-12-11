@@ -203,3 +203,22 @@ PowerPC GCC, XTools and patched linker variables as for Puma.
 The archive is unsigned and contains a thin PPC bundle plus LICENSE.
 
 See the [historical SDK inventory](compatibility/historical-toolchains.md) for media hashes, extraction and toolchain scopes.
+
+## Classic PowerPC
+
+Set `MACINFO_RETRO68_ROOT` to a local Retro68 toolchain installed with Multiversal
+Interfaces. This profile needs CMake, a host C compiler for tests, and Python 3.
+It does not use Xcode. See the [toolchain and license audit](phases/phase-5.0.md).
+
+```sh
+export MACINFO_RETRO68_ROOT=/path/to/retro68/toolchain
+./scripts/build.sh classic-ppc Debug
+./scripts/test.sh classic-ppc Debug
+./scripts/build.sh classic-ppc Release
+./scripts/verify.sh classic-ppc Release
+./scripts/package.sh classic-ppc
+```
+
+The ZIP and SHA-256 appear in `build/classic-ppc/dist`. Transfer
+`MacInfo.bin` with a MacBinary decoder or use the HFS image in
+`build/classic-ppc/Release` for a historical test guest.

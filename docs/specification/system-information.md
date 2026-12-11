@@ -47,3 +47,9 @@ and acceleration. The renderer count is independent of physical GPU
 inventory.
 
 A failed filesystem name conversion does not discard capacity or locality. Negative historical block counts and invalid block sizes are unavailable. See the [functional matrix](../compatibility/functionality.md).
+
+Classic PowerPC preserves native system-script bytes for Pascal volume names
+and TEXT exports. Its display device is a QuickDraw GDevice. Application heap
+free space, logical RAM and the mounted volume allocation reported by the OS
+are separate measurements. The [Classic provider matrix](../phases/phase-5.0.md#product-and-baseline)
+records which fields the initial implementation can read.

@@ -24,3 +24,7 @@ Its embedded dependency paths point to libGL and libGLU, which are absent
 from that SDK payload. Both normal and restricted indirect linking fail.
 Revisit with an original 10.1.5 system tree and match architecture,
 install names, versions and strong exports. See the [Puma audit](../phases/phase-4.3.md).
+
+Classic PowerPC uses a separate set of Toolbox providers with the same seven
+sections and reading states. See the [Classic provider matrix](../phases/phase-5.0.md#product-and-baseline)
+for per-section capabilities and historical API boundaries.

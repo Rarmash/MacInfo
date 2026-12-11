@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (build 16)
+
+- Added the Classic PowerPC CFM/PEF build, native Toolbox interface and verified fork-preserving MacBinary archive. Historical launch remains pending. [Phase 5.0](docs/phases/phase-5.0.md)
+
 ## 0.4.4 (build 15)
 
 - Consolidated Mac OS X build and runtime evidence.

@@ -46,3 +46,13 @@ The 0.3.3 consolidation preserves the Snow Leopard build floor. Historical runti
 Legacy loader output may omit an encoded minimum. See the [Phase 4.1 report](../phases/phase-4.1.md) for the evidence available per slice.
 
 For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/phase-4.4.md) and the [historical runtime plan](historical-runtime.md).
+
+## Classic PowerPC
+
+| Candidate OS | Build evidence | Runtime | Functional and UI |
+| --- | --- | --- | --- |
+| Mac OS 8.0–8.1 PPC | 32-bit PPC CFM/PEF, provisional 8.0 API floor | Untested | Untested |
+| Mac OS 8.5–8.6 PPC | Same CFM product | Untested | Untested |
+| Mac OS 9.0–9.2.2 PPC | Same CFM product | Untested | Untested |
+
+[Classic build, imports and validation protocol](../phases/phase-5.0.md)
