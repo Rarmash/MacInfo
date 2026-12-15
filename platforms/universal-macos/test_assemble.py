@@ -76,6 +76,14 @@ class Assembly(unittest.TestCase):
                      "0.7.0", "24", self.license, {}, False,
                      gui_bridge=executable(self.root / "WrongBridge", 0x100000c))
 
+    def test_refuse_mislabeled_native_profile(self):
+        path = self.child / "Contents/Info.plist"
+        info = plistlib.loads(path.read_bytes())
+        info["MacInfoBuildProfile"] = "legacy-tiger"
+        path.write_bytes(plistlib.dumps(info))
+        with self.assertRaisesRegex(ValueError, "declared payload profile"):
+            self.run_assembly()
+
     def test_partial_and_deterministic_trees(self):
         x = self.run_assembly()
         y = self.run_assembly(self.root / "Later.app")
