@@ -6,6 +6,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 import build
+import explorer
+from urllib.parse import parse_qs
 
 
 class Page(HTMLParser):
@@ -32,7 +34,8 @@ class Page(HTMLParser):
 
 def main():
     out = Path(sys.argv[1]).resolve()
-    assert {p.name for p in out.glob("*.html")} == set(build.PAGES)
+    models, evidence = explorer.catalog()
+    assert {p.name for p in out.glob("*.html")} == set(build.PAGES) | {explorer.page_link(m) for m in models}
     pages = {}
     local_links, remote_links = set(), set()
     for path in out.glob("*.html"):
@@ -65,12 +68,28 @@ def main():
     for _, original, _, _, _ in screenshots:
         assert (out / "screenshots" / original.name).read_bytes() == original.read_bytes()
         assert "screenshots/" + original.name in pages["gallery.html"].links
+    scoped_sources = {url for model in models for url in model["sources"]}
+    scoped_sources.update(row["source"] for rows in evidence.values() for row in rows)
     for target in remote_links:
         url = urlparse(target)
-        assert url.netloc == "github.com" and url.path.startswith("/Rarmash/MacInfo"), target
+        assert target in scoped_sources or (url.netloc == "github.com" and url.path.startswith("/Rarmash/MacInfo")), target
+    assert (out / "explorer.html").read_text(encoding="utf-8").count(" data-model ") == len(models)
+    for model in models:
+        filename=explorer.page_link(model)
+        assert filename in pages["explorer.html"].links
+        assert explorer.form_url(model) in pages[filename].links
+        query=parse_qs(urlparse(explorer.form_url(model)).query)
+        assert set(query) == {"template", "macintosh-model", "processor-architecture"}
+        assert query["macintosh-model"][0].startswith(model["name"])
+    arm_page=(out / "model-macbook-pro-14-m5-mac17-9.html").read_text(encoding="utf-8")
+    nearby=(out / "model-macbook-pro-14-m5-mac17-7.html").read_text(encoding="utf-8")
+    assert "Verified on physical hardware" in arm_page and "Rosetta 2" in arm_page
+    assert "Verified on physical hardware" not in nearby and "No model-specific MacInfo evidence" in nearby
+    oldest=(out / "model-macintosh-128k.html").read_text(encoding="utf-8")
+    assert "Compact MFS" in oldest and "Classic Fat HFS disk" not in oldest
     assert (out / ".nojekyll").is_file()
-    print(f"Checked {len(pages)} pages, {len(local_links)} local targets, {len(remote_links)} GitHub links, "
-          f"{len(rows)} evidence rows and {len(screenshots)} byte-identical originals.")
+    print(f"Checked {len(pages)} pages, {len(local_links)} local targets, {len(remote_links)} external links, "
+          f"{len(rows)} matrix rows, {len(models)} model permalinks and {len(screenshots)} byte-identical originals.")
 
 
 if __name__ == "__main__":

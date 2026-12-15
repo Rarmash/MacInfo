@@ -1,0 +1,643 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "power-macintosh-6100-60av",
+      "name": "Power Macintosh 6100/60AV",
+      "family": "Power Macintosh",
+      "year": 1994,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC 601",
+      "clock": "60 MHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/112101"
+      ]
+    },
+    {
+      "id": "power-macintosh-6100-66av",
+      "name": "Power Macintosh 6100/66AV",
+      "family": "Power Macintosh",
+      "year": 1995,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC 601",
+      "clock": "66 MHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/112097"
+      ]
+    },
+    {
+      "id": "power-macintosh-g3-desktop",
+      "name": "Power Macintosh G3 Desktop",
+      "family": "Power Macintosh",
+      "year": 1997,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "233/266 MHz; 300 MHz option",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/112279"
+      ]
+    },
+    {
+      "id": "power-macintosh-g3-aio",
+      "name": "Power Macintosh G3 All-In-One",
+      "family": "Power Macintosh",
+      "year": 1998,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "233/266 MHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/112283"
+      ]
+    },
+    {
+      "id": "power-macintosh-g3-blue-white",
+      "name": "Power Macintosh G3 (Blue and White)",
+      "family": "Power Macintosh",
+      "year": 1999,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "350/400/450 MHz documented",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/112293"
+      ]
+    },
+    {
+      "id": "imac-333",
+      "name": "iMac (333 MHz)",
+      "family": "iMac",
+      "year": 1999,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "333 MHz",
+      "factory_ram": "32 MB",
+      "official_os": {
+        "shipped": "Mac OS 8.5.1",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/112286"
+      ]
+    },
+    {
+      "id": "imac-slot-loading",
+      "name": "iMac (Slot Loading)",
+      "family": "iMac",
+      "year": 1999,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "350/400 MHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": "Mac OS 8.6",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/112301"
+      ]
+    },
+    {
+      "id": "imac-early-2001",
+      "name": "iMac (early 2001)",
+      "family": "iMac",
+      "year": 2001,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "400/500/600 MHz",
+      "factory_ram": "64/128 MB",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2001/02/22Apple-Unveils-New-iMacs-With-CD-RW-Drives-iTunes-Software/"
+      ]
+    },
+    {
+      "id": "imac-flat-15-2002",
+      "name": "iMac (15-inch Flat Panel)",
+      "family": "iMac",
+      "year": 2002,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "700/800 MHz",
+      "factory_ram": "128/256 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.1.2 and Mac OS 9.2.2 bundled",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2002/01/07Apple-Unveils-the-New-iMac/"
+      ]
+    },
+    {
+      "id": "imac-flat-17-2002",
+      "name": "iMac (17-inch Flat Panel)",
+      "family": "iMac",
+      "year": 2002,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "800 MHz",
+      "factory_ram": "256 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.2 Jaguar (announced)",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2002/07/17Apple-Unveils-17-inch-Flat-Screen-iMac/"
+      ]
+    },
+    {
+      "id": "imac-g5-2004",
+      "name": "iMac G5 (original)",
+      "family": "iMac",
+      "year": 2004,
+      "architecture": "PPC64",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G5",
+      "clock": "1.6/1.8 GHz",
+      "factory_ram": "256 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.3 Panther",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
+      "sources": [
+        "https://www.apple.com/newsroom/2004/08/31Apple-Unveils-the-New-iMac-G5/"
+      ]
+    },
+    {
+      "id": "imac-g5-isight",
+      "name": "iMac G5 (iSight)",
+      "family": "iMac",
+      "year": 2005,
+      "architecture": "PPC64",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G5",
+      "clock": "1.9/2.1 GHz",
+      "factory_ram": "512 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.4 Tiger",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
+      "sources": [
+        "https://www.apple.com/newsroom/2005/10/12Apple-Introduces-the-New-iMac-G5/"
+      ]
+    },
+    {
+      "id": "emac-2002",
+      "name": "eMac (original)",
+      "family": "eMac",
+      "year": 2002,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "700 MHz",
+      "factory_ram": "128 MB",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2002/06/04Apple-To-Offer-Popular-eMac-to-Consumers/"
+      ]
+    },
+    {
+      "id": "emac-usb2",
+      "name": "eMac (USB 2.0)",
+      "family": "eMac",
+      "year": 2004,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "1.25 GHz",
+      "factory_ram": "256 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.3 Panther",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2004/04/13Apple-Announces-a-Faster-More-Affordable-eMac/"
+      ]
+    },
+    {
+      "id": "mac-mini-g4",
+      "name": "Mac mini (original G4)",
+      "family": "Mac mini",
+      "year": 2005,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "1.25/1.42 GHz",
+      "factory_ram": "256 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.3 Panther",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2005/01/11Apple-Introduces-Mac-mini/"
+      ]
+    },
+    {
+      "id": "xserve-g4",
+      "name": "Xserve (original)",
+      "family": "Xserve",
+      "year": 2002,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "1 GHz single or dual",
+      "factory_ram": "256/512 MB",
+      "official_os": {
+        "shipped": "Mac OS X Server (version not specified here)",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2002/05/14Apple-Introduces-Xserve-1U-Rack-Mount-Server/"
+      ]
+    },
+    {
+      "id": "xserve-g5",
+      "name": "Xserve G5 (original)",
+      "family": "Xserve",
+      "year": 2004,
+      "architecture": "PPC64",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G5",
+      "clock": "2 GHz single or dual",
+      "factory_ram": "512 MB/1 GB",
+      "official_os": {
+        "shipped": "Mac OS X Server (version not specified here)",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
+      "sources": [
+        "https://www.apple.com/newsroom/2004/01/06Apple-Introduces-Xserve-G5/"
+      ]
+    },
+    {
+      "id": "ibook-original",
+      "name": "iBook (original clamshell)",
+      "family": "iBook",
+      "year": 1999,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2000/01/25PC-Data-Ranks-iBook-Number-One-Portable-in-U-S/"
+      ]
+    },
+    {
+      "id": "ibook-late-2001",
+      "name": "iBook (Late 2001)",
+      "family": "iBook",
+      "year": 2001,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "500/600 MHz",
+      "factory_ram": "128 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.1 and Mac OS 9.2.1 bundled",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2001/10/16Apple-Enhances-Popular-iBook-Line/"
+      ]
+    },
+    {
+      "id": "ibook-g4-mid-2005",
+      "name": "iBook G4 (Mid 2005)",
+      "family": "iBook",
+      "year": 2005,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "1.33/1.42 GHz",
+      "factory_ram": "512 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.4 Tiger",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2005/07/26Apple-Unveils-Faster-iBooks/"
+      ]
+    },
+    {
+      "id": "powerbook-g4-titanium",
+      "name": "PowerBook G4 (original Titanium)",
+      "family": "PowerBook",
+      "year": 2001,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "400/500 MHz",
+      "factory_ram": "128/256 MB",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2001/01/09Apple-Unveils-One-Inch-Thick-Titanium-PowerBook-G4/"
+      ]
+    },
+    {
+      "id": "powerbook-g4-12-2003",
+      "name": "PowerBook G4 (12-inch, original)",
+      "family": "PowerBook",
+      "year": 2003,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "867 MHz",
+      "factory_ram": "256 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.2 Jaguar",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2003/01/07Apple-Introduces-Its-Smallest-Notebook-Ever/"
+      ]
+    },
+    {
+      "id": "power-mac-g4-july-2001",
+      "name": "Power Mac G4 (July 2001)",
+      "family": "Power Macintosh",
+      "year": 2001,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "733/867 MHz or dual 800 MHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2001/07/18Apple-Debuts-New-Power-Mac-G4-Line/"
+      ]
+    },
+    {
+      "id": "power-mac-g4-aug-2002",
+      "name": "Power Mac G4 (August 2002)",
+      "family": "Power Macintosh",
+      "year": 2002,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G4",
+      "clock": "Dual 867 MHz/1 GHz/1.25 GHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": "Mac OS X 10.2 Jaguar",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://www.apple.com/newsroom/2002/08/13Apple-Unveils-Dual-Processor-Power-Macs-Starting-at-1-699/"
+      ]
+    },
+    {
+      "id": "power-mac-g5-2003",
+      "name": "Power Mac G5 (original)",
+      "family": "Power Macintosh",
+      "year": 2003,
+      "architecture": "PPC64",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G5",
+      "clock": "1.6/1.8 GHz or dual 2 GHz",
+      "factory_ram": "256/512 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.2 Jaguar",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
+      "sources": [
+        "https://www.apple.com/newsroom/2003/06/23Apple-Unleashes-the-Worlds-Fastest-Personal-Computer-the-Power-Mac-G5/"
+      ]
+    },
+    {
+      "id": "power-mac-g5-late-2005-dual",
+      "name": "Power Mac G5 Dual (Late 2005)",
+      "family": "Power Macintosh",
+      "year": 2005,
+      "architecture": "PPC64",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "Dual-core PowerPC G5",
+      "clock": "2/2.3 GHz",
+      "factory_ram": "512 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.4 Tiger",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
+      "sources": [
+        "https://www.apple.com/newsroom/2005/10/19Apple-Introduces-Power-Mac-G5-Quad-Power-Mac-G5-Dual/"
+      ]
+    },
+    {
+      "id": "power-mac-g5-late-2005-quad",
+      "name": "Power Mac G5 Quad (Late 2005)",
+      "family": "Power Macintosh",
+      "year": 2005,
+      "architecture": "PPC64",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "Two dual-core PowerPC G5 processors",
+      "clock": "2.5 GHz",
+      "factory_ram": "512 MB",
+      "official_os": {
+        "shipped": "Mac OS X 10.4 Tiger",
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
+      "sources": [
+        "https://www.apple.com/newsroom/2005/10/19Apple-Introduces-Power-Mac-G5-Quad-Power-Mac-G5-Dual/"
+      ]
+    },
+    {
+      "id": "imac-233-1998",
+      "name": "iMac (233 MHz, 1998)",
+      "family": "iMac",
+      "year": 1998,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "233 MHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": "Mac OS 8.1 or Mac OS 8.5, depending on revision",
+        "minimum": "Mac OS 8.1",
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "The archived specification covers more than one 233 MHz configuration; board-level revisions are not yet separate.",
+      "sources": [
+        "https://support.apple.com/en-us/112281"
+      ]
+    },
+    {
+      "id": "powerbook-g3-series-233",
+      "name": "PowerBook G3 Series (233 MHz, 1998)",
+      "family": "PowerBook",
+      "year": 1998,
+      "architecture": "PPC",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "PowerPC G3",
+      "clock": "233 MHz",
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": "The linked Apple record includes several clock variants; this card describes the 233 MHz unit.",
+      "sources": [
+        "https://support.apple.com/en-la/112174"
+      ]
+    }
+  ]
+}

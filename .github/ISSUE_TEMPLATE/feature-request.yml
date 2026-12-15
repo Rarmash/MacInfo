@@ -1,0 +1,27 @@
+name: "Feature Request"
+description: "Suggest an improvement and explain the problem it would solve."
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "GitHub issues are public. Review reports, logs and images before sharing. Remove serial numbers, hardware UUIDs, account names, private paths, tokens and any other personal or confidential data. Do not attach ROMs or OS disk images."
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What are you trying to do?"
+      description: "Describe the task or problem in your own words."
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Suggested improvement"
+      description: "What would help, and on which Macintosh generations or operating systems?"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives or context (optional)"
+      description: "Share workarounds, examples or trade-offs if useful."

@@ -1,0 +1,1330 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "macbook-air-m1-2020",
+      "name": "MacBook Air (M1, 2020)",
+      "family": "MacBook Air",
+      "year": 2020,
+      "architecture": "ARM64",
+      "identifiers": [
+        "MacBookAir10,1"
+      ],
+      "model_numbers": [
+        "A2337"
+      ],
+      "cpu": "Apple M1",
+      "clock": null,
+      "factory_ram": "8/16 GB unified",
+      "official_os": {
+        "shipped": "macOS 11 Big Sur",
+        "minimum": "macOS 11 Big Sur (first supported OS family; exact patch not recorded)",
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869",
+        "https://support.apple.com/en-us/111883",
+        "https://regulatoryinfo.apple.com/rfexposure/macbookair10%2C1/en",
+        "https://www.apple.com/newsroom/2020/11/introducing-the-next-generation-of-mac/"
+      ]
+    },
+    {
+      "id": "macbook-air-m2-2022",
+      "name": "MacBook Air (M2, 2022)",
+      "family": "MacBook Air",
+      "year": 2022,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,2"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869"
+      ]
+    },
+    {
+      "id": "macbook-air-15-m2-2023",
+      "name": "MacBook Air (15-inch, M2, 2023)",
+      "family": "MacBook Air",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,15"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869"
+      ]
+    },
+    {
+      "id": "macbook-air-13-m3-2024",
+      "name": "MacBook Air (13-inch, M3, 2024)",
+      "family": "MacBook Air",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,12"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869"
+      ]
+    },
+    {
+      "id": "macbook-air-15-m3-2024",
+      "name": "MacBook Air (15-inch, M3, 2024)",
+      "family": "MacBook Air",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,13"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869"
+      ]
+    },
+    {
+      "id": "macbook-air-13-m4-2025",
+      "name": "MacBook Air (13-inch, M4, 2025)",
+      "family": "MacBook Air",
+      "year": 2025,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,12"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869"
+      ]
+    },
+    {
+      "id": "macbook-air-15-m4-2025",
+      "name": "MacBook Air (15-inch, M4, 2025)",
+      "family": "MacBook Air",
+      "year": 2025,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,13"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869"
+      ]
+    },
+    {
+      "id": "macbook-air-13-m5-2026",
+      "name": "MacBook Air (13-inch, M5, 2026)",
+      "family": "MacBook Air",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,3"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5",
+      "clock": null,
+      "factory_ram": "16/24/32 GB unified",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869",
+        "https://support.apple.com/en-us/126320"
+      ]
+    },
+    {
+      "id": "macbook-air-15-m5-2026",
+      "name": "MacBook Air (15-inch, M5, 2026)",
+      "family": "MacBook Air",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,4"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5",
+      "clock": null,
+      "factory_ram": "16/24/32 GB unified",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102869",
+        "https://support.apple.com/en-us/126321"
+      ]
+    },
+    {
+      "id": "macbook-pro-13-m1-2020",
+      "name": "MacBook Pro (13-inch, M1, 2020)",
+      "family": "MacBook Pro",
+      "year": 2020,
+      "architecture": "ARM64",
+      "identifiers": [
+        "MacBookPro17,1"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M1",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": "macOS 11 Big Sur",
+        "minimum": "macOS 11 Big Sur (first supported OS family; exact patch not recorded)",
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052",
+        "https://www.apple.com/newsroom/2020/11/introducing-the-next-generation-of-mac/"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-2021",
+      "name": "MacBook Pro (14-inch, 2021)",
+      "family": "MacBook Pro",
+      "year": 2021,
+      "architecture": "ARM64",
+      "identifiers": [
+        "MacBookPro18,3",
+        "MacBookPro18,4"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M1 Pro or M1 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-16-2021",
+      "name": "MacBook Pro (16-inch, 2021)",
+      "family": "MacBook Pro",
+      "year": 2021,
+      "architecture": "ARM64",
+      "identifiers": [
+        "MacBookPro18,1",
+        "MacBookPro18,2"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M1 Pro or M1 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-13-m2-2022",
+      "name": "MacBook Pro (13-inch, M2, 2022)",
+      "family": "MacBook Pro",
+      "year": 2022,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,7"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-early-2023",
+      "name": "MacBook Pro (14-inch, 2023)",
+      "family": "MacBook Pro",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,5",
+        "Mac14,9"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2 Pro or M2 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-16-early-2023",
+      "name": "MacBook Pro (16-inch, 2023)",
+      "family": "MacBook Pro",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,6",
+        "Mac14,10"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2 Pro or M2 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-m3-2023",
+      "name": "MacBook Pro (14-inch, M3, Nov 2023)",
+      "family": "MacBook Pro",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,3"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-pro-max-2023",
+      "name": "MacBook Pro (14-inch, M3 Pro or M3 Max, Nov 2023)",
+      "family": "MacBook Pro",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,6",
+        "Mac15,8",
+        "Mac15,10"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3 Pro or M3 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-16-pro-max-2023",
+      "name": "MacBook Pro (16-inch, Nov 2023)",
+      "family": "MacBook Pro",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,7",
+        "Mac15,9",
+        "Mac15,11"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3 Pro or M3 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-m4-2024",
+      "name": "MacBook Pro (14-inch, M4, 2024)",
+      "family": "MacBook Pro",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,1"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-pro-max-2024",
+      "name": "MacBook Pro (14-inch, M4 Pro or M4 Max, 2024)",
+      "family": "MacBook Pro",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,6",
+        "Mac16,8"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4 Pro or M4 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-16-pro-max-2024",
+      "name": "MacBook Pro (16-inch, 2024)",
+      "family": "MacBook Pro",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,7",
+        "Mac16,5"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4 Pro or M4 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-m5-2025",
+      "name": "MacBook Pro (14-inch, M5, 2025)",
+      "family": "MacBook Pro",
+      "year": 2025,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,2"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-m5-mac17-9",
+      "name": "MacBook Pro (14-inch, M5 Pro configuration, 2026)",
+      "family": "MacBook Pro",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,9"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5 Pro",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": "Published MacInfo screenshots identify this unit as Mac17,9 with M5 Pro and 24 GB. Evidence is not assigned to other configurations.",
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-m5-mac17-7",
+      "name": "MacBook Pro (14-inch, 2026, Mac17,7)",
+      "family": "MacBook Pro",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,7"
+      ],
+      "model_numbers": [],
+      "cpu": null,
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": "Grouped by Apple under the same marketed launch; model-specific CPU details are not yet documented here.",
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-16-pro-max-2026",
+      "name": "MacBook Pro (16-inch, M5 Pro or M5 Max, 2026)",
+      "family": "MacBook Pro",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,6",
+        "Mac17,8"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5 Pro or M5 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-proled-2026",
+      "name": "MacBook Pro (14-inch, PROLED, 2026)",
+      "family": "MacBook Pro",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,11",
+        "Mac17,13"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5 Pro or M5 Max",
+      "clock": null,
+      "factory_ram": "24/48/64 GB (M5 Pro); 36/48/64/128 GB (M5 Max), depending on chip",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052",
+        "https://support.apple.com/en-us/148301"
+      ]
+    },
+    {
+      "id": "macbook-pro-16-proled-2026",
+      "name": "MacBook Pro (16-inch, PROLED, 2026)",
+      "family": "MacBook Pro",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,10",
+        "Mac17,12"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5 Pro or M5 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052"
+      ]
+    },
+    {
+      "id": "macbook-pro-14-m6-2026",
+      "name": "MacBook Pro (14-inch, M6, 2026)",
+      "family": "MacBook Pro",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac18,1"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M6",
+      "clock": null,
+      "factory_ram": "16/24/32 GB unified",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108052",
+        "https://support.apple.com/en-us/148300"
+      ]
+    },
+    {
+      "id": "imac-24-m1-four-port",
+      "name": "iMac (24-inch, M1, 2021, Four ports)",
+      "family": "iMac",
+      "year": 2021,
+      "architecture": "ARM64",
+      "identifiers": [
+        "iMac21,1"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M1",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054"
+      ]
+    },
+    {
+      "id": "imac-24-m1-two-port",
+      "name": "iMac (24-inch, M1, 2021, Two ports)",
+      "family": "iMac",
+      "year": 2021,
+      "architecture": "ARM64",
+      "identifiers": [
+        "iMac21,2"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M1",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054"
+      ]
+    },
+    {
+      "id": "imac-24-m3-four-port",
+      "name": "iMac (24-inch, M3, 2023, Four ports)",
+      "family": "iMac",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,5"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054"
+      ]
+    },
+    {
+      "id": "imac-24-m3-two-port",
+      "name": "iMac (24-inch, M3, 2023, Two ports)",
+      "family": "iMac",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,4"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054"
+      ]
+    },
+    {
+      "id": "imac-24-m4-four-port",
+      "name": "iMac (24-inch, M4, 2024, Four ports)",
+      "family": "iMac",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,3"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054"
+      ]
+    },
+    {
+      "id": "imac-24-m4-two-port",
+      "name": "iMac (24-inch, M4, 2024, Two ports)",
+      "family": "iMac",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,2"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054"
+      ]
+    },
+    {
+      "id": "imac-24-m6-four-port",
+      "name": "iMac (24-inch, M6, 2026, Four ports)",
+      "family": "iMac",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac18,4"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M6",
+      "clock": null,
+      "factory_ram": "16/24/32 GB unified",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054",
+        "https://support.apple.com/en-us/148299"
+      ]
+    },
+    {
+      "id": "imac-24-m6-two-port",
+      "name": "iMac (24-inch, M6, 2026, Two ports)",
+      "family": "iMac",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac18,3"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M6",
+      "clock": null,
+      "factory_ram": "16/24 GB unified",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/108054",
+        "https://support.apple.com/en-us/148298"
+      ]
+    },
+    {
+      "id": "mac-mini-m1-2020",
+      "name": "Mac mini (M1, 2020)",
+      "family": "Mac mini",
+      "year": 2020,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Macmini9,1"
+      ],
+      "model_numbers": [
+        "A2348"
+      ],
+      "cpu": "Apple M1",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": "macOS 11 Big Sur",
+        "minimum": "macOS 11 Big Sur (first supported OS family; exact patch not recorded)",
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102852",
+        "https://www.apple.com/tw/nccid/",
+        "https://www.apple.com/newsroom/2020/11/introducing-the-next-generation-of-mac/"
+      ]
+    },
+    {
+      "id": "mac-mini-m2-2023",
+      "name": "Mac mini (M2, 2023)",
+      "family": "Mac mini",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,3"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102852"
+      ]
+    },
+    {
+      "id": "mac-mini-m2-pro-2023",
+      "name": "Mac mini (M2 Pro, 2023)",
+      "family": "Mac mini",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,12"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2 Pro",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102852"
+      ]
+    },
+    {
+      "id": "mac-mini-m4-2024",
+      "name": "Mac mini (M4, 2024)",
+      "family": "Mac mini",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,10"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102852"
+      ]
+    },
+    {
+      "id": "mac-mini-m4-pro-2024",
+      "name": "Mac mini (M4 Pro, 2024)",
+      "family": "Mac mini",
+      "year": 2024,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,11"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4 Pro",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102852"
+      ]
+    },
+    {
+      "id": "mac-mini-m6-2026",
+      "name": "Mac mini (M6, 2026)",
+      "family": "Mac mini",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac18,5"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M6",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102852"
+      ]
+    },
+    {
+      "id": "mac-mini-m5-pro-2026",
+      "name": "Mac mini (M5 Pro, 2026)",
+      "family": "Mac mini",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,16"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5 Pro",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102852"
+      ]
+    },
+    {
+      "id": "mac-studio-m1-max-2022",
+      "name": "Mac Studio (M1 Max, 2022)",
+      "family": "Mac Studio",
+      "year": 2022,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac13,1"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M1 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231"
+      ]
+    },
+    {
+      "id": "mac-studio-m1-ultra-2022",
+      "name": "Mac Studio (M1 Ultra, 2022)",
+      "family": "Mac Studio",
+      "year": 2022,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac13,2"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M1 Ultra",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231"
+      ]
+    },
+    {
+      "id": "mac-studio-m2-max-2023",
+      "name": "Mac Studio (M2 Max, 2023)",
+      "family": "Mac Studio",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,13"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231"
+      ]
+    },
+    {
+      "id": "mac-studio-m2-ultra-2023",
+      "name": "Mac Studio (M2 Ultra, 2023)",
+      "family": "Mac Studio",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,14"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2 Ultra",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231"
+      ]
+    },
+    {
+      "id": "mac-studio-m4-max-2025",
+      "name": "Mac Studio (M4 Max, 2025)",
+      "family": "Mac Studio",
+      "year": 2025,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac16,9"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M4 Max",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231"
+      ]
+    },
+    {
+      "id": "mac-studio-m3-ultra-2025",
+      "name": "Mac Studio (M3 Ultra, 2025)",
+      "family": "Mac Studio",
+      "year": 2025,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac15,14"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M3 Ultra",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231"
+      ]
+    },
+    {
+      "id": "mac-studio-m5-max-2026",
+      "name": "Mac Studio (M5 Max, 2026)",
+      "family": "Mac Studio",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,14"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5 Max",
+      "clock": null,
+      "factory_ram": "36/48/64/128 GB unified, depending on chip",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231",
+        "https://support.apple.com/en-us/128107"
+      ]
+    },
+    {
+      "id": "mac-studio-m5-ultra-2026",
+      "name": "Mac Studio (M5 Ultra, 2026)",
+      "family": "Mac Studio",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac17,15"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M5 Ultra",
+      "clock": null,
+      "factory_ram": "96/256/512 GB unified, depending on chip",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102231",
+        "https://support.apple.com/en-us/128107"
+      ]
+    },
+    {
+      "id": "mac-pro-2023",
+      "name": "Mac Pro (2023)",
+      "family": "Mac Pro",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,8"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2 Ultra",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102887"
+      ]
+    },
+    {
+      "id": "mac-pro-rack-2023",
+      "name": "Mac Pro (Rack, 2023)",
+      "family": "Mac Pro",
+      "year": 2023,
+      "architecture": "ARM64",
+      "identifiers": [
+        "Mac14,8"
+      ],
+      "model_numbers": [],
+      "cpu": "Apple M2 Ultra",
+      "clock": null,
+      "factory_ram": null,
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": "macOS 27"
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/102887"
+      ]
+    },
+    {
+      "id": "macbook-neo-2026",
+      "name": "MacBook Neo (2026)",
+      "family": "MacBook Neo",
+      "year": 2026,
+      "architecture": "ARM64",
+      "identifiers": [],
+      "model_numbers": [],
+      "cpu": "Apple A18 Pro",
+      "clock": null,
+      "factory_ram": "8 GB unified",
+      "official_os": {
+        "shipped": null,
+        "minimum": null,
+        "maximum": null,
+        "latest_listed": null
+      },
+      "notes": null,
+      "sources": [
+        "https://support.apple.com/en-us/126322"
+      ]
+    }
+  ]
+}

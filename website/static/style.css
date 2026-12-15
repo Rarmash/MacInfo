@@ -152,3 +152,21 @@ td .status { margin-right: .15rem; }
   .table-wrap:not(.matrix) table { min-width: 37rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+
+.catalog-decades { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1rem; }
+.catalog-filters { position: relative; }
+.catalog-filters label { flex-basis: 12.5rem; }
+.catalog-filters input { width: 100%; min-width: 0; height: 2.75rem; padding: .4rem .5rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .55rem; font: inherit; }
+.catalog-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
+.catalog-card h3 { font-size: 1.22rem; }
+.catalog-badges { display: flex; flex-wrap: wrap; gap: .3rem .6rem; }
+.evidence-badge { display: inline-flex; gap: .35rem; align-items: center; padding: .18rem .45rem; border: 1px solid var(--line); background: var(--soft); border-radius: .5rem; font-size: .79rem; }
+.model-back { margin: 1.5rem 0 0; }
+.model-intro { padding-top: 1rem; }
+.model-facts { margin: .5rem 0; }
+.model-facts dt { font-weight: 650; }
+.model-facts dd { margin: 0 0 .45rem; overflow-wrap: anywhere; }
+.evidence-list { list-style: none; padding: 0; margin: .7rem 0; }
+.evidence-list > li { padding: .7rem 0; border-top: 1px solid var(--line); }
+.evidence-list p { margin: .4rem 0 0; }
+@media (max-width: 42rem) { .catalog-filters label { flex-basis: 9.5rem; } }

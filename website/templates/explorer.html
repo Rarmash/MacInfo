@@ -1,0 +1,15 @@
+<header class="page-intro"><p class="eyebrow">From the 128K to Apple Silicon</p>
+<h1>Compatibility Explorer</h1>
+<p class="lede">Find your Macintosh, see the sourced hardware details, and check which MacInfo configurations have actually been tested.</p></header>
+<p><strong>$count catalog records</strong> across $families families and $architecture_count hardware architectures. This catalog is not exhaustive. Missing specifications, regional and board revisions, and untested configurations are not claims of support or lack of support.</p>
+<p>The OS filter uses explicitly recorded versions from manufacturer sources or model-specific MacInfo evidence. It does not infer a complete supported range between two entries. See the <a href="compatibility.html">OS and architecture matrix</a> for generic build and CI evidence.</p>
+<form id="catalog-filters" class="chooser catalog-filters" hidden>
+<label>Search models<input id="catalog-search" type="search" placeholder="Macintosh Plus, Mac17,9…" autocomplete="off"></label>
+$filters
+<button type="reset" class="button">Clear filters</button>
+</form>
+<p id="catalog-count" role="status">$count models and revision records</p>
+<nav class="catalog-decades" aria-label="Chronological jump links">$decade_nav</nav>
+<details class="section"><summary>Evidence legend</summary><div class="catalog-badges">$legend</div>
+<p class="muted">Statuses refer to the specific app version, OS and configuration in a card. “Untested” here means no model-specific evidence is recorded, not that no one has tried the app.</p></details>
+$decades

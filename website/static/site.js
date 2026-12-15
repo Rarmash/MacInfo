@@ -93,3 +93,39 @@
       .finally(() => clearTimeout(timeout));
   }
 })();
+
+(() => {
+  "use strict";
+  const get = (id) => document.getElementById(id);
+  const form = get("catalog-filters");
+  if (!form) return;
+  const cards = [...document.querySelectorAll("[data-model]")];
+  const decades = [...document.querySelectorAll("[data-decade]")];
+  const normalize = (s) => s.normalize("NFKC").toLowerCase().trim();
+  const update = () => {
+    const terms = normalize(get("catalog-search").value).split(/\s+/).filter(Boolean);
+    const filters = ["family","year","arch","os","evidence"].map((key) => [key, get("catalog-" + key).value]);
+    let count = 0;
+    for (const card of cards) {
+      const match = terms.every((part) => normalize(card.dataset.search).includes(part)) &&
+        filters.every(([key,value]) => !value || (key === "os" || key === "evidence"
+          ? card.dataset[key].split(" ").includes(value) : card.dataset[key] === value));
+      card.hidden = !match;
+      if (match) count++;
+    }
+    for (const group of decades) {
+      group.hidden = !group.querySelector("[data-model]:not([hidden])");
+      const jump = document.querySelector('.catalog-decades a[href="#' + group.id + '"]');
+      if (jump) jump.hidden = group.hidden;
+    }
+    get("catalog-count").textContent = count
+      ? `${count} of ${cards.length} model and revision records`
+      : "No model records match. Try fewer filters.";
+  };
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("reset", () => requestAnimationFrame(update));
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.hidden = false;
+  update();
+})();

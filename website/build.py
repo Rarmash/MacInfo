@@ -12,13 +12,15 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
+import explorer
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GH = "https://github.com/Rarmash/MacInfo"
 SITE = "https://rarmash.github.io/MacInfo/"
 API = "https://api.github.com/repos/Rarmash/MacInfo/releases?per_page=30"
 PAGES = {"index.html": "Home", "downloads.html": "Downloads",
-         "compatibility.html": "Compatibility", "gallery.html": "Gallery",
+         "compatibility.html": "Compatibility", "explorer.html": "Explorer", "gallery.html": "Gallery",
          "documentation.html": "Documentation", "help-test.html": "Help test",
          "roadmap.html": "Roadmap"}
 MARKS = {"🟢": ("physical", "Physical hardware"), "🟠": ("emulator", "Emulator"),
@@ -97,10 +99,11 @@ def intro(eyebrow, title, copy):
 
 
 def page(filename, body, description, image, base):
-    nav = "".join(f'<a href="{url}"{(" aria-current=\"page\"" if url == filename else "")}>{label}</a>'
+    active = "explorer.html" if filename.startswith("model-") else filename
+    nav = "".join(f'<a href="{url}"{(" aria-current=\"page\"" if url == active else "")}>{label}</a>'
                   for url, label in PAGES.items())
     url = base + ("" if filename == "index.html" else filename)
-    name = "MacInfo • Every generation of Macintosh" if filename == "index.html" else PAGES[filename] + " • MacInfo"
+    name = "MacInfo • Every generation of Macintosh" if filename == "index.html" else (PAGES.get(filename) or description.removeprefix("MacInfo compatibility evidence and sourced specifications for ").removesuffix(".")) + " • MacInfo"
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -277,7 +280,7 @@ def render_matrix(readme):
     notes = "".join("<li>" + inline(" ".join(part.split())) + "</li>" for part in caveats.removeprefix("- ").split("\n- "))
     cols = "".join(f'<th scope="col" data-matrix-arch="{a}"><abbr title="{e(label)}">{e(a)}</abbr></th>' for a, label in zip(ARCH, ARCH_DESCRIPTIONS))
     return f"""{intro("Target vs. evidence", "Compatibility", "See what was built, what actually launched, and what still needs testing. A supported build target is not a runtime guarantee.")}
-<p><a href="{repo_url("docs/compatibility/matrix.md")}">Detailed Compatibility Matrix</a></p>
+<p><a href="{repo_url("docs/compatibility/matrix.md")}">Detailed Compatibility Matrix</a> · <a href="explorer.html">Find your Macintosh in the Explorer</a></p>
 <ul class="legend" aria-label="Evidence legend">{legend}</ul>
 <p>{inline("Columns describe the " + " ".join(preamble.split()))}</p>
 <form id="matrix-filters" class="chooser" hidden>
@@ -379,6 +382,7 @@ def documentation():
         ("Project Charter", "Scope, guiding principles and commitments.", "CHARTER.md"),
         ("Roadmap", "The project phases and the route to 1.0.", "ROADMAP.md"),
         ("Historical research and phase reports", "Implementation records and reproducible evidence.", "docs/phases"),
+        ("Contributing", "Report a bug, share test evidence, or propose a correction.", "CONTRIBUTING.md"),
         ("MIT License", "Terms for the project’s code and resources.", "LICENSE"),
     ]
     cards = "".join(f'<article class="card"><h2><a href="{e(repo_url(path))}">{e(label)}</a></h2><p>{e(copy)}</p></article>'
@@ -457,6 +461,7 @@ def main():
         "help-test.html": (help_test(), "Help test MacInfo on physical Macintosh hardware and share a compatibility report."),
         "roadmap.html": (roadmap(refs), "Follow MacInfo’s development from modern macOS through Classic and toward version 1.0."),
     }
+    content.update(explorer.pages(refs, classic, modern))
     out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(HERE / "static", out / "assets")
     (out / "screenshots").mkdir()

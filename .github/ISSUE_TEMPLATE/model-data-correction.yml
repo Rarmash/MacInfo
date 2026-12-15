@@ -1,0 +1,34 @@
+name: "Macintosh Model Data Correction"
+description: "Correct a model specification, revision, or source in the Compatibility Explorer."
+title: "[Catalog] "
+labels: ["model-data"]
+body:
+  - type: markdown
+    attributes:
+      value: "GitHub issues are public. Review reports, logs and images before sharing. Remove serial numbers, hardware UUIDs, account names, private paths, tokens and any other personal or confidential data. Do not attach ROMs or OS disk images."
+  - type: input
+    id: model
+    attributes:
+      label: "Model name or Explorer link"
+      description: "Include the exact revision or Model Identifier if known. Never include a serial number."
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: "What needs correcting?"
+      description: "Name the current field and the proposed correction. Keep official OS support distinct from unofficial patches or actual MacInfo results."
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: "Public source or evidence"
+      description: "Link to Apple specifications, a manual or another authoritative source, with the relevant section or page."
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: "Additional context (optional)"
+      description: "Note meaningful factory configuration differences or limitations."

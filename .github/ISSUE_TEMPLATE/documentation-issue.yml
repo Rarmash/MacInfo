@@ -1,0 +1,27 @@
+name: "Documentation Issue"
+description: "Report missing, unclear or inaccurate instructions."
+title: "[Docs] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: "GitHub issues are public. Review reports, logs and images before sharing. Remove serial numbers, hardware UUIDs, account names, private paths, tokens and any other personal or confidential data. Do not attach ROMs or OS disk images."
+  - type: input
+    id: location
+    attributes:
+      label: "Page or section"
+      description: "Link to the URL if available and name the section."
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What needs improvement?"
+      description: "Quote only the relevant phrase or describe the missing step."
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Suggested fix (optional)"
+      description: "Offer clearer wording, a source or a small reproduction."
