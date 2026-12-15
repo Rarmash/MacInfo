@@ -76,3 +76,9 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 | Mac OS 7.6/7.6.1 on eligible 32-bit-clean 68030+ and PPC machines | Same Classic builds | Untested |
 
 [System 7 API and hardware evidence](../phases/phase-5.2.md)
+
+## Classic Fat
+
+| Profile | Build and format evidence | Historical runtime |
+| --- | --- | --- |
+| `classic-fat` | Debug and Release. Traditional 68000 CODE 0/1 and native PowerPC PEF, both exact against independent component audits. HFS round trip and reproducible ZIP. | Pending on both architectures. System 7.0/7.1.2 API floors remain provisional. |

@@ -21,9 +21,12 @@
 | 5.0 | Classic PowerPC CFM/PEF, native Toolbox interface and fork-preserving build. Historical launch remains open. |
 | 5.1 | Classic Motorola 68k CODE build for the Mac OS 8.x API baseline. Historical launch remains open. |
 | 5.2 | System 7 API floors, compact monochrome layout and smaller Classic snapshot. Historical launch remains open. |
+| 5.3 | Classic Fat packaging, reproducibility, memory audit and System 1–6 research. Historical Classic launch remains open. |
 | 4.x | Earlier Mac OS X research and validation. |
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |
 | 7 | Explore combining Mach-O slices with lipo, launch selection, MacOSClassic, Finder aliases, resource forks, bundle compatibility, signing and notarization |
 
 Phase 7 depends on testing historical launchers and OS-specific loader and signature rules. UTM, QEMU, Retro68 and original Apple toolchains are candidates for the later phases.
+
+The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Implementation requires approval.

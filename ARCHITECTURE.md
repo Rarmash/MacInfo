@@ -25,3 +25,5 @@ Puma uses the same MRC AppKit implementation as Jaguar. It selects the original 
 Cheetah uses the same AppKit and MRC layer as Puma with historical Objective-C string literals, flat namespace linkage and the original Cheetah OpenGL inputs.
 
 The Classic Motorola 68k and PowerPC builds share a bounded C snapshot with independent Toolbox providers and List Manager views. It exports through the original Scrap Manager with an exact-sized temporary buffer. The same layout uses the QuickDraw screen bitmap and supports 512 × 342 geometry. Build and runtime evidence are recorded in [Phase 5.0](docs/phases/phase-5.0.md). See [Classic Mac OS architecture](docs/compatibility/classic-architecture.md).
+
+The Classic Fat profile combines audited thin components with Retro68 Rez. Shared type/ID pairs must agree in payload, attributes and name. The data fork carries PEF and the resource fork carries traditional CODE, PPC cfrg and a single copy of the interface. Finder sees APPL/McIn. [Phase 5.3](docs/phases/phase-5.3.md)

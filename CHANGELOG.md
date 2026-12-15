@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 (build 19)
+
+- Add Classic Fat packaging with native PowerPC PEF and traditional 68k CODE, shared Toolbox resources and APPL/McIn Finder metadata.
+- Verify exact component forks, reject malformed or conflicting resources, and reproduce all three Classic ZIPs after independent Release builds.
+- Document Classic memory use, guest validation and early Macintosh research.
+
 ## 0.5.2 (build 18)
 
 - Added provisional System 7 baselines, original monochrome QuickDraw support, a compact layout and lower static memory usage for Classic. [Phase 5.2](docs/phases/phase-5.2.md)

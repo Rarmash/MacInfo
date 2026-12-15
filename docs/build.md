@@ -245,3 +245,21 @@ intermediate ELF, link map, instruction report and provenance are in
 Both Classic profiles also verify linked instructions and Finder resources.
 See [Phase 5.2](phases/phase-5.2.md) for the provisional System 7 floors and
 runtime test media. Existing Retro68 installations suffice.
+
+## Classic Fat
+
+Set both Retro68 root variables from the preceding sections. The two
+component outputs remain available under their existing profile directories.
+
+```sh
+./scripts/build.sh classic-fat Debug
+./scripts/test.sh classic-fat Debug
+./scripts/build.sh classic-fat Release
+./scripts/verify.sh classic-fat Release
+./scripts/package.sh classic-fat
+```
+
+Release outputs `MacInfo.bin`, `MacInfo.dsk` and provenance go under
+`build/classic-fat/Release`. The distributable ZIP and its checksum are
+under `build/classic-fat/dist`. See [Phase 5.3](phases/phase-5.3.md)
+for independent-build and fork round-trip results and the guest protocol.

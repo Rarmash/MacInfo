@@ -29,3 +29,7 @@ MIT license. [Retro68](https://github.com/autc04/Retro68)
 | 5.2 | System 7 on 68k and applicable PPC releases, with separate API floors |
 | 5.3 | Consolidation of Classic products, resources and runtime evidence |
 | 6 | System Software 1–6, including a separate original 68000 baseline |
+
+## Fat application
+
+Apple’s Classic fat structure uses traditional 68k CODE and a native PPC PEF indexed by cfrg. Both components use the same Toolbox sources. The common SIZE partition remains 1 MiB. The [Phase 5.3 audit](../phases/phase-5.3.md) documents the measured static footprint, runtime protocol and early Macintosh memory scenarios.

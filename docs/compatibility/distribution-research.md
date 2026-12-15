@@ -19,3 +19,7 @@ Finder recognition, icon resources, Info.plist and code signing. Historical
 unsigned packages and modern signed/notarized packages require independent
 validation. Keep a profile-selection decision table and checksums for now.
 An eventual launcher and notarization pipeline belong to Phase 7.
+
+## Classic Fat
+
+A single Classic MacBinary carries both forks with APPL/McIn metadata. Fat should become the general Classic download after both historical launch paths pass. Keep thin MacBinary ZIPs for diagnostics and storage-constrained systems. HFS images support offline test transfers.

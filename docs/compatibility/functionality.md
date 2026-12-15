@@ -38,3 +38,7 @@ Classic System 7 builds add original QuickDraw display bounds, smaller
 window geometry, the Gestalt address-mode reading and a guarded legacy CPU
 selector. Provider and UI runtime evidence remains open.
 [Phase 5.2](../phases/phase-5.2.md)
+
+## Classic Fat
+
+Uses the same seven-section Toolbox interface, refresh, Copy Value and both summary paths as the thin builds. Host model and static packaging checks passed. Historical Finder launch, display/input, clipboard and heap stability await guest validation on both architectures.
