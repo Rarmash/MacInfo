@@ -361,3 +361,38 @@ hash. Mount a disposable copy with pinned hfsutils (`hmount`, `hls -l`,
 normalized MacBinary in distribution archives with the hfsutils export:
 its header timestamps and flags can differ. None of these commands boots
 a guest. ROMs and startup disks are never build inputs or CI artifacts.
+
+
+## Build and assemble the offline dispatcher prototype
+
+Use macOS/Xcode and build the desired native product profiles first.
+The helper below builds **arm64 (11.0) and x86_64 (10.13)** entry slices.
+It does not fabricate earlier Intel/PPC launchers; build historical
+payloads separately as documented above. Compile and test the portable
+selection logic on any POSIX host with a C99 compiler:
+
+```sh
+tmp=$(mktemp -d)
+cc -std=c99 -Wall -Wextra -Werror -pedantic     platforms/universal-macos/test_selector.c platforms/universal-macos/selector.c     platforms/universal-macos/macho.c -o "$tmp/selector-test"
+"$tmp/selector-test"
+(cd platforms/universal-macos && python3 -m unittest -v)
+```
+
+With a full current Xcode on a permitted Mac or an existing native
+GitHub Actions runner, build the wrapper and use matching-version
+local Release payloads:
+
+```sh
+./scripts/build-universal-launcher.sh "$PWD/build/dispatcher/MacInfo"
+python3 platforms/universal-macos/assemble.py assemble     --launcher "$PWD/build/dispatcher/MacInfo" --output "$PWD/build/dispatcher/MacInfo.app"     --license LICENSE --version 0.7.0 --build 24     --minimum arm64=11.0 --minimum x86_64=10.13     --payload "modern=$MODERN_APP" --payload "big-sur=$BIG_SUR_APP"     --payload "legacy-intel=$LEGACY_INTEL_APP"
+python3 platforms/universal-macos/assemble.py verify build/dispatcher/MacInfo.app
+python3 platforms/universal-macos/assemble.py archive     build/dispatcher/MacInfo.app build/dispatcher/MacInfo-0.7.0-prototype.zip
+build/dispatcher/MacInfo.app/Contents/MacOS/MacInfo --macinfo-check
+```
+
+Legacy integration still requires genuine thin launchers matched to an
+old SDK/CRT; do not combine duplicate CPU types or link
+`_NSGetExecutablePath` into a Cheetah/Puma bootstrap. For those windows,
+use the available independent X builds until actual launcher evidence
+exists. The [assembler and signing notes](../platforms/universal-macos/README.md)
+explain pre-sign inventory, signature verification and Xcode selection.

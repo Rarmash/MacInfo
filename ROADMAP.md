@@ -29,12 +29,12 @@
 | 6.1 | System Software 3–5 on the 128 KiB ROM generation. System 3.0 API candidate and startup guard verified at build time. |
 | 6.2 | Compact candidate for System 1–2 and the original 64 KiB ROM. Separate MFS transfer and historical runtime evidence. |
 | 6.3 | Consolidate Classic evidence and fixes, preserve all four profiles, and prepare Phase 7 design and Phase 8 QA foundation. |
-| 7 | Prototype verified OS-specific launch selection and universal distribution; compare era bundles and signing constraints. Not started. |
+| 7.0 | Universal packaging prototype, offline selection, Classic co-existence experiments and signature boundaries. [Evidence and decision](docs/phases/phase-7.0.md). |
 | 8 | Full compatibility and release validation across every supported Macintosh generation and OS version before MacInfo 1.0. |
 
 Phase 7 depends on testing historical launchers and OS-specific loader and signature rules. UTM, QEMU, Retro68 and original Apple toolchains are candidates for the later phases.
 
-The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Phase 6.2 is covered in its [phase record](docs/phases/phase-6.2.md). See [Phase 6.3](docs/phases/phase-6.3.md) for Classic consolidation and [Phase 7 packaging options](docs/compatibility/phase-7-packaging.md) for the preliminary design. Implementation of Phase 7 requires separate approval.
+The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Phase 6.2 is covered in its [phase record](docs/phases/phase-6.2.md). See [Phase 6.3](docs/phases/phase-6.3.md) for Classic consolidation and [Phase 7 packaging options](docs/compatibility/phase-7-packaging.md) for the preliminary design. The Phase 7.0 prototype and final distribution options are documented separately. Shipping, any release and Phase 8 remain separate decisions.
 
 ## Phase 8 · MacInfo 1.0 release validation
 
