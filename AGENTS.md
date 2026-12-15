@@ -8,6 +8,7 @@
 - Use Codex context and limits economically. Avoid rereading large files without a concrete reason.
 - Keep changes within the approved phase. Later phases and historical packaging require separate approval.
 - Manage the MacInfo repository within the approved phase. You may commit, push, create branches and pull requests, run or retry GitHub Actions, inspect logs, repair CI and verify artifacts, and create and push version tags after a phase is complete.
+- Name phase branches neutrally as `phase-<major>.<minor>` (for example, `phase-6.2`, `phase-6.3`, or `phase-7.0`). Do not include agent or tool names or append `astra`, `atlas`, `codex`, or `ai`.
 - Use logical Conventional Commits. Direct work on master is allowed. Check the remote branch and run applicable local tests before pushing.
 - Obtain separate approval for force pushes, published history rewrites, deleting others’ work, important branches or published tags, official GitHub Releases, repository visibility or security changes, global system settings, paid resources, and large installations on the owner’s Mac. Changes to the project concept or phase require separate approval.
 - Keep toolchain selection command-local with DEVELOPER_DIR. Use separate profile build and test outputs and record source, build, runtime, functionality and UI evidence separately.
