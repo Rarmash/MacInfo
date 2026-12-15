@@ -34,6 +34,7 @@ app="$stage/distribution with spaces/MacInfo.app"
 helper="$app/Contents/Helpers/modern.app"
 launcher="$app/Contents/MacOS/MacInfo"
 payload="$helper/Contents/MacOS/MacInfo"
+bridge="$app/Contents/MacOS/MacInfoGUIBridge"
 mkdir -p "$(dirname "$launcher")" "$(dirname "$payload")"
 make_plist "$app" ru.rarmash.macinfo.fixture
 make_plist "$helper" ru.rarmash.macinfo.fixture.modern
@@ -63,13 +64,14 @@ int main(int argc, char **argv)
 }
 C
 
-"$root/scripts/build-universal-launcher.sh" "$launcher"
+"$root/scripts/build-universal-launcher.sh" "$launcher" "$bridge"
 xcrun clang -arch "$expected" -Os -Wall -Wextra -Werror "$stage/marker.c" -o "$stage/native-slice"
 xcrun clang -arch "$other" -Os -Wall -Wextra -Werror "$stage/marker.c" -o "$stage/wrong-slice"
 xcrun lipo -create -output "$payload" "$stage/native-slice" "$stage/wrong-slice"
 
 # Sign inside out. This is an ad hoc local verification, not Gatekeeper/notarization.
 codesign --force --sign - --timestamp=none "$helper"
+codesign --force --sign - --timestamp=none --identifier org.macinfo.dispatcher.gui "$bridge"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --all-architectures "$app"
 ditto -c -k --sequesterRsrc --keepParent "$app" "$stage/MacInfo.zip"
@@ -78,6 +80,19 @@ app="$stage/unpacked/MacInfo.app"
 launcher="$app/Contents/MacOS/MacInfo"
 payload="$app/Contents/Helpers/modern.app/Contents/MacOS/MacInfo"
 codesign --verify --deep --strict --all-architectures "$app"
+bridge="$app/Contents/MacOS/MacInfoGUIBridge"
+status=0
+"$bridge" relative/path >"$stage/bridge-invalid.txt" 2>&1 || status=$?
+test "$status" -eq 70
+grep -Fx 'MacInfo: invalid GUI bridge invocation.' "$stage/bridge-invalid.txt"
+# Test the real no-argument branch without opening UI. The bridge must
+# fail closed instead of silently choosing a second method when missing.
+mv "$bridge" "$stage/staged-bridge"
+status=0
+"$launcher" >"$stage/bridge-missing.txt" 2>&1 || status=$?
+mv "$stage/staged-bridge" "$bridge"
+test "$status" -eq 70
+grep -F 'MacInfo: missing or invalid GUI bridge' "$stage/bridge-missing.txt"
 shasum -a 256 "$stage/MacInfo.zip"
 
 "$launcher" --macinfo-check > "$stage/check.txt"

@@ -16,6 +16,11 @@
 #define MIAutorelease(object) [(object) autorelease]
 #endif
 
+// Some GNU Darwin frontends mark non-ASCII constant CFStrings as ASCII.
+static inline NSString *MIUTF8(const char *text) {
+    return [NSString stringWithUTF8String:text];
+}
+
 static inline id MITransferCF(CFTypeRef object) {
 #if __has_feature(objc_arc)
     return CFBridgingRelease(object);

@@ -28,6 +28,22 @@ def cstring(command, field):
     return value[0]
 
 
+def unixthread_records(record, endian):
+    """Return bounded (flavor, count, value) tuples; this is not a loader."""
+    states = []
+    offset = 8
+    while offset < len(record):
+        require(len(record) - offset >= 8, "truncated LC_UNIXTHREAD state header")
+        flavor, count = struct.unpack_from(endian + "II", record, offset)
+        offset += 8
+        require(0 < count <= (len(record) - offset) // 4,
+                "invalid LC_UNIXTHREAD state word count")
+        end = offset + 4 * count
+        states.append((flavor, count, record[offset:end]))
+        offset = end
+    return states
+
+
 def inspect(data, arch):
     require(arch in CPU, f"unknown CPU: {arch}")
     require(len(data) >= 32, "truncated Mach-O header")
@@ -41,8 +57,8 @@ def inspect(data, arch):
     require(1 <= ncmds <= 4096 and 8 * ncmds <= size <= len(data) - start, "invalid Mach-O command table")
     end = start + size
     cursor = start
-    entries, versions = [], []
-    dylibs, dyld = [], []
+    entries, versions, thread_states = [], [], []
+    dylibs, dyld, executable_segments = [], [], []
     for _ in range(ncmds):
         require(cursor + 8 <= end, "truncated Mach-O load command")
         cmd, width = struct.unpack_from(endian + "II", data, cursor)
@@ -52,6 +68,18 @@ def inspect(data, arch):
         if cmd in (0x80000028, 5):
             require(width >= (24 if cmd == 0x80000028 else 16), "invalid entry command")
             entries.append("LC_MAIN" if cmd == 0x80000028 else "LC_UNIXTHREAD")
+            if cmd == 5:
+                thread_states = unixthread_records(record, endian)
+        elif cmd in (1, 0x19) and arch in ("ppc", "ppc64"):
+            require((wide and cmd == 0x19 and width >= 72) or
+                    (not wide and cmd == 1 and width >= 56), "invalid PowerPC segment command")
+            vmaddr, vmsize, fileoff, filesize = struct.unpack_from(
+                endian + ("4Q" if wide else "4I"), record, 24)
+            initprot = struct.unpack_from(endian + "I", record, 60 if wide else 44)[0]
+            require(fileoff <= len(data) and filesize <= len(data) - fileoff,
+                    "invalid PowerPC segment file bounds")
+            if initprot & 4:
+                executable_segments.append((vmaddr, min(vmsize, filesize)))
         elif cmd in (0xe, 0xc):
             require(width >= (12 if cmd == 0xe else 24), "invalid linkage command")
             name = cstring(record, struct.unpack_from(endian + "I", record, 8)[0])
@@ -69,7 +97,21 @@ def inspect(data, arch):
     require(dyld == [b"/usr/lib/dyld"] and b"/usr/lib/libSystem.B.dylib" in dylibs,
             "no standard dyld/libSystem linkage; diagnostic stubs are not launchers")
     require(len(versions) <= 1, "conflicting deployment commands")
+    entry_address = None
+    if arch in ("ppc", "ppc64"):
+        # Apple PPC state puts SRR0 first. A known old linker port writes the
+        # 32-bit shape in the 64-bit record, shifting SRR0 out of mapped text.
+        shape = (5, 76) if wide else (1, 40)
+        matches = [data for flavor, count, data in thread_states if (flavor, count) == shape]
+        require(len(matches) == 1, "missing or ambiguous native PowerPC thread state")
+        entry_address = struct.unpack_from(endian + ("Q" if wide else "I"), matches[0])[0]
+        require(entry_address % 4 == 0 and
+                any(start <= entry_address < start + length for start, length in executable_segments),
+                "PowerPC SRR0 is outside executable file-backed segments")
     return {"architecture": arch, "cpu": cpu, "subtype": subtype, "entry": entries[0],
+            "thread_states": [{"flavor": f"0x{flavor:08x}", "word_count": count}
+                              for flavor, count, _ in thread_states],
+            "entry_address": f"0x{entry_address:x}" if entry_address is not None else None,
             "encoded_minimum": versions[0] if versions else None,
             "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
@@ -92,6 +134,31 @@ def compose(slices):
         record["offset"] = pos
         record["alignment_log2"] = align
     return bytes(out), [rec for _, _, rec in blocks]
+
+
+
+def inspect_fat(data):
+    """Independently inspect a FAT32 dispatcher, including each real entry."""
+    require(8 <= len(data) <= FAT_MAX, "invalid dispatcher size")
+    magic, count = struct.unpack_from(">II", data)
+    header = 8 + 20 * count
+    require(magic == 0xcafebabe and 1 <= count <= len(CPU) and header <= len(data),
+            "expected one bounded FAT32 dispatcher")
+    names = {cpu: name for name, cpu in CPU.items()}
+    ranges, seen, out = [], set(), []
+    for i in range(count):
+        cpu, subtype, offset, size, align = struct.unpack_from(">IIIII", data, 8 + 20 * i)
+        end = offset + size
+        require(cpu in names and cpu not in seen and header <= offset < end <= len(data)
+                and align <= 31 and offset % (1 << align) == 0
+                and all(end <= lo or offset >= hi for lo, hi in ranges),
+                "invalid FAT32 dispatcher slice")
+        record = inspect(data[offset:end], names[cpu])
+        require(record["subtype"] == subtype, "FAT32 dispatcher subtype mismatch")
+        out.append(record)
+        seen.add(cpu)
+        ranges.append((offset, end))
+    return out
 
 
 def main():

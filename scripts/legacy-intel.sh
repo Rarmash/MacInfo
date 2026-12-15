@@ -146,7 +146,9 @@ compile_tiger() (
             set -- "$MACINFO_PPC_GCC/libef_ppc.a" "$MACINFO_PPC_GCC/libgcc.a" ;;
         i386)
             tiger_linker="$MACINFO_PPC_XTOOLS/ld"
-            set -- "$sdk_path/usr/lib/gcc/i686-apple-darwin9/4.0.1/libgcc_static.a" ;;
+            tiger_libgcc="$sdk_path/usr/lib/gcc/i686-apple-darwin8/4.0.1/libgcc_static.a"
+            [ -f "$tiger_libgcc" ] || fail "Missing original Tiger i386 libgcc_static.a in 10.4u SDK."
+            set -- "$tiger_libgcc" ;;
     esac
     if [ "$pre_tiger" = yes ]; then
         set -- "$@" -no_uuid
