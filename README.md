@@ -13,6 +13,44 @@
 
 MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.7.2 (build 26) has three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
+## Screenshots
+
+Real MacInfo 0.7.2 (build 26) sessions captured in Mini vMac, not photographs
+or tests on physical Macintosh hardware. The PNGs are the original 512 × 342
+guest frames.
+
+### Classic Mac OS
+
+**Macintosh 128K · System 1.0 · Motorola 68000 (68k) · Compact · Mini vMac**
+
+Overview on the earliest target. The boot disk identifies System 1.0; MacInfo
+reports the system version as `Unavailable` in this environment.
+
+![MacInfo Compact Overview on an emulated Macintosh 128K with System 1.0](docs/screenshots/macintosh-128k-system-1-0-compact-overview.png)
+
+**Macintosh Plus · System 6.0.8 · Motorola 68000 (68k) · Classic 68k · Mini vMac**
+
+Overview identifies the Macintosh Plus and native 68k execution.
+
+![MacInfo Classic 68k Overview on an emulated Macintosh Plus with System 6.0.8](docs/screenshots/macintosh-plus-system-6-0-8-classic-overview.png)
+
+**Macintosh Plus · System 7.0.1 (Disk Tools) · Motorola 68000 (68k) · Classic Fat (68k slice) · Mini vMac**
+
+Overview from the 68k slice of Classic Fat. This is not a PowerPC run.
+
+![MacInfo Classic Fat Overview on an emulated Macintosh Plus with System 7.0.1](docs/screenshots/macintosh-plus-system-7-0-1-fat-overview.png)
+
+**Macintosh Plus · System 7.0.1 (Disk Tools) · Motorola 68000 (68k) · Classic Fat (68k slice) · Mini vMac**
+
+The Memory section on the same guest shows 4 MiB of RAM and 24-bit addressing.
+
+![MacInfo Classic Fat Memory section showing 4 MiB and 24-bit addressing](docs/screenshots/macintosh-plus-system-7-0-1-fat-memory.png)
+
+<!-- Add separate Legacy AppKit and Modern SwiftUI subsections here once
+     verified screenshots are available. Label the actual OS and environment. -->
+
+## Build
+
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
 
 ```sh
