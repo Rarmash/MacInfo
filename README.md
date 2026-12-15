@@ -5,7 +5,13 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.7.0 (build 24) has three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+## Download
+
+- **[Latest Public Preview](https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2)**: MacInfo 0.7.2 (build 26), an experimental pre-release.
+- **[Download Guide](DOWNLOAD-GUIDE.md)**: choose the right file for your operating system and processor.
+- **[Compatibility Matrix](docs/compatibility/matrix.md)**: see what was built, what ran, and what remains untested.
+
+MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.7.2 (build 26) has three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
 
@@ -22,11 +28,12 @@ See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMA
 
 ## Universal packaging prototype
 
-Phase 7 adds a native offline dispatcher that selects a separate,
-unchanged MacInfo payload by executing CPU slice and macOS version.
-The modern universal launcher is a prototype, not a replacement for
-historical builds. The original 15 profiles and fork-aware Classic
-transfers remain available. See the [experiment report](docs/phases/phase-7.0.md)
+The Public Preview includes an experimental Universal app with five Mach-O
+launcher architectures and all 11 OS X/macOS profiles. The offline dispatcher
+chooses a payload by the executing CPU slice and operating system version.
+All 15 standalone profiles remain available, including four Classic profiles
+with fork-aware transfer options. Static verification does not establish
+historical runtime compatibility. See the [Phase 7.2 report](docs/phases/phase-7.2.md)
 and [assembly guide](platforms/universal-macos/README.md).
 
 ## License
