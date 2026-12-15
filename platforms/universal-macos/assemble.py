@@ -36,6 +36,7 @@ PROFILE_CPUS = {
 }
 MAIN = Path("Contents/MacOS/MacInfo")
 HELPERS = Path("Contents/Helpers")
+GUI_BRIDGE = MAIN.with_name("MacInfoGUIBridge")
 MANIFEST = Path("Contents/Resources/PrototypeManifest.json")
 MACH = {
     b"\xfe\xed\xfa\xce": (">", 28), b"\xce\xfa\xed\xfe": ("<", 28),
@@ -175,6 +176,8 @@ def payload_info(bundle, profile, version, build):
             and info.get("CFBundlePackageType") == "APPL"
             and isinstance(ident, str) and ident and ident != OUTER_ID,
             f"unexpected native bundle metadata: {bundle}")
+    require(info.get("MacInfoBuildProfile", profile) == profile,
+            f"unexpected declared payload profile for {profile}: {bundle}")
     require(info.get("CFBundleShortVersionString") == version
             and info.get("CFBundleVersion") == build, f"unexpected payload version: {bundle}")
     types = mach_architectures(bundle / MAIN)
@@ -188,7 +191,7 @@ def code_check(bundle):
     subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(bundle)], check=True)
 
 
-def require_complete(launcher_slices, payloads):
+def require_complete(launcher_slices, payloads, gui_bridge=None):
     missing = sorted(set(MACOS) - set(payloads))
     require(not missing, "missing native payloads: " + ", ".join(missing))
     require({cpu for cpu, _ in launcher_slices} == {PPC, PPC64, I386, X64, ARM64},
@@ -196,10 +199,55 @@ def require_complete(launcher_slices, payloads):
     for profile, record in payloads.items():
         require({cpu for cpu, _ in record["slice_types"]} == PROFILE_CPUS[profile],
                 f"complete package requires all CPU slices for {profile}")
+    require(gui_bridge and X64 in {cpu for cpu, _ in gui_bridge},
+            "complete package requires the modern Intel GUI bridge")
+
+
+
+# Old native Apple linkers do not always encode a minimum version command.
+# This is a package wiring check, not an assertion about historical startup.
+DISPATCHER_FLOORS = {"ppc": "10.0.4", "ppc64": "10.5", "i386": "10.4.4",
+                     "x86_64": "10.5", "arm64": "11.0"}
+
+
+def version_parts(value):
+    require(isinstance(value, str) and re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", value),
+            "invalid architecture deployment minimum")
+    parts = tuple(map(int, value.split(".")))
+    return parts + (0,) * (3 - len(parts))
+
+
+def require_dispatcher_floors(launcher, minima):
+    # This optional import also keeps signer inventory-only loading unchanged.
+    from compose_launcher import inspect_fat
+
+    require(set(minima) == set(DISPATCHER_FLOORS), "complete package must declare all dispatcher minima")
+    require(launcher.stat().st_size <= 128 * 1024**2, "dispatcher exceeds bounded inspection size")
+    slices = inspect_fat(launcher.read_bytes())
+    require({record["architecture"] for record in slices} == set(DISPATCHER_FLOORS),
+            "complete package requires five distinct native launcher architectures")
+    for record in slices:
+        arch = record["architecture"]
+        encoded = record["encoded_minimum"]
+        expected = version_parts(DISPATCHER_FLOORS[arch])
+        require(version_parts(minima[arch]) == expected,
+                f"unexpected declared dispatcher minimum for {arch}")
+        require(encoded is None or version_parts(encoded) <= expected,
+                f"encoded {arch} dispatcher minimum {encoded} exceeds {minima[arch]}")
+
+
+def bridge_architectures(path):
+    validate_ancestors(path)
+    require(validate_type(path) & 0o111, "GUI bridge is not executable")
+    result = mach_architectures(path)
+    cpus = {cpu for cpu, _ in result}
+    require(X64 in cpus and cpus <= {X64, ARM64},
+            "GUI bridge requires an Intel slice and may add only arm64")
+    return result
 
 
 def assemble(launcher, payloads, output, version, build, license_path, minima, verify_signed_inputs,
-             complete=False):
+             complete=False, gui_bridge=None):
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) and re.fullmatch(r"[0-9]+", build),
             "version must be major.minor.patch and build must be decimal")
     require(all(key in {"ppc", "ppc64", "i386", "x86_64", "arm64"}
@@ -222,8 +270,10 @@ def assemble(launcher, payloads, output, version, build, license_path, minima, v
         info[profile] = payload_info(bundle, profile, version, build)
         if verify_signed_inputs:
             code_check(bundle)
+    bridge_slices = bridge_architectures(gui_bridge) if gui_bridge is not None else None
     if complete:
-        require_complete(launcher_slices, info)
+        require_complete(launcher_slices, info, bridge_slices)
+        require_dispatcher_floors(launcher, minima)
 
     with tempfile.TemporaryDirectory(prefix=".macinfo-dispatch-", dir=output.parent) as temp:
         stage = Path(temp) / output.name
@@ -231,6 +281,8 @@ def assemble(launcher, payloads, output, version, build, license_path, minima, v
         (stage / HELPERS).mkdir()
         (stage / MANIFEST.parent).mkdir()
         shutil.copy2(launcher, stage / MAIN)
+        if gui_bridge is not None:
+            shutil.copy2(gui_bridge, stage / GUI_BRIDGE)
         shutil.copy2(license_path, stage / "Contents/Resources/LICENSE")
         plist = {
             "CFBundleIdentifier": OUTER_ID,
@@ -260,6 +312,8 @@ def assemble(launcher, payloads, output, version, build, license_path, minima, v
             "signing_note": "Assembly retains bundle bytes; no signature validity asserted by the manifest.",
             "files": files(stage, MANIFEST),
         }
+        if bridge_slices is not None:
+            manifest["gui_bridge_slice_types"] = bridge_slices
         (stage / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         verify(stage)
         require(not output.exists() and not output.is_symlink(), f"output appeared: {output}")
@@ -276,6 +330,10 @@ def verify(bundle):
     require(info.get("CFBundleIdentifier") == OUTER_ID and info.get("CFBundleExecutable") == MAIN.name
             and info.get("CFBundlePackageType") == "APPL", "unexpected dispatcher bundle identity")
     require(record.get("launcher_slice_types") == mach_architectures(bundle / MAIN), "launcher slice mismatch")
+    bridge = bundle / GUI_BRIDGE
+    require(record.get("gui_bridge_slice_types") ==
+            (bridge_architectures(bridge) if bridge.exists() else None),
+            "GUI bridge inventory or architecture mismatch")
     found = {}
     for child in (bundle / HELPERS).iterdir():
         profile = child.stem
@@ -341,6 +399,7 @@ def main():
     modes = parser.add_subparsers(dest="action", required=True)
     pack = modes.add_parser("assemble")
     pack.add_argument("--launcher", type=Path, required=True)
+    pack.add_argument("--gui-bridge", type=Path)
     pack.add_argument("--output", type=Path, required=True)
     pack.add_argument("--license", type=Path, required=True)
     pack.add_argument("--payload", action="append", default=[], metavar="PROFILE=APP")
@@ -364,11 +423,15 @@ def main():
         if args.action == "assemble":
             record = assemble(args.launcher, {k: Path(v) for k, v in key_values(args.payload).items()},
                               args.output, args.version, args.build, args.license,
-                              key_values(args.minimum), args.verify_signed_inputs, args.require_complete)
+                              key_values(args.minimum), args.verify_signed_inputs, args.require_complete, args.gui_bridge)
         elif args.action == "verify":
             record = verify(args.bundle)
             if args.require_complete:
-                require_complete(record["launcher_slice_types"], record["macos_payloads"])
+                require_complete(record["launcher_slice_types"], record["macos_payloads"],
+                                 record.get("gui_bridge_slice_types"))
+                require_dispatcher_floors(args.bundle / MAIN,
+                                          metadata(args.bundle / "Contents/Info.plist").get(
+                                              "LSMinimumSystemVersionByArchitecture", {}))
         elif args.action == "archive":
             print(archive(args.bundle, args.output), args.output.name)
             return
