@@ -34,7 +34,7 @@ MI_TIGER_ACCESSORS(NSString *, value, setValue, _value, copy)
         case MIAvailable: return self.value;
         case MIUnavailable: return @"Unavailable";
         case MINotApplicable: return diagnostic ? @"Not applicable" : nil;
-        case MIError: return diagnostic ? [@"Error: " stringByAppendingString:self.value] : @"Couldn’t read this value";
+        case MIError: return diagnostic ? [@"Error: " stringByAppendingString:self.value] : MIUTF8("Couldn\xE2\x80\x99t read this value");
     }
     return nil;
 }
