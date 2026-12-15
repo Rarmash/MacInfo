@@ -1,5 +1,9 @@
 # MacInfo
 
+[![Latest release](https://img.shields.io/github/v/release/Rarmash/MacInfo?include_prereleases&label=Latest%20release&color=orange)](https://github.com/Rarmash/MacInfo/releases)
+[![Architecture targets: 6](https://img.shields.io/badge/Architecture%20targets-6-blue)](docs/compatibility/matrix.md)
+[![Build profiles: 15](https://img.shields.io/badge/Build%20profiles-15-blue)](DOWNLOAD-GUIDE.md)
+
 [![Modern build](https://github.com/Rarmash/MacInfo/actions/workflows/modern.yml/badge.svg?branch=master)](https://github.com/Rarmash/MacInfo/actions/workflows/modern.yml)
 [![Big Sur build](https://github.com/Rarmash/MacInfo/actions/workflows/big-sur.yml/badge.svg?branch=master)](https://github.com/Rarmash/MacInfo/actions/workflows/big-sur.yml)
 
