@@ -17,8 +17,13 @@ typedef struct {
     int sysenvirons_status;
     uint16_t system_version;
     short machine, processor;
+    int early_rom, legacy_hfs;
+    uint32_t mem_top;
     int fpu, color;
 } ClassicCapabilities;
+
+uint16_t classic_early_version(short rom85, uint16_t sys_version);
+int classic_hfs_active(short fcb_length);
 
 enum { ClassicSelectorUnavailable = -5551, ClassicEnvironmentUnavailable = -5500 };
 

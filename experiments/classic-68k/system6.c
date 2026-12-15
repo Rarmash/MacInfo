@@ -2,7 +2,7 @@
 
 /* Inspect these values in a debugger or use the window for a basic smoke test. */
 volatile ClassicCapabilities observed;
-volatile int short_toolbox_table, later_trap_available;
+volatile int short_toolbox_table, later_trap_available, list_package;
 static volatile long startup_bss;
 static const char *volatile startup_data = "Startup: initialized data and zero BSS";
 
@@ -21,8 +21,9 @@ int main(void)
     InitDialogs(0);
     InitCursor();
 
-    Rect bounds = {50, 20, 170, 447};
-    WindowPtr window = NewWindow(NULL, &bounds, "\pMacInfo System 6 probe (press Q)",
+    list_package = classic_list_package();
+    Rect bounds = {50, 20, 205, 447};
+    WindowPtr window = NewWindow(NULL, &bounds, "\pMacInfo System 3-6 probe (press Q)",
                                  1, documentProc, (WindowPtr)-1, 0, 0);
     if (!window)
         return 1;
@@ -53,6 +54,10 @@ int main(void)
                                                                      "\pNo false positive on short Toolbox table");
             MoveTo(12, 106);
             DrawString(use_wait ? "\pWaitNextEvent (F forces polling)" : "\pSystemTask and GetNextEvent");
+            MoveTo(12, 127);
+            DrawString(observed.early_rom ? "\pROM/System fallback active" : "\pGestalt/SysEnvirons or no fallback");
+            MoveTo(12, 148);
+            DrawString(list_package ? "\pList Manager package and LDEF present" : "\pList Manager resources unavailable");
             EndUpdate(window);
         }
     }

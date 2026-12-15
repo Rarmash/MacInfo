@@ -10,6 +10,26 @@
 static int short_table, wait_trap, gestalt_trap, environs_trap, environs_error;
 static int task_calls, poll_calls, wait_calls, gestalt_calls;
 static long system_version;
+static short rom, sys_version, fcb_length;
+static int pack_trap, pack_resource, ldef_resource, no_event, delay_calls;
+
+short LMGetROM85(void) { return rom; }
+short LMGetSysVersion(void) { return sys_version; }
+short LMGetFSFCBLen(void) { return fcb_length; }
+unsigned LMGetCPUFlag(void) { return 0; }
+void *LMGetMemTop(void) { return (void *)(uintptr_t)(512 * 1024); }
+
+void *GetResource(uint32_t type, short id)
+{
+    assert(pack_trap && id == 0);
+    return (void *)(uintptr_t)(type == 'PACK' ? pack_resource : ldef_resource);
+}
+
+void Delay(long ticks, long *result)
+{
+    assert(no_event && ticks == 1 && result);
+    delay_calls++;
+}
 
 uintptr_t GetToolboxTrapAddress(uint16_t index)
 {
@@ -18,6 +38,8 @@ uintptr_t GetToolboxTrapAddress(uint16_t index)
         index &= 511;
     if (index == 0x06e || index == 0x26e)
         return index + 10;
+    if (index == 0x1e7 && pack_trap)
+        return 4;
     if (index == 0x060 && wait_trap)
         return 2;
     return 1;
@@ -51,7 +73,7 @@ Boolean GetNextEvent(int mask, EventRecord *event)
     assert(mask == everyEvent && task_calls == poll_calls + 1);
     poll_calls++;
     event->what = 1;
-    return 1;
+    return !no_event;
 }
 
 Boolean WaitNextEvent(int mask, EventRecord *event, int sleep, void *region)
@@ -84,6 +106,29 @@ int main(void)
     environs_trap = 0;
     assert(classic_capabilities().sysenvirons_status == ClassicEnvironmentUnavailable);
 
+    rom = 0x7fff;
+    sys_version = 0x0320;
+    fcb_length = -1;
+    ClassicCapabilities system3 = classic_capabilities();
+    assert(system3.early_rom && system3.system_version == 0x0320);
+    assert(system3.processor == 1 && !system3.machine && !system3.color);
+    assert(system3.mem_top == 512 * 1024 && !system3.legacy_hfs);
+    fcb_length = 94;
+    assert(classic_capabilities().legacy_hfs);
+    rom = -1;
+    assert(!classic_capabilities().early_rom);
+    assert(!classic_early_version(0x7fff, 0x03a0));
+    assert(!classic_list_package());
+    pack_trap = 1;
+    assert(!classic_list_package());
+    pack_resource = 1;
+    assert(!classic_list_package());
+    ldef_resource = 1;
+    assert(classic_list_package());
+    no_event = 1;
+    assert(!classic_event(system3.wait_next_event, &event) && delay_calls == 1);
+    no_event = 0;
+
     short_table = 0;
     environs_trap = wait_trap = gestalt_trap = 1;
     system_version = 0x0608;
@@ -92,7 +137,7 @@ int main(void)
     ClassicCapabilities late = classic_capabilities();
     assert(late.gestalt && late.wait_next_event && !late.sysenvirons_status && gestalt_calls == 1);
     assert(classic_event(late.wait_next_event, &event) && event.what == 2);
-    assert(task_calls == 1 && poll_calls == 1 && wait_calls == 1);
+    assert(task_calls == 2 && poll_calls == 2 && wait_calls == 1);
     system_version = 0x0755;
     assert(classic_capabilities().sysenvirons_status == ClassicEnvironmentUnavailable);
     return 0;

@@ -32,3 +32,11 @@ probe(System6Probe 68000 system6.c "${classic}/compatibility.c" "${classic}/snap
 target_compile_options(System6Probe PRIVATE -ffunction-sections -fdata-sections)
 target_link_options(System6Probe PRIVATE -Wl,--gc-sections)
 target_include_directories(System6Probe PRIVATE "${classic}")
+
+include("${classic}/retro68-startup.cmake")
+add_macinfo_relocator(System6Probe)
+probe(StartupAllocationFailure 68000 startup_failure.c)
+add_macinfo_relocator(StartupAllocationFailure)
+target_compile_definitions(StartupAllocationFailure PRIVATE MACINFO_FORCE_BSS_FAILURE=1)
+target_compile_options(StartupAllocationFailure PRIVATE -ffunction-sections -fdata-sections)
+target_link_options(StartupAllocationFailure PRIVATE -Wl,--gc-sections)

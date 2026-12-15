@@ -36,3 +36,15 @@ uint32_t classic_plus_ram(short machine, uint32_t mem_top)
     return machine == 2 && mem_top && mem_top <= 4u * 1024 * 1024 &&
            !(mem_top & (128u * 1024 - 1)) ? mem_top : 0;
 }
+
+uint16_t classic_early_version(short rom85, uint16_t sys_version)
+{
+    /* SysVersion is a BCD System file version, independent of Finder. */
+    return rom85 > 0 && sys_version >= 0x0300 && sys_version < 0x0500 &&
+           (sys_version & 0x0f) <= 9 && (sys_version >> 4 & 0x0f) <= 9 ? sys_version : 0;
+}
+
+int classic_hfs_active(short fcb_length)
+{
+    return fcb_length > 0;
+}

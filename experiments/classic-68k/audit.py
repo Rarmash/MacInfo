@@ -43,13 +43,28 @@ def audit(prefix, elf, cpu):
     return baseline
 
 
+def audit_startup(disassembly, forced_failure):
+    relocator = disassembly.split("<Retro68Relocate>:\n", 1)[1].split("\n\n", 1)[0]
+    if not re.search(r"303c a89f[^\n]*\n[^\n]*\.short 0xa746", relocator):
+        raise ValueError("Startup does not look up _Unimplemented in the Toolbox table")
+    if ".short 0xa9f4" not in relocator:
+        raise ValueError("Startup has no pre-main ExitToShell path")
+    allocation = {trap for trap in ("0xa31e", "0xa71e") if f".short {trap}" in relocator}
+    expected = set() if forced_failure else {"0xa31e", "0xa71e"}
+    if allocation != expected:
+        raise ValueError("Unexpected startup allocation traps")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prefix")
     parser.add_argument("elf", type=Path)
     parser.add_argument("--cpu", default="68000", choices=("68000", "68020"))
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--startup", choices=("normal", "failure"))
     args = parser.parse_args()
     disassembly = audit(args.prefix, args.elf, args.cpu)
+    if args.startup:
+        audit_startup(disassembly, args.startup == "failure")
     if args.report:
         args.report.write_text(disassembly)

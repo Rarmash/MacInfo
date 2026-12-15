@@ -14,7 +14,11 @@ typedef char CheckVolumeParamLayout[
     offsetof(HVolumeParam, ioVolIndex) == 28 &&
     offsetof(HVolumeParam, ioVNmAlBlks) == 46 &&
     offsetof(HVolumeParam, ioVAlBlkSiz) == 48 &&
-    offsetof(HVolumeParam, ioVFrBlk) == 62 ? 1 : -1];
+    offsetof(HVolumeParam, ioVFrBlk) == 62 &&
+    offsetof(VolumeParam, ioVolIndex) == 28 &&
+    offsetof(VolumeParam, ioVNmAlBlks) == 46 &&
+    offsetof(VolumeParam, ioVAlBlkSiz) == 48 &&
+    offsetof(VolumeParam, ioVFrBlk) == 62 ? 1 : -1];
 #endif
 static Snapshot snapshot;
 static ClassicCapabilities capabilities;
@@ -88,11 +92,13 @@ static void collect(void)
 #else
     const int legacy = 0;
 #endif
+    const int early = capabilities.early_rom;
+    const int historical_cpu = legacy || early;
     OSErr error = query(gestaltSystemVersion, &value);
     if (!legacy && !capabilities.gestalt &&
         capabilities.sysenvirons_status != ClassicEnvironmentUnavailable)
         error = capabilities.sysenvirons_status;
-    if (error == ClassicSelectorUnavailable && legacy) {
+    if (error == ClassicSelectorUnavailable && (legacy || early)) {
         value = capabilities.system_version;
         error = noErr;
     }
@@ -122,7 +128,7 @@ static void collect(void)
         text(0, "Macintosh family", NULL, Unavailable);
     }
     error = query(gestaltSysArchitecture, &value);
-    if (error == ClassicSelectorUnavailable && legacy && sysenvirons_processor(capabilities.processor)) {
+    if (error == ClassicSelectorUnavailable && historical_cpu && sysenvirons_processor(capabilities.processor)) {
         value = gestalt68k;
         error = noErr;
     }
@@ -163,7 +169,7 @@ static void collect(void)
         const char *name = cpu_name(value);
         text(1, "Processor", name, name ? Available : Unavailable);
         if (cpu_label) number(1, cpu_label, (uint32_t)value);
-    } else if (error == ClassicSelectorUnavailable && legacy) {
+    } else if (error == ClassicSelectorUnavailable && historical_cpu) {
         const char *name = sysenvirons_processor(capabilities.processor);
         text(1, "Processor", name, name ? Available : Unavailable);
     } else missing(1, "Processor", error);
@@ -179,6 +185,8 @@ static void collect(void)
     }
 #endif
     else missing(2, "Physical RAM (bytes)", error);
+    if (early && capabilities.mem_top)
+        number(2, "Address boundary (MemTop)", capabilities.mem_top);
     error = query(gestaltLogicalRAMSize, &value);
     if (!error) number(2, "Logical RAM (bytes)", (uint32_t)value);
     else missing(2, "Logical RAM (bytes)", error);
@@ -187,7 +195,7 @@ static void collect(void)
     else missing(2, "Virtual memory", error);
     error = query(gestaltAddressingModeAttr, &value);
     if (!error) text(2, "Addressing mode", addressing_mode((uint32_t)value), Available);
-    else if (error == ClassicSelectorUnavailable && legacy && capabilities.processor == 1)
+    else if (error == ClassicSelectorUnavailable && historical_cpu && capabilities.processor == 1)
         text(2, "Addressing mode", "24-bit", Available);
     else missing(2, "Addressing mode", error);
     Size free_bytes = FreeMem();
@@ -202,16 +210,20 @@ static void collect(void)
 
     text(4, "Physical drives", NULL, Unavailable);
     for (short index = 1; snapshot.count[4] + 3 <= RowLimit; ++index) {
-        HParamBlockRec block = {0};
         Str255 name;
-        block.volumeParam.ioNamePtr = name;
-        block.volumeParam.ioVolIndex = index;
-        error = PBHGetVInfoSync(&block);
-        unsigned blocks = block.volumeParam.ioVNmAlBlks;
-        unsigned available = block.volumeParam.ioVFrBlk;
-        long bytes = block.volumeParam.ioVAlBlkSiz;
+        unsigned blocks = 0, available = 0;
+        long bytes = 0;
+        if (capabilities.legacy_hfs) {
+            HParamBlockRec block = {0};
+            block.volumeParam.ioNamePtr = name;
+            block.volumeParam.ioVolIndex = index;
+            error = PBHGetVInfoSync(&block);
+            blocks = block.volumeParam.ioVNmAlBlks;
+            available = block.volumeParam.ioVFrBlk;
+            bytes = block.volumeParam.ioVAlBlkSiz;
+        } else error = paramErr;
 #if defined(__m68k__)
-        if (legacy && error == paramErr) {
+        if (!capabilities.legacy_hfs || (historical_cpu && error == paramErr)) {
             ParamBlockRec basic = {0};
             basic.volumeParam.ioNamePtr = name;
             basic.volumeParam.ioVolIndex = index;
@@ -241,7 +253,7 @@ static void collect(void)
     const int color = (!error && has_color_quickdraw(value)) ||
                       (error == ClassicSelectorUnavailable && legacy && capabilities.color);
     const int mono = (!error && value == gestaltOriginalQD) ||
-                     (error == ClassicSelectorUnavailable && legacy && !capabilities.color);
+                     (error == ClassicSelectorUnavailable && historical_cpu && !capabilities.color);
     if (color || mono)
         text(3, "Drawing system", color ? "Color QuickDraw" : "Basic QuickDraw", Available);
     else missing(3, "Drawing system", error ? error : ClassicSelectorUnavailable);
@@ -445,6 +457,12 @@ int main(void)
     TEInit();
     InitDialogs(0);
     InitCursor();
+#if defined(__m68k__)
+    if (capabilities.system_version && capabilities.system_version < 0x0410 && !classic_list_package()) {
+        SysBeep(1);
+        return 3;
+    }
+#endif
     if (!menus()) return 1;
     window = GetNewWindow(128, NULL, (WindowPtr)-1);
     if (!window) return 1;

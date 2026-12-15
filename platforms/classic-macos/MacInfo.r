@@ -33,9 +33,9 @@ resource 'DLOG' (128) {
 resource 'DITL' (128) {{
     { 87, 264, 109, 342 }, Button { enabled, "OK" };
     { 12, 16, 79, 340 }, StaticText { disabled,
-        "MacInfo 0.6.0 (build 20)\rClassic Mac OS\rMIT License - Copyright (c) 2026 Rarmash" };
+        "MacInfo 0.6.1 (build 21)\rClassic Mac OS\rMIT License - Copyright (c) 2026 Rarmash" };
 }};
-resource 'vers' (1) { 0x00, 0x60, release, 0x00, verUS, "0.6.0", "MacInfo 0.6.0 (20)" };
+resource 'vers' (1) { 0x00, 0x61, release, 0x00, verUS, "0.6.1", "MacInfo 0.6.1 (21)" };
 resource 'FREF' (128) { 'APPL', 0, "" };
 resource 'BNDL' (128) { 'McIn', 0, { 'ICN#', { 0, 128 }; 'FREF', { 0, 128 } } };
 data 'McIn' (0) { $"074D6163496E666F" };

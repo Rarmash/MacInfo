@@ -8,6 +8,8 @@ target_compile_features(MacInfo PRIVATE c_std_99)
 target_compile_options(MacInfo PRIVATE -ffunction-sections -fdata-sections)
 set_target_properties(MacInfo PROPERTIES LINK_FLAGS "-Wl,-gc-sections")
 if(CMAKE_SYSTEM_NAME STREQUAL "Retro68")
+    include(retro68-startup.cmake)
+    add_macinfo_relocator(MacInfo)
     target_compile_options(MacInfo PRIVATE -mcpu=68000 -msoft-float -Os -fno-jump-tables)
     target_link_options(MacInfo PRIVATE -mcpu=68000 -msoft-float
         -Wl,--mac-single,--mac-strip-macsbug,-Map,${CMAKE_CURRENT_BINARY_DIR}/MacInfo.map)

@@ -25,7 +25,7 @@ case "$profile" in
         toolchain_name=retro68
         converter=Elf2Mac
         executable_extension=code.bin.gdb
-        probe_names="Entry68000 Entry68020 Toolbox68k Gestalt68k Window68k Menu68k Resource68k Scrap68k Arithmetic68k Compact68k System6Probe"
+        probe_names="Entry68000 Entry68020 Toolbox68k Gestalt68k Window68k Menu68k Resource68k Scrap68k Arithmetic68k Compact68k System6Probe StartupAllocationFailure"
         marker=Resource68k ;;
     *) fail "Unknown Classic profile." ;;
 esac
@@ -43,7 +43,7 @@ verify() {
     python3 "$probes/verify.py" "$output/MacInfo.bin" "$output/MacInfo.$executable_extension" --product
     select_retro_tools
     if [ "$profile" = classic-68k ]; then
-        audit_68k "$output/MacInfo.$executable_extension" --report "$output/instructions.txt"
+        audit_68k "$output/MacInfo.$executable_extension" --startup normal --report "$output/instructions.txt"
     else
         python3 "$probes/audit.py" "$retro_root/bin/$target-objdump" "$output/MacInfo.xcoff" \
             >"$output/instructions.txt"
@@ -53,7 +53,7 @@ verify() {
 configure() {
     select_retro_tools
     cmake -S "$1" -B "$2" -DCMAKE_BUILD_TYPE="$configuration" \
-        -DRETRO68_ROOT="$retro_root" -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
+        -DMACINFO_RETRO68_SOURCE="${MACINFO_RETRO68_SOURCE:-}" -DRETRO68_ROOT="$retro_root" -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
         -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
     cmake --build "$2" --parallel 4
 }
@@ -67,6 +67,9 @@ case "$operation" in
             "$retro_root/bin/$target-gcc" --version | head -1
             shasum -a 256 "$retro_root/bin/$target-gcc" \
                 "$retro_root/bin/$converter" "$retro_root/bin/Rez"
+            if [ "$profile" = classic-68k ]; then
+                shasum -a 256 "$MACINFO_RETRO68_SOURCE/libretro/relocate.c"
+            fi
         } >"$output/provenance.txt"
         verify ;;
     test)
@@ -90,7 +93,8 @@ case "$operation" in
             audit_68k "$output/probes/Entry68000.$executable_extension"
             audit_68k "$output/probes/Entry68020.$executable_extension" --cpu 68020
             audit_68k "$output/probes/Arithmetic68k.$executable_extension"
-            audit_68k "$output/probes/System6Probe.$executable_extension"
+            audit_68k "$output/probes/System6Probe.$executable_extension" --startup normal
+            audit_68k "$output/probes/StartupAllocationFailure.$executable_extension" --startup failure
         fi ;;
     verify) verify ;;
     package)
