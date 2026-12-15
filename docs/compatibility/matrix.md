@@ -102,3 +102,16 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 | Classic Fat on early Finder | Both components and fork-preserving package verified | Early Finder launch selection pending |
 
 [Phase 6.1 compatibility audit](../phases/phase-6.1.md)
+
+## Original 64 KiB ROM candidate
+
+| Target configuration | Architecture | Historical runtime |
+| --- | --- | --- |
+| Macintosh 128K, System 1.0 / Finder 1.0 | Motorola 68000, 128 KiB RAM | Not tested |
+| Macintosh 128K and 512K, System 1.1 / Finder 1.1g | Motorola 68000, original 64 KiB ROM | Not tested |
+| Macintosh 128K and 512K, System 2.0 / Finder 4.1 on original MFS media | Motorola 68000, original 64 KiB ROM | Not tested |
+
+The new profile is separate from the thin System 3.0 and Fat products.
+For build, instruction audit and transport evidence, see [Phase
+6.2](../phases/phase-6.2.md). None of these target configurations is a
+validated launch claim.

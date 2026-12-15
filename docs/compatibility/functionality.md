@@ -60,3 +60,16 @@ volume capabilities in the absence of modern selectors. The build retains
 monochrome geometry and accepts HFS or basic volume enumeration. Early
 Finder launch, UI and heap behavior remain pending.
 [Phase 6.1](../phases/phase-6.1.md)
+
+## Original 64 KiB ROM candidate
+
+The early profile draws one section at a time in a native monochrome
+QuickDraw window, without List Manager. It distinguishes the original ROM
+family from an exact model, MemTop from physical RAM, application heap
+from system-wide memory, and the first mounted logical volume from its
+physical drive. System version comes from documented low memory only
+when the value is consistent with the early profile. Hardware readings
+without an era-appropriate provider remain unavailable. Refresh, About,
+Copy Value, two bounded TEXT reports and Quit use the original Toolbox
+paths. The summaries resample sections independently. These are source
+paths, not historical UI/functionality results.

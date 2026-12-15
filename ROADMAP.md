@@ -27,8 +27,9 @@
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |
 | 6.0 | Classic 68k candidate targeting System 6.0. Macintosh Plus startup, event and memory validation pending. |
 | 6.1 | System Software 3–5 on the 128 KiB ROM generation. System 3.0 API candidate and startup guard verified at build time. |
+| 6.2 | Compact candidate for System 1–2 and the original 64 KiB ROM. Separate MFS transfer and historical runtime evidence. |
 | 7 | Explore combining Mach-O slices with lipo, launch selection, MacOSClassic, Finder aliases, resource forks, bundle compatibility, signing and notarization |
 
 Phase 7 depends on testing historical launchers and OS-specific loader and signature rules. UTM, QEMU, Retro68 and original Apple toolchains are candidates for the later phases.
 
-The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Implementation requires approval.
+The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Phase 6.2 is covered in its [phase record](docs/phases/phase-6.2.md). Phase 6.3 and Phase 7 require separate approval.

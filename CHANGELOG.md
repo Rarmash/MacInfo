@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 (build 22; candidate)
+
+- Added a compact traditional 68000 Classic profile for investigation on original 64 KiB ROM systems. Its historical launch and memory evidence are tracked separately.
+- Added deterministic 400 KiB MFS transfer packaging and fork-by-fork host verification.
+
 ## 0.6.1 (build 21)
 
 - Add provisional System 3.0–4.3 support on 128 KiB ROM-generation 68k Macs, with ROM/System fallback, guarded List Manager and separate HFS and basic volume reads.

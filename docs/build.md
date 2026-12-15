@@ -282,3 +282,21 @@ SHA-256 check precedes the app-local relocator generation. The original
 checkout and installed toolchain stay intact. The Release probes include
 `System6Probe.dsk` (System 3–6 capabilities) and
 `StartupAllocationFailure.dsk`. See [Phase 6.1](phases/phase-6.1.md).
+
+## Original Macintosh candidate
+
+`classic-early-68k` uses the pinned 68k Retro68/Multiversal toolchain from
+the preceding section and a separate build directory from the other
+Classic profiles. On Linux, use the standard CMake/GNU cross toolchain;
+Xcode and Apple SDKs are not required for this profile.
+
+```sh
+./scripts/build.sh classic-early-68k Release
+./scripts/test.sh classic-early-68k Release
+./scripts/verify.sh classic-early-68k Release
+./scripts/package.sh classic-early-68k
+```
+
+The early ZIP, raw MacBinary, separate nonbootable 400 KiB MFS disk and
+verification output go to `build/classic-early-68k/dist`. See [the MFS
+transfer guide](compatibility/early-mfs.md) and [Phase 6.2](phases/phase-6.2.md).
