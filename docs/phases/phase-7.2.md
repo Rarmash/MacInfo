@@ -137,3 +137,33 @@ flavor 1/count 16. The 14,152-byte result (SHA-256
 `109f3e3df01b9d17d1dc77d18af7b6d331c3e5e2f8419b14555f52098cd3bd31`)
 is static research only, not a shipping executable or Tiger runtime
 evidence. The original-tool and retail checks remain open.
+
+### Supplied Leopard 10.5.0 installation media
+
+The supplied 6,796,390,392-byte DMG was identified without transferring
+or retaining a full local copy. Bounded reads of the UDIF block map
+and HFS+ catalog returned the actual
+`System/Library/CoreServices/SystemVersion.plist`: Mac OS X 10.5
+(build 9A581); `OSInstall` is present and `ServerVersion.plist` was not
+found. Provider SHA-256 metadata is not an independent full-image
+verification. This records the version, not a successful boot.
+
+The [retail license, section 2A](https://macdailynews.com/wp-content/uploads/2008/04/welcome_to_leopard.pdf#page=73)
+specifies Apple-labeled hardware. No authorized, eligible historical
+Apple host has been established under this phase's constraints. The
+DVD alone does not unblock original-tool or Finder testing in the
+current environment. Preserve the existing fallback package and the
+separate Classic products rather than treating static results as runtime.
+
+The actual DVD's `/usr/lib/dyld` was extracted read-only via range
+requests. Its LC_UNIXTHREAD records (flavor / words) are PPC7400
+1/40, PPC64 5/76, i386 1/16 and x86_64 4/42. The Intel records match
+the separately linked Leopard candidates' flavor and word count;
+the i386 result differs from the older standalone Darwin 8 control.
+This is comparative binary metadata, not execution evidence.
+
+The actual DVD libSystem.B.dylib also carries four native slices. For
+each Intel candidate, all 25 undefined symbol names appear among the
+external definitions in the corresponding DVD libSystem slice. This
+rules out a missing symbol in that static comparison; it does not
+exercise binding, CRT handoff, or dependencies in an installed system.
