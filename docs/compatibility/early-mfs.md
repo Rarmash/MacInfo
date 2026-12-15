@@ -19,9 +19,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 platforms/classic-macos/test_mfs.py -v
 
 The layout is deliberately restricted to one file on a 400 KiB image:
 two zero boot blocks, the volume information and 12-bit allocation map,
-a 12-sector flat directory, 391 one-KiB allocation blocks, and a backup
-copy of the master directory block. There is no HFS conversion. The
-verifier checks geometry, mirror, directory, Finder information, block
+a 12-sector flat directory, 391 one-KiB allocation blocks (8 KiB clump),
+and two reserved tail sectors. The reserved tail is empty on this transfer
+format; it isn't a second MDB. That matches the allocation geometry
+reported for Apple-formatted media by [macfs](https://docs.rs/crate/macfs/0.1.0).
+There is no HFS conversion. The verifier checks geometry, directory, Finder information, block
 chains, free counts, and byte identity of both forks with the source.
 The host fixtures use synthetic, non-executable resources. An independent
 [mfsjs reader at 2933d52](https://github.com/minorbug/mfsjs/tree/2933d524d55123edf26935dde98a6bebe3622079)

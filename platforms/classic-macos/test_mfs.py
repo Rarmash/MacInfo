@@ -56,14 +56,13 @@ class TransferDisk(unittest.TestCase):
     def test_broken_allocation_chain(self):
         image = bytearray(mfs.build(self.app))
         image[mfs.MDB + 65] = 0x20  # Point block 2 at itself.
-        image[mfs.LAST:] = image[mfs.MDB:mfs.DIR]
         with self.assertRaisesRegex(ValueError, "Broken or shared"):
             mfs.verify(self.app, image)
 
-    def test_mirror_and_metadata(self):
+    def test_reserved_tail_and_metadata(self):
         image = bytearray(mfs.build(self.app))
         image[mfs.LAST] ^= 1
-        with self.assertRaisesRegex(ValueError, "backup MDB"):
+        with self.assertRaisesRegex(ValueError, "reserved MFS tail"):
             mfs.verify(self.app, image)
         image = bytearray(mfs.build(self.app))
         image[mfs.DIR + 6] ^= 1

@@ -12,6 +12,7 @@ from classic_resources import read_macbinary
 SECTOR = 512
 DISK_SIZE = 800 * SECTOR
 ALLOC_SIZE = 1024
+CLUMP_SIZE = 8192
 MDB = 2 * SECTOR
 DIR = 4 * SECTOR
 DATA = 16 * SECTOR
@@ -71,7 +72,7 @@ def build(app):
 
     df, rf = write_fork(data), write_fork(resource)
     VOLUME.pack_into(disk, MDB, 0xD2D7, STAMP, 0, 0, 1, DIR // SECTOR,
-                     (DATA - DIR) // SECTOR, COUNT, ALLOC_SIZE, ALLOC_SIZE,
+                     (DATA - DIR) // SECTOR, COUNT, ALLOC_SIZE, CLUMP_SIZE,
                      DATA // SECTOR, 3, COUNT - used)
     volume_name = b"MacInfo Transfer"
     disk[MDB + 36:MDB + 37 + len(volume_name)] = bytes([len(volume_name)]) + volume_name
@@ -79,7 +80,6 @@ def build(app):
         value = (mapping[i] << 12) | mapping[i + 1]
         offset = MDB + 64 + i * 3 // 2
         disk[offset:offset + 3] = value.to_bytes(3, "big")
-    disk[LAST:] = disk[MDB:DIR]
     ENTRY.pack_into(disk, DIR, 0x80, 0, info, 2, df, len(data), blocks(len(data)) * ALLOC_SIZE,
                     rf, len(resource), blocks(len(resource)) * ALLOC_SIZE, STAMP, STAMP)
     disk[DIR + ENTRY.size:DIR + ENTRY.size + 1 + len(name)] = bytes([len(name)]) + name
@@ -92,8 +92,8 @@ def verify(app, disk):
     signature, _, _, _, files, first_dir, dir_len, count, size, clump, first_data, nxt, free = (
         VOLUME.unpack_from(disk, MDB))
     check((signature, files, first_dir, dir_len, count, size, clump, first_data, nxt) ==
-          (0xD2D7, 1, 4, 12, COUNT, ALLOC_SIZE, ALLOC_SIZE, 16, 3), "Incorrect MFS volume geometry")
-    check(disk[MDB:DIR] == disk[LAST:], "MFS backup MDB mismatch")
+          (0xD2D7, 1, 4, 12, COUNT, ALLOC_SIZE, CLUMP_SIZE, 16, 3), "Incorrect MFS volume geometry")
+    check(not any(disk[LAST:]), "Nonempty reserved MFS tail")
     check(0 < disk[MDB + 36] <= 27, "Invalid MFS volume name")
     flags, version, finder, number, df, dl, dp, rf, rl, rp, _, _ = ENTRY.unpack_from(disk, DIR)
     name_end = DIR + ENTRY.size + 1 + disk[DIR + ENTRY.size]
