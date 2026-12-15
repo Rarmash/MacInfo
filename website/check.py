@@ -14,12 +14,19 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.ids, self.h1, self.lang, self.og = [], set(), 0, None, {}
+        self.option_values, self.build_choices, self.build_profiles = [], [], {}
 
     def handle_starttag(self, tag, attrs):
         info = dict(attrs)
         if "id" in info:
             assert info["id"] not in self.ids, ("duplicate ID", info["id"])
             self.ids.add(info["id"])
+        if tag == "option" and "value" in info:
+            self.option_values.append(info["value"])
+        if "data-build-choice" in info:
+            self.build_choices.append(info["data-build-choice"])
+        if tag == "a" and "data-profile" in info:
+            self.build_profiles.setdefault(info["data-profile"], set()).add(info["href"])
         if tag == "h1":
             self.h1 += 1
         if tag == "html":
@@ -74,8 +81,33 @@ def main():
         url = urlparse(target)
         assert target in scoped_sources or (url.netloc == "github.com" and url.path.startswith("/Rarmash/MacInfo")), target
     assert (out / "explorer.html").read_text(encoding="utf-8").count(" data-model ") == len(models)
+    refs, classic, modern, _ = build.guide_data(build.text_file("DOWNLOAD-GUIDE.md"))
     for model in models:
         filename=explorer.page_link(model)
+        generated=pages[filename]
+        choices=list(explorer.picker_routes(model, classic, modern))
+        choice_keys=[row[0] for row in choices]
+        assert choice_keys and len(set(choice_keys)) == len(choice_keys), filename
+        assert generated.option_values == ["", *choice_keys, "server", "other"], filename
+        assert generated.build_choices == choice_keys and "model-installed-os" in generated.ids, filename
+        profile_keys={key for _,_,picks,_,_ in choices for _,key in picks}
+        if model["architecture"] == "ARM64" and "modern" in profile_keys:
+            profile_keys.add("universal")
+        assert generated.build_profiles == {key:{refs[key]} for key in profile_keys}, filename
+        if model["architecture"] == "68k": assert not ({"ppc","modern","universal","leopard"} & profile_keys), filename
+        if model["architecture"] == "ARM64": assert not (profile_keys-{"big","modern","universal"}), filename
+        if model["architecture"] == "i386": assert not (profile_keys-{"tiger","leopard","snow"}), filename
+        if model["id"] in {"macintosh-128k","macintosh-512k"}:
+            assert profile_keys == {"mfs","compact"}, filename
+        if model["id"] == "macintosh-plus":
+            assert choice_keys == ["system-3-6","system-7-68k"], filename
+            assert "documented ceiling: System 7.5.5" in (out / filename).read_text(encoding="utf-8")
+        if model["id"] == "macintosh-512ke": assert choice_keys == ["system-3-6"], filename
+        if model["id"] == "quadra-700": assert choice_keys == ["system-7-68k","mac-os-8-68k"], filename
+        if model["id"] == "mac-mini-early-2006-duo":
+            assert "10.4.4–10.4.11 Tiger (Intel)" in (out / filename).read_text(encoding="utf-8")
+        if model["id"] == "macbook-neo-2026":
+            assert choice_keys == ["tahoe","golden-gate"] and profile_keys == {"modern","universal"}, filename
         assert filename in pages["explorer.html"].links
         assert explorer.form_url(model) in pages[filename].links
         query=parse_qs(urlparse(explorer.form_url(model)).query)

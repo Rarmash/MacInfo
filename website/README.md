@@ -81,8 +81,16 @@ maps to `model-<id>.html`; changing a display name does not break its link.
   model ID, exact OS, app architecture, version/build, profile, environment
   and scope. No generic CI or build evidence is promoted to a model.
   The current inventory imports selected already-documented records only.
-- Profile links use the existing Download Guide's cells for sourced or
-  observed OS endpoints. The actual installed OS remains the user's choice.
+- The card's build picker and its no-JavaScript list use the existing
+  Download Guide's cells for the recorded hardware architecture and the
+  user-selected installed OS. This fallback works even with unknown OS facts.
+  Sourced/observed endpoint examples are displayed separately. An unknown
+  or out-of-guide OS or historical Server release gets no automatic match.
+  Modern is preferred over the experimental Universal ZIP on Apple Silicon
+  when the selected OS matches the Modern profile. Neither is evidence of
+  MacInfo running on that model. When a documented model OS bound is
+  known, inapplicable ranges are hidden or the bound is shown on the choice.
+  Mac OS 8 on 68k requires a 68040-class CPU ([Apple Technical Note TN1102](https://leopard-adc.pepas.com/technotes/tn/tn1102.html)).
 - Initial coverage is selective: early desktop, portable and regional
   variants; PowerPC board and clock revisions; and many Intel submodels and
   factory options remain incomplete. Some Apple Silicon identifiers share

@@ -1316,14 +1316,17 @@
       "clock": null,
       "factory_ram": "8 GB unified",
       "official_os": {
-        "shipped": null,
+        "shipped": "macOS 26 Tahoe",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "macOS 27 Golden Gate"
       },
-      "notes": null,
+      "notes": "Apple explicitly lists the A18 Pro MacBook Neo for Tahoe and Golden Gate. The minimum Tahoe patch is not recorded here.",
       "sources": [
-        "https://support.apple.com/en-us/126322"
+        "https://support.apple.com/en-us/126322",
+        "https://support.apple.com/en-us/122867",
+        "https://support.apple.com/en-us/127255",
+        "https://www.apple.com/newsroom/2026/03/say-hello-to-macbook-neo/"
       ]
     }
   ]

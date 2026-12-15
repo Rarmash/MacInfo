@@ -13,10 +13,10 @@
       "clock": "60 MHz",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
+        "shipped": "System 7.1.2",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS 9 (major version; exact patch not recorded)"
       },
       "notes": null,
       "sources": [
@@ -35,10 +35,10 @@
       "clock": "66 MHz",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
+        "shipped": "System 7.5",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS 9 (major version; exact patch not recorded)"
       },
       "notes": null,
       "sources": [
@@ -57,7 +57,7 @@
       "clock": "233/266 MHz; 300 MHz option",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS 8.0",
         "minimum": null,
         "maximum": null,
         "latest_listed": null
@@ -79,9 +79,9 @@
       "clock": "233/266 MHz",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS 8.0",
         "minimum": null,
-        "maximum": null,
+        "maximum": "Mac OS X 10.2.8",
         "latest_listed": null
       },
       "notes": null,
@@ -104,11 +104,12 @@
         "shipped": null,
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.4 Tiger (Apple’s requirements: built-in FireWire, at least 256 MB RAM, and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://support.apple.com/en-us/112293"
+        "https://support.apple.com/en-us/112293",
+        "https://www.apple.com/newsroom/2005/04/12Apple-to-Ship-Mac-OS-X-Tiger-on-April-29/"
       ]
     },
     {
@@ -170,11 +171,12 @@
         "shipped": null,
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.4 Tiger (Apple’s requirements: built-in FireWire, at least 256 MB RAM, and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2001/02/22Apple-Unveils-New-iMacs-With-CD-RW-Drives-iTunes-Software/"
+        "https://www.apple.com/newsroom/2001/02/22Apple-Unveils-New-iMacs-With-CD-RW-Drives-iTunes-Software/",
+        "https://www.apple.com/newsroom/2005/04/12Apple-to-Ship-Mac-OS-X-Tiger-on-April-29/"
       ]
     },
     {
@@ -214,11 +216,12 @@
         "shipped": "Mac OS X 10.2 Jaguar (announced)",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.4 Tiger (Apple’s requirements: built-in FireWire, at least 256 MB RAM, and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2002/07/17Apple-Unveils-17-inch-Flat-Screen-iMac/"
+        "https://www.apple.com/newsroom/2002/07/17Apple-Unveils-17-inch-Flat-Screen-iMac/",
+        "https://www.apple.com/newsroom/2005/04/12Apple-to-Ship-Mac-OS-X-Tiger-on-April-29/"
       ]
     },
     {
@@ -236,11 +239,12 @@
         "shipped": "Mac OS X 10.3 Panther",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.5 Leopard (Apple’s requirements: at least 512 MB RAM and other listed conditions)"
       },
       "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
       "sources": [
-        "https://www.apple.com/newsroom/2004/08/31Apple-Unveils-the-New-iMac-G5/"
+        "https://www.apple.com/newsroom/2004/08/31Apple-Unveils-the-New-iMac-G5/",
+        "https://support.apple.com/en-us/112593"
       ]
     },
     {
@@ -280,11 +284,12 @@
         "shipped": null,
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.4 Tiger (Apple’s requirements: built-in FireWire, at least 256 MB RAM, and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2002/06/04Apple-To-Offer-Popular-eMac-to-Consumers/"
+        "https://www.apple.com/newsroom/2002/06/04Apple-To-Offer-Popular-eMac-to-Consumers/",
+        "https://www.apple.com/newsroom/2005/04/12Apple-to-Ship-Mac-OS-X-Tiger-on-April-29/"
       ]
     },
     {
@@ -302,11 +307,12 @@
         "shipped": "Mac OS X 10.3 Panther",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.5 Leopard (Apple’s requirements: at least 512 MB RAM and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2004/04/13Apple-Announces-a-Faster-More-Affordable-eMac/"
+        "https://www.apple.com/newsroom/2004/04/13Apple-Announces-a-Faster-More-Affordable-eMac/",
+        "https://support.apple.com/en-us/112593"
       ]
     },
     {
@@ -324,11 +330,12 @@
         "shipped": "Mac OS X 10.3 Panther",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.5 Leopard (Apple’s requirements: at least 512 MB RAM and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2005/01/11Apple-Introduces-Mac-mini/"
+        "https://www.apple.com/newsroom/2005/01/11Apple-Introduces-Mac-mini/",
+        "https://support.apple.com/en-us/112593"
       ]
     },
     {
@@ -346,11 +353,13 @@
         "shipped": "Mac OS X Server (version not specified here)",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X Server 10.5 Leopard (at least 1 GB RAM and other listed conditions)"
       },
-      "notes": null,
+      "notes": "Apple documents eligibility for Tiger Server and Leopard Server. This does not establish MacInfo launch under Server.",
       "sources": [
-        "https://www.apple.com/newsroom/2002/05/14Apple-Introduces-Xserve-1U-Rack-Mount-Server/"
+        "https://www.apple.com/newsroom/2002/05/14Apple-Introduces-Xserve-1U-Rack-Mount-Server/",
+        "https://www.apple.com/newsroom/2005/04/12Apple-Announces-Mac-OS-X-Server-Tiger/",
+        "https://www.apple.com/newsroom/2007/10/16Apple-Announces-Mac-OS-X-Server-Leopard/"
       ]
     },
     {
@@ -368,11 +377,13 @@
         "shipped": "Mac OS X Server (version not specified here)",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X Server 10.5 Leopard (at least 1 GB RAM and other listed conditions)"
       },
-      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
+      "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix. Apple documents eligibility for Tiger Server and Leopard Server. This does not establish MacInfo launch under Server.",
       "sources": [
-        "https://www.apple.com/newsroom/2004/01/06Apple-Introduces-Xserve-G5/"
+        "https://www.apple.com/newsroom/2004/01/06Apple-Introduces-Xserve-G5/",
+        "https://www.apple.com/newsroom/2005/04/12Apple-Announces-Mac-OS-X-Server-Tiger/",
+        "https://www.apple.com/newsroom/2007/10/16Apple-Announces-Mac-OS-X-Server-Leopard/"
       ]
     },
     {
@@ -387,14 +398,15 @@
       "clock": null,
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS 8.6",
         "minimum": null,
         "maximum": null,
         "latest_listed": null
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2000/01/25PC-Data-Ranks-iBook-Number-One-Portable-in-U-S/"
+        "https://www.apple.com/newsroom/2000/01/25PC-Data-Ranks-iBook-Number-One-Portable-in-U-S/",
+        "https://support.apple.com/en-tm/112297"
       ]
     },
     {
@@ -456,11 +468,12 @@
         "shipped": null,
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.4 Tiger (Apple’s requirements: built-in FireWire, at least 256 MB RAM, and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2001/01/09Apple-Unveils-One-Inch-Thick-Titanium-PowerBook-G4/"
+        "https://www.apple.com/newsroom/2001/01/09Apple-Unveils-One-Inch-Thick-Titanium-PowerBook-G4/",
+        "https://www.apple.com/newsroom/2005/04/12Apple-to-Ship-Mac-OS-X-Tiger-on-April-29/"
       ]
     },
     {
@@ -478,11 +491,12 @@
         "shipped": "Mac OS X 10.2 Jaguar",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.5 Leopard (Apple’s requirements: at least 512 MB RAM and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2003/01/07Apple-Introduces-Its-Smallest-Notebook-Ever/"
+        "https://www.apple.com/newsroom/2003/01/07Apple-Introduces-Its-Smallest-Notebook-Ever/",
+        "https://support.apple.com/en-us/112593"
       ]
     },
     {
@@ -500,11 +514,13 @@
         "shipped": null,
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.4 Tiger (Apple’s requirements: built-in FireWire, at least 256 MB RAM, and other listed conditions)"
       },
-      "notes": null,
+      "notes": "Leopard’s G4 clock requirement excludes the 733 MHz and dual 800 MHz configurations. The 867 MHz configuration also needs at least 512 MB RAM for Leopard.",
       "sources": [
-        "https://www.apple.com/newsroom/2001/07/18Apple-Debuts-New-Power-Mac-G4-Line/"
+        "https://www.apple.com/newsroom/2001/07/18Apple-Debuts-New-Power-Mac-G4-Line/",
+        "https://www.apple.com/newsroom/2005/04/12Apple-to-Ship-Mac-OS-X-Tiger-on-April-29/",
+        "https://support.apple.com/en-us/112593"
       ]
     },
     {
@@ -522,11 +538,12 @@
         "shipped": "Mac OS X 10.2 Jaguar",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.5 Leopard (Apple’s requirements: at least 512 MB RAM and other listed conditions)"
       },
       "notes": null,
       "sources": [
-        "https://www.apple.com/newsroom/2002/08/13Apple-Unveils-Dual-Processor-Power-Macs-Starting-at-1-699/"
+        "https://www.apple.com/newsroom/2002/08/13Apple-Unveils-Dual-Processor-Power-Macs-Starting-at-1-699/",
+        "https://support.apple.com/en-us/112593"
       ]
     },
     {
@@ -544,11 +561,12 @@
         "shipped": "Mac OS X 10.2 Jaguar",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "Mac OS X 10.5 Leopard (Apple’s requirements: at least 512 MB RAM and other listed conditions)"
       },
       "notes": "64-bit CPU. The Tiger profile runs as a 32-bit PPC process; PPC64 is a separate application architecture in the matrix.",
       "sources": [
-        "https://www.apple.com/newsroom/2003/06/23Apple-Unleashes-the-Worlds-Fastest-Personal-Computer-the-Power-Mac-G5/"
+        "https://www.apple.com/newsroom/2003/06/23Apple-Unleashes-the-Worlds-Fastest-Personal-Computer-the-Power-Mac-G5/",
+        "https://support.apple.com/en-us/112593"
       ]
     },
     {
@@ -629,9 +647,9 @@
       "clock": "233 MHz",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS 8.1",
         "minimum": null,
-        "maximum": null,
+        "maximum": "Mac OS X 10.2.8",
         "latest_listed": null
       },
       "notes": "The linked Apple record includes several clock variants; this card describes the 233 MHz unit.",

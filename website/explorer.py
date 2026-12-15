@@ -21,7 +21,7 @@ STATUSES = {
     "unsupported": ("Unsupported", "unsupported"),
 }
 OS_FIELDS = dict(shipped="Documented shipping / bundled OS", minimum="Official minimum",
-                 maximum="Official ceiling recorded", latest_listed="Newest officially listed (not a final ceiling)")
+                 maximum="Official ceiling recorded", latest_listed="Apple-listed OS or requirements-based eligibility (not a final ceiling)")
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MODEL_IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9]*\d+,\d+")
 OS = re.compile(r"\b(Mac OS X|OS X|macOS|Mac OS|System(?: Software)?)\s+(\d+(?:\.\d+){0,2})\b", re.I)
@@ -130,6 +130,12 @@ def bucket_label(key):
     return "macOS " + major
 
 
+def classic_os8_eligible(model):
+    # Apple Technical Note TN1102 requires a 68040 or PowerPC for Mac OS 8.
+    # Do not silently nominate 68030-and-earlier configurations.
+    return bool(re.search(r"\b68(?:LC)?040\b", model["cpu"] or "", re.I))
+
+
 def routes(model, evidence, guide_classic, guide_modern):
     """Route only documented endpoints through the existing Download Guide's cells.
 
@@ -146,7 +152,7 @@ def routes(model, evidence, guide_classic, guide_modern):
                 if arch == "68k" and model["id"] in {"macintosh-128k","macintosh-512k"}:
                     n = 0 if major in {1,2} else None
                 elif arch == "68k":
-                    n = 1 if 3 <= major <= 6 else 2 if major == 7 and (minor,patch) <= (6,1) else 4 if major == 8 and minor <= 1 else None
+                    n = 1 if 3 <= major <= 6 else 2 if major == 7 and (minor,patch) <= (6,1) else 4 if major == 8 and minor <= 1 and classic_os8_eligible(model) else None
                 elif arch == "PPC":
                     n = 3 if major == 7 and (1,2) <= (minor,patch) <= (6,1) else 5 if major in {8,9} else None
                 else:
@@ -183,6 +189,126 @@ def routes(model, evidence, guide_classic, guide_modern):
                         output[(family,v,slice_arch)] = (value,picks,f"downloads.html#macos-{n}",
                                                           f"{slice_arch}"+(f" {prose}" if prose else ""))
     return list(output.values())
+
+
+# Each choice represents a distinct rule already present in the Download Guide.
+# The displayed version bands preserve the guide's floors; an arbitrary OS,
+# architecture or model configuration is never treated as a build match.
+PICKER_SYSTEMS = (
+    ("system-1-2", "System 1–2 (original 64 KiB ROM Macintosh)", "System 1.0"),
+    ("system-3-6", "System 3–6 (compatible later 68k Macintosh)", "System 3.0"),
+    ("system-7-68k", "System 7.0–7.6.1 (68k)", "System 7.0"),
+    ("system-7-ppc", "System 7.1.2–7.6.1 (PowerPC)", "System 7.1.2"),
+    ("mac-os-8-68k", "Mac OS 8.0–8.1 (68k)", "Mac OS 8.0"),
+    ("mac-os-8-9-ppc", "Mac OS 8–9 (PowerPC)", "Mac OS 8.0"),
+    ("cheetah", "Mac OS X 10.0.4 Cheetah", "Mac OS X 10.0.4"),
+    ("puma", "Mac OS X 10.1.5 Puma", "Mac OS X 10.1.5"),
+    ("jaguar", "Mac OS X 10.2.8 Jaguar", "Mac OS X 10.2.8"),
+    ("panther", "Mac OS X 10.3.9 Panther", "Mac OS X 10.3.9"),
+    ("tiger", "Mac OS X 10.4.x Tiger", "Mac OS X 10.4.4"),
+    ("leopard", "Mac OS X 10.5.x Leopard", "Mac OS X 10.5.0"),
+    ("snow-leopard", "Mac OS X 10.6.x Snow Leopard", "Mac OS X 10.6.0"),
+    ("lion-sierra", "OS X / macOS 10.7–10.12 (Lion through Sierra)", "OS X 10.7.0"),
+    ("high-sierra-mojave", "macOS 10.13–10.14 (High Sierra or Mojave)", "macOS 10.13.0"),
+    ("catalina", "macOS 10.15.x Catalina", "macOS 10.15.0"),
+    ("big-sur", "macOS 11.x Big Sur", "macOS 11.0"),
+    ("monterey-sequoia", "macOS 12–15 (Monterey through Sequoia)", "macOS 12.0"),
+    ("tahoe", "macOS 26 Tahoe", "macOS 26.0"),
+    ("golden-gate", "macOS 27 Golden Gate", "macOS 27.0"),
+)
+
+
+# Inclusive guide-band ends. A release family such as 10.5.x ends with
+# an unbounded patch; no undocumented last point release is assumed.
+PICKER_UPPER = {
+    "system-1-2": (2,), "system-3-6": (6,), "system-7-68k": (7,6,1),
+    "system-7-ppc": (7,6,1), "mac-os-8-68k": (8,1),
+    "mac-os-8-9-ppc": (9,), "tiger": (10,4), "leopard": (10,5),
+    "snow-leopard": (10,6), "lion-sierra": (10,12),
+    "high-sierra-mojave": (10,14), "catalina": (10,15), "big-sur": (11,),
+    "monterey-sequoia": (15,), "tahoe": (26,), "golden-gate": (27,),
+}
+
+
+def version_edge(version, upper=False):
+    return (version + ((999 if upper else 0),)*3)[:3]
+
+
+def picker_bounds(model, key, version, label):
+    family, floor = next(os_versions(version))
+    arch = model["architecture"]
+    if key == "tiger" and arch in {"PPC","PPC64"}:
+        floor=(10,4)
+    elif key == "system-3-6":
+        floor=(3,)
+    lo=version_edge(floor)
+    hi=version_edge(PICKER_UPPER.get(key,floor), upper=True)
+    for field in ("minimum","maximum"):
+        text=model["official_os"][field]
+        same=[v for lane,v in os_versions(text) if lane==family]
+        if len(same)!=1:
+            continue
+        bound=version_edge(same[0],upper=field=="maximum")
+        if field=="maximum":
+            if bound < lo: return None
+            if bound < hi: label += f" · documented ceiling: {text}"
+        else:
+            if bound > hi: return None
+            if bound > lo: label += f" · documented floor: {text}"
+    return label
+
+
+
+def picker_routes(model, classic, modern):
+    """Use the same routing as documented OS endpoints, with no new claims of support."""
+    arch = model["architecture"]
+    # Fixed lower bounds here only suppress plainly inapplicable macOS families
+    # for the Neo. Apple documents Tahoe at introduction and lists Tahoe and
+    # Golden Gate explicitly; the first supported patch is not assumed.
+    for key, label, version in PICKER_SYSTEMS:
+        if model["id"] == "macbook-neo-2026" and key not in {"tahoe", "golden-gate"}:
+            continue
+        if key in {"system-7-68k", "mac-os-8-68k"} and arch != "68k":
+            continue
+        if key in {"system-7-ppc", "mac-os-8-9-ppc"} and arch != "PPC":
+            continue
+        if key == "tiger" and arch in {"i386", "x86_64"}:
+            label = "Mac OS X 10.4.4–10.4.11 Tiger (Intel)"
+        label = picker_bounds(model,key,version,label)
+        if label is None:
+            continue
+        candidate = dict(model, official_os={"selection": version})
+        matches = routes(candidate, (), classic, modern)
+        if matches:
+            _, picks, target, caveat = matches[0]
+            yield key, label, picks, target, caveat
+
+
+def render_choices(model, refs, classic, modern):
+    choices = list(picker_routes(model, classic, modern))
+    need(choices, f"No conditional guide routes for {model['id']}")
+    options = "".join(f'<option value="{e(key)}">{e(label)}</option>' for key,label,*_ in choices)
+    items = []
+    for key, label, picks, target, caveat in choices:
+        links = " · ".join(f'<a href="{e(refs[asset])}" data-profile="{e(asset)}">{e(name)}</a>' for name,asset in picks)
+        alternative = ""
+        if model["architecture"] == "ARM64" and any(asset == "modern" for _,asset in picks):
+            alternative = (f' <a href="{e(refs["universal"])}" data-profile="universal">Universal ZIP</a>'
+                           ' is an experimental, unsigned alternative. Prefer Modern.')
+        items.append(f'<li data-build-choice="{e(key)}"><strong>{e(label)}</strong> '
+                     f'<span data-build-result>→ {links}. <a href="{e(target)}">Guide rule</a> ({e(caveat)}).{alternative}</span></li>')
+    return f"""
+<form id="model-build-picker" class="chooser" hidden>
+<label>Installed operating system<select id="model-installed-os">
+<option value="">Choose the version running on your Mac</option>{options}
+<option value="server">A historical Mac OS X Server release</option>
+<option value="other">My OS is unknown or not listed</option>
+</select></label>
+<p id="model-build-result" class="chooser-result" aria-live="polite"></p>
+</form>
+<details id="model-build-options"><summary>Browse build choices without the picker</summary>
+<ul class="notes">{''.join(items)}</ul></details>"""
+
 
 
 def page_link(model):
@@ -228,8 +354,12 @@ def card(model, evidence, refs, classic, modern, identifier_counts):
     for os_name,picks,target,caveat in related:
         links=" · ".join(f'<a href="{e(refs[key])}">{e(label)}</a>' for label,key in picks)
         route_html.append(f'<li><strong>{e(os_name)}</strong>: {links}. <a href="{e(target)}">Guide rule</a> ({e(caveat)}).</li>')
-    downloads=('<ul class="notes">'+''.join(route_html)+'</ul>' if route_html else
-               '<p>No profile is recommended automatically for this record. Check your actual installed OS in the <a href="downloads.html#choose">Download Guide</a>.</p>')
+    downloads=('<h3>Documented or previously observed OS examples</h3><ul class="notes">'
+               +''.join(route_html)+'</ul>' if route_html else
+                '<p class="muted">No exact model OS endpoint in the catalog maps to a guide rule. Use the installed-OS picker above.</p>')
+    if model["architecture"] == "ARM64" and any(asset == "modern" for _,picks,_,_ in related for _,asset in picks):
+        downloads += (f'<p><a href="{e(refs["universal"])}">Universal ZIP</a> is an experimental, unsigned '
+                      'alternative on the listed macOS versions. Start with Modern.</p>')
     record_html=[]
     for entry in evidence:
         record_html.append(f'<li id="{e(entry["id"])}">{badge(entry["status"])}<p><strong>{e(entry["os"])}</strong> · {e(entry["architecture"])} program · '
@@ -239,7 +369,8 @@ def card(model, evidence, refs, classic, modern, identifier_counts):
                   f'<p>{badge("untested")} No model-specific MacInfo evidence has been recorded.</p>')
     return Template((HERE/"templates/model.html").read_text(encoding="utf-8")).substitute(
         name=e(model["name"]), subtitle=e(f'{model["family"]} · {model["year"]} · {model["architecture"]}'),
-        specs=specs, os_facts=os_facts, limits=limits, downloads=downloads, observations=observations,
+        specs=specs, os_facts=os_facts, limits=limits, downloads=downloads,
+        picker=render_choices(model,refs,classic,modern), observations=observations,
         test_url=e(form_url(model)), sources=''.join(f'<li>{source_link(url)}</li>' for url in model["sources"]))
 
 

@@ -64,7 +64,7 @@
       "clock": "1.5 GHz",
       "factory_ram": "512 MB",
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS X 10.4 Tiger (exact patch not specified in the Apple announcement)",
         "minimum": null,
         "maximum": null,
         "latest_listed": null
@@ -90,7 +90,7 @@
       "clock": "1.66 GHz",
       "factory_ram": "512 MB",
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS X 10.4 Tiger (exact patch not specified in the Apple announcement)",
         "minimum": null,
         "maximum": null,
         "latest_listed": null
@@ -114,7 +114,7 @@
       "clock": "1.83/2.0 GHz; 2.16 GHz option",
       "factory_ram": "512 MB/1 GB",
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS X 10.4 Tiger (exact patch not specified in the Apple announcement)",
         "minimum": null,
         "maximum": null,
         "latest_listed": null
@@ -137,14 +137,15 @@
       "clock": null,
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
+        "shipped": "Mac OS X 10.4.7 Tiger",
         "minimum": null,
         "maximum": null,
         "latest_listed": null
       },
-      "notes": null,
+      "notes": "Apple lists Early 2008 and newer Mac Pro models for Mountain Lion; the original Mac Pro is outside that list.",
       "sources": [
-        "https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/"
+        "https://www.apple.com/newsroom/2006/08/07Apple-Unveils-New-Mac-Pro-Featuring-Quad-64-bit-Xeon-Processors/",
+        "https://support.apple.com/en-us/112587"
       ]
     },
     {
@@ -166,10 +167,11 @@
         "maximum": null,
         "latest_listed": null
       },
-      "notes": null,
+      "notes": "Apple lists only Early 2009 Xserve models for Mountain Lion. The archived shipping OS for this model is a Server release.",
       "sources": [
         "https://www.apple.com/newsroom/2006/08/07Apple-Introduces-Xserve-with-Quad-64-bit-Xeon-Processors/",
-        "https://mrmacintosh.com/can-i-upgrade-or-downgrade-macos-every-mac-from-2006-2020/"
+        "https://mrmacintosh.com/can-i-upgrade-or-downgrade-macos-every-mac-from-2006-2020/",
+        "https://support.apple.com/en-us/112587"
       ]
     },
     {
@@ -191,10 +193,11 @@
         "maximum": null,
         "latest_listed": null
       },
-      "notes": null,
+      "notes": "Apple lists only Early 2009 Xserve models for Mountain Lion. The archived shipping OS for this model is a Server release.",
       "sources": [
         "https://www.apple.com/newsroom/2008/01/08Apple-Introduces-New-Xserve-Most-Powerful-Apple-Server-Ever/",
-        "https://mrmacintosh.com/can-i-upgrade-or-downgrade-macos-every-mac-from-2006-2020/"
+        "https://mrmacintosh.com/can-i-upgrade-or-downgrade-macos-every-mac-from-2006-2020/",
+        "https://support.apple.com/en-us/112587"
       ]
     },
     {
@@ -214,13 +217,14 @@
         "shipped": "Mac OS X Server 10.5.6",
         "minimum": null,
         "maximum": null,
-        "latest_listed": null
+        "latest_listed": "OS X 10.11 El Capitan"
       },
-      "notes": null,
+      "notes": "Apple explicitly lists the Early 2009 Xserve for El Capitan. This is OS eligibility, not a MacInfo test.",
       "sources": [
         "https://support.apple.com/en-us/112625",
         "https://support.apple.com/en-us/111989",
-        "https://mrmacintosh.com/can-i-upgrade-or-downgrade-macos-every-mac-from-2006-2020/"
+        "https://mrmacintosh.com/can-i-upgrade-or-downgrade-macos-every-mac-from-2006-2020/",
+        "https://www.apple.com/newsroom/2009/04/07Apple-Updates-Xserve-with-Twice-the-Performance/"
       ]
     },
     {

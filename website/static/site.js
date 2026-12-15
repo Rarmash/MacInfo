@@ -129,3 +129,32 @@
   form.hidden = false;
   update();
 })();
+
+(() => {
+  "use strict";
+  const form = document.getElementById("model-build-picker");
+  if (!form) return;
+  const control = document.getElementById("model-installed-os");
+  const result = document.getElementById("model-build-result");
+  const choices = new Map([...document.querySelectorAll("[data-build-choice]")].map((row) =>
+    [row.dataset.buildChoice, row.querySelector("[data-build-result]")]));
+  const show = () => {
+    result.replaceChildren();
+    if (!control.value) return;
+    if (control.value === "server") {
+      result.textContent = "No automatic build is suggested for historical Mac OS X Server. The Download Guide covers desktop profiles; their launch under Server has not been established here.";
+      return;
+    }
+    if (!choices.has(control.value)) {
+      result.textContent = "No build is suggested without a listed OS. On OS X or macOS choose Apple menu → About This Mac. On Classic Mac OS look for About This Macintosh or About This Computer in the Apple menu.";
+      return;
+    }
+    const option = choices.get(control.value);
+    result.append(document.createTextNode("Build match, not a verified launch "));
+    result.append(option.cloneNode(true));
+  };
+  form.addEventListener("submit", (event) => event.preventDefault());
+  control.addEventListener("change", show);
+  form.hidden = false;
+  show();
+})();

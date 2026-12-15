@@ -66,10 +66,10 @@
       "official_os": {
         "shipped": null,
         "minimum": null,
-        "maximum": null,
+        "maximum": "System 6.0.8 (highest version in Apple’s archived list)",
         "latest_listed": null
       },
-      "notes": "Enhanced 128 KiB ROM model; distinct from the original 512K.",
+      "notes": "Enhanced 128 KiB ROM model; distinct from the original 512K. Individual System Software releases can have separate RAM requirements.",
       "sources": [
         "https://support.apple.com/en-us/112186"
       ]
@@ -482,16 +482,18 @@
       "clock": "16 MHz (nominal)",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
-        "minimum": null,
-        "maximum": null,
+        "shipped": "System 4.1 (Finder 5.5; Apple called the bundle System Software 2.0)",
+        "minimum": "System 4.1",
+        "maximum": "System 7.5.5",
         "latest_listed": null
       },
-      "notes": null,
+      "notes": "The endpoints are from the Apple archive’s system list; not every intermediate configuration is implied.",
       "sources": [
         "https://support.apple.com/en-us/112188",
         "https://macdat.net/files/pdf/apple/servicesource/macintosh_ii-iix-iifx.pdf",
-        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1"
+        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1",
+        "https://support.apple.com/en-euro/112188",
+        "https://www.vintageapple.net/archive/apple-os-document-44810dd92c482c1e"
       ]
     },
     {
@@ -506,15 +508,16 @@
       "clock": "16 MHz (nominal)",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
-        "minimum": null,
-        "maximum": null,
+        "shipped": "System 6.0.1",
+        "minimum": "System 6.0.1",
+        "maximum": "System 7.5.5",
         "latest_listed": null
       },
-      "notes": null,
+      "notes": "The endpoints are from the Apple archive’s system list; not every intermediate configuration is implied.",
       "sources": [
         "https://macdat.net/files/pdf/apple/servicesource/macintosh_ii-iix-iifx.pdf",
-        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1"
+        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1",
+        "https://support.apple.com/en-am/112189"
       ]
     },
     {
@@ -529,15 +532,16 @@
       "clock": "40 MHz (nominal)",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
-        "minimum": null,
-        "maximum": null,
+        "shipped": "System 6.0.5",
+        "minimum": "System 6.0.5",
+        "maximum": "System 7.5.5",
         "latest_listed": null
       },
-      "notes": null,
+      "notes": "The endpoints are from the Apple archive’s system list; not every intermediate configuration is implied.",
       "sources": [
         "https://macdat.net/files/pdf/apple/servicesource/macintosh_ii-iix-iifx.pdf",
-        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1"
+        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1",
+        "https://support.apple.com/en-ca/112196"
       ]
     },
     {
@@ -552,15 +556,16 @@
       "clock": "25 MHz",
       "factory_ram": null,
       "official_os": {
-        "shipped": null,
-        "minimum": null,
-        "maximum": null,
+        "shipped": "System 7.0.1",
+        "minimum": "System 7.0.1",
+        "maximum": "Mac OS 8.1",
         "latest_listed": null
       },
-      "notes": "Stock 68k configuration. PowerPC upgrade kits are not represented by this entry.",
+      "notes": "Stock 68k configuration. PowerPC upgrade kits are not represented by this entry. The endpoints are from the Apple archive’s system list; not every intermediate configuration is implied.",
       "sources": [
         "https://macdat.net/files/pdf/apple/developer_notes/macintosh_quadra_700.pdf#page=11",
-        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1"
+        "https://mirrors.apple2.org.za/ftp.apple.asimov.net/documentation/macintosh/Mac%20History%20-%20Models%2084%2095.pdf#page=1",
+        "https://support.apple.com/en-us/112219"
       ]
     },
     {
