@@ -494,8 +494,8 @@ static NSArray *Displays(void) {
 #else
         [rows addObject:MIValue(@"Backing scale", screen ? [NSNumber numberWithInt:1] : nil)];
 #endif
-        [rows addObject:MIValue(@"Logical mode", [NSString stringWithFormat:@"%zu × %zu",
-            CGDisplayPixelsWide(display), CGDisplayPixelsHigh(display)])];
+        [rows addObject:MIValue(@"Logical mode", [NSString stringWithFormat:@"%zu %@ %zu",
+            CGDisplayPixelsWide(display), MIUTF8("\xC3\x97"), CGDisplayPixelsHigh(display)])];
 #else
         NSNumber *scale = nil;
         if (@available(macOS 10.7, *)) {
@@ -504,11 +504,11 @@ static NSArray *Displays(void) {
         [rows addObject:MIValue(@"Backing scale", scale)];
         CGDisplayModeRef mode = CGDisplayCopyDisplayMode(display);
         if (mode) {
-            [rows addObject:MIValue(@"Logical mode", [NSString stringWithFormat:@"%zu × %zu",
-                CGDisplayModeGetWidth(mode), CGDisplayModeGetHeight(mode)])];
+            [rows addObject:MIValue(@"Logical mode", [NSString stringWithFormat:@"%zu %@ %zu",
+                CGDisplayModeGetWidth(mode), MIUTF8("\xC3\x97"), CGDisplayModeGetHeight(mode)])];
             if (@available(macOS 10.8, *)) {
-                [rows addObject:MIValue(@"Backing resolution", [NSString stringWithFormat:@"%zu × %zu",
-                    CGDisplayModeGetPixelWidth(mode), CGDisplayModeGetPixelHeight(mode)])];
+                [rows addObject:MIValue(@"Backing resolution", [NSString stringWithFormat:@"%zu %@ %zu",
+                    CGDisplayModeGetPixelWidth(mode), MIUTF8("\xC3\x97"), CGDisplayModeGetPixelHeight(mode)])];
             } else [rows addObject:MIValue(@"Backing resolution", nil)];
             double hz = CGDisplayModeGetRefreshRate(mode);
             [rows addObject:MIValue(@"Mode refresh", hz > 0 ? [NSString stringWithFormat:@"%g Hz", hz] : nil)];

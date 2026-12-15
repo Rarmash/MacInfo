@@ -231,7 +231,7 @@ MI_TIGER_ACCESSORS(NSArray *, visible, setVisible, _visible, copy)
     while ((reading = [readings nextObject]))
         if ([reading textForDiagnostics:NO]) [visible addObject:reading];
     self.visible = visible;
-    self.window.title = [@"MacInfo — " stringByAppendingString:section];
+    self.window.title = [MIUTF8("MacInfo \xE2\x80\x94 ") stringByAppendingString:section];
     [self.details reloadData];
 }
 
@@ -310,7 +310,7 @@ MI_TIGER_ACCESSORS(NSArray *, visible, setVisible, _visible, copy)
 
 - (void)showAbout:(id)sender {
     NSAttributedString *credits = MIAutorelease([[NSAttributedString alloc] initWithString:
-        @"Local hardware and system information\nMIT License · Copyright © 2026 Rarmash"]);
+        MIUTF8("Local hardware and system information\nMIT License \xC2\xB7 Copyright \xC2\xA9 2026 Rarmash")]);
     [NSApp orderFrontStandardAboutPanelWithOptions:[NSDictionary dictionaryWithObjectsAndKeys:credits, @"Credits", nil]];
 }
 @end
