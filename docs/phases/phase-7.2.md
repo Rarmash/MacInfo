@@ -167,3 +167,49 @@ each Intel candidate, all 25 undefined symbol names appear among the
 external definitions in the corresponding DVD libSystem slice. This
 rules out a missing symbol in that static comparison; it does not
 exercise binding, CRT handoff, or dependencies in an installed system.
+
+## Dispatcher builds and modern GUI handoff
+
+The actual dispatcher C sources compile for both PPC and PPC64 with
+Apple GCC 4.0 build 4061 running in the public PowerPC Darwin 8 guest
+and the supplied Leopard SDK headers. The final cross-link uses
+portable cctools and Apple's Leopard SDK `crt1.o` and libSystem.
+It is not a run of the Xcode 3.1.4 linker and is not Leopard runtime.
+
+The pinned Linux port (`c35ae64bd760bdee107c3bd10b2d04db48468553`)
+writes a 32-bit thread record structure inside its PPC64 specialization
+of `HeaderAndLoadCommands.hpp`. Change the PPC64 specialization's
+`macho_thread_command<ppc::P>` to `macho_thread_command<ppc64::P>` and
+rebuild the public port for this research lane. This changes link-time
+encoding, not the finished binary. The uncorrected link placed SRR0
+outside mapped text. The composer now independently rejects wrong
+PowerPC flavor/count and any SRR0 outside an executable, file-backed
+Mach-O segment. Use the original Apple tools on an eligible vintage
+environment where available; no patch of a proprietary linker is needed.
+
+| Real candidate | Build lane | Size | Entry evidence |
+| --- | --- | ---: | --- |
+| PPC Leopard | Apple GCC + SDK / portable link | 18,480 B | flavor 1/count 40, SRR0 0x23d0 |
+| PPC64 Leopard | Apple GCC + SDK / corrected portable link | 18,104 B | flavor 5/count 76, SRR0 0x10000129c |
+| x86_64 Leopard, external bridge variant | Clang 19 + original Leopard CRT/SDK / portable link | 13,720 B | flavor 4/count 42, all 25 imports present in DVD libSystem |
+
+The historical x86_64 entry and modern AppKit code now have separate
+build inputs. A package with this entry includes a signed
+`Contents/MacOS/MacInfoGUIBridge`. At 10.15+ a native GUI invocation
+executes that exact bundled bridge with the already selected and
+validated payload. The bridge uses the same exact-URL Launch Services
+implementation, without running-app substitution. Explicit arguments,
+translated x86_64 and earlier OS versions use direct exec as before.
+A missing bridge on the modern GUI route is an error, not a second or
+silent launch. Packaging and signing keep the child apps unchanged.
+The default standalone modern launcher remains available. A five-slice
+envelope does not establish that its PPC and i386 slices reach earlier
+release floors, that the 11 profiles exist within it, or that it boots.
+
+For public repositories, [GitHub lists free standard macOS Intel runners
+for macOS 15 and 26, and standard arm64 runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories).
+They verify the current runner's architecture, builds, current-host
+launch, GUI if exposed, and signing. They do not provide Leopard,
+Tiger, 32-bit Intel or native PowerPC. Do not copy SDKs or old OS media
+into Actions to simulate a historical runtime result. See the Phase 8
+backlog for historical settings not executed in this phase.
