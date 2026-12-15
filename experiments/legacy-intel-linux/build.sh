@@ -44,7 +44,7 @@ for lane in snow-i386 snow-x86_64 lion-x86_64; do
         -c "$here/availability-compat.c" -o "$dest/availability-compat.o"
     set --
     if [[ $arch = x86_64 ]]; then set -- -weak_framework Metal; fi
-    if [[ $lane = lion-x86_64 ]]; then set -- "$@" -force_load "$arc"; fi
+    if [[ $lane = lion-x86_64 ]]; then set -- "$@" -force_load "$arc" -S; fi
     "$ld" -arch "$arch" -macosx_version_min "$os" -sdk_version 10.13 -syslibroot "$sdk" \
         -no_uuid -no_compact_unwind -no_function_starts -no_data_in_code_info -no_new_main -no_pie \
         "$crt" "$dest/"{main,Snapshot,SystemProvider,Inspector,availability-compat}.o "$compiler_rt" \
