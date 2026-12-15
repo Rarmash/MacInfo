@@ -26,3 +26,9 @@ probe(Scrap68k 68000 scrap.c)
 probe(Arithmetic68k 68000 arithmetic.c)
 
 probe(Compact68k 68000 "${shared}/compact.c")
+
+set(classic "${CMAKE_CURRENT_SOURCE_DIR}/../../platforms/classic-macos")
+probe(System6Probe 68000 system6.c "${classic}/compatibility.c" "${classic}/snapshot.c")
+target_compile_options(System6Probe PRIVATE -ffunction-sections -fdata-sections)
+target_link_options(System6Probe PRIVATE -Wl,--gc-sections)
+target_include_directories(System6Probe PRIVATE "${classic}")

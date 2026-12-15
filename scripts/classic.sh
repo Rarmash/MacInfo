@@ -25,7 +25,7 @@ case "$profile" in
         toolchain_name=retro68
         converter=Elf2Mac
         executable_extension=code.bin.gdb
-        probe_names="Entry68000 Entry68020 Toolbox68k Gestalt68k Window68k Menu68k Resource68k Scrap68k Arithmetic68k Compact68k"
+        probe_names="Entry68000 Entry68020 Toolbox68k Gestalt68k Window68k Menu68k Resource68k Scrap68k Arithmetic68k Compact68k System6Probe"
         marker=Resource68k ;;
     *) fail "Unknown Classic profile." ;;
 esac
@@ -71,9 +71,15 @@ case "$operation" in
         verify ;;
     test)
         mkdir -p "$output"
-        "${CC:-cc}" -std=c99 -Wall -Wextra -Werror "$classic/snapshot.c" "$classic/tests.c" \
+        "${CC:-cc}" -std=c99 -Wall -Wextra -Werror "$classic/snapshot.c" "$classic/compatibility.c" "$classic/tests.c" \
             -o "$output/host-tests"
         "$output/host-tests"
+        if [ "$profile" = classic-68k ]; then
+            "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -I"$probes/host" -I"$classic" \
+                "$probes/host/compatibility_test.c" "$classic/compatibility.c" "$classic/snapshot.c" \
+                -o "$output/compatibility-tests"
+            "$output/compatibility-tests"
+        fi
         configure "$probes" "$output/probes"
         for probe in $probe_names; do
             binary="$output/probes/$probe.bin"
@@ -84,6 +90,7 @@ case "$operation" in
             audit_68k "$output/probes/Entry68000.$executable_extension"
             audit_68k "$output/probes/Entry68020.$executable_extension" --cpu 68020
             audit_68k "$output/probes/Arithmetic68k.$executable_extension"
+            audit_68k "$output/probes/System6Probe.$executable_extension"
         fi ;;
     verify) verify ;;
     package)

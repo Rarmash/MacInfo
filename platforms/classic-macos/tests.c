@@ -2,6 +2,12 @@
 #include <assert.h>
 #include <string.h>
 
+static char *limited_heap(size_t size)
+{
+    static char space[256];
+    return size <= sizeof(space) ? space : NULL;
+}
+
 int main(void)
 {
     Snapshot snapshot = {0};
@@ -66,5 +72,11 @@ int main(void)
     assert(strstr(report, "Provider: Error (-50)"));
     assert(summary(&snapshot, 1, NULL, 0) == strlen(report));
     assert(summary(&snapshot, 1, report, 10) == 9 && report[9] == 0);
+    size_t length;
+    char *prepared = allocate_summary(&snapshot, 0, &length, limited_heap);
+    assert(prepared && strlen(prepared) == length);
+    for (unsigned index = snapshot.count[4]; index < RowLimit; ++index)
+        assert(add_reading(&snapshot, 4, "Additional mounted volume", Unavailable, 0));
+    assert(!allocate_summary(&snapshot, 1, &length, limited_heap) && length > 256);
     return 0;
 }

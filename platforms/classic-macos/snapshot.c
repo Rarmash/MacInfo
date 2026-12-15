@@ -195,8 +195,8 @@ size_t summary(const Snapshot *snapshot, int diagnostics, char *output, size_t c
     size_t used = 0;
     if (output)
         output[0] = 0;
-    append(output, capacity, &used, diagnostics ? "MacInfo Diagnostic Summary - 0.5.3 (19)\r" :
-                                                 "MacInfo System Summary - 0.5.3 (19)\r");
+    append(output, capacity, &used, diagnostics ? "MacInfo Diagnostic Summary - 0.6.0 (20)\r" :
+                                                 "MacInfo System Summary - 0.6.0 (20)\r");
     for (unsigned section = 0; section < SectionCount; ++section) {
         append(output, capacity, &used, "\r");
         append(output, capacity, &used, section_names[section]);
@@ -218,4 +218,14 @@ size_t summary(const Snapshot *snapshot, int diagnostics, char *output, size_t c
         }
     }
     return used;
+}
+
+char *allocate_summary(const Snapshot *snapshot, int diagnostics, size_t *length,
+                       char *(*allocate)(size_t))
+{
+    *length = summary(snapshot, diagnostics, NULL, 0);
+    char *report = allocate(*length + 1);
+    if (report)
+        summary(snapshot, diagnostics, report, *length + 1);
+    return report;
 }

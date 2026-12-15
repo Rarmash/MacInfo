@@ -36,5 +36,7 @@ void pascal_text(unsigned char [256], const char *);
 void set_pascal_reading(Reading *, const unsigned char *);
 const char *reading_value(const Reading *);
 size_t summary(const Snapshot *, int diagnostics, char *, size_t);
+char *allocate_summary(const Snapshot *, int diagnostics, size_t *length,
+                       char *(*allocate)(size_t));
 
 #endif

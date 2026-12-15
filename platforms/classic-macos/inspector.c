@@ -1,6 +1,6 @@
 #include "snapshot.h"
 
-#include <Multiverse.h>
+#include "native_compatibility.h"
 #include <string.h>
 
 enum { AppleMenu = 128, FileMenu, EditMenu };
@@ -17,6 +17,7 @@ typedef char CheckVolumeParamLayout[
     offsetof(HVolumeParam, ioVFrBlk) == 62 ? 1 : -1];
 #endif
 static Snapshot snapshot;
+static ClassicCapabilities capabilities;
 static WindowPtr window;
 static ListHandle navigation, details;
 static unsigned section, selection;
@@ -40,6 +41,15 @@ static void number(unsigned group, const char *label, uint64_t value)
     char output[21];
     decimal(output, value);
     text(group, label, output, Available);
+}
+
+static OSErr query(OSType selector, long *value)
+{
+#if defined(__m68k__)
+    if (!capabilities.gestalt)
+        return ClassicSelectorUnavailable;
+#endif
+    return Gestalt(selector, value);
 }
 
 static State gestalt_state(OSErr error)
@@ -73,7 +83,19 @@ static void collect(void)
 {
     memset(&snapshot, 0, sizeof(snapshot));
     long value = 0;
-    OSErr error = Gestalt(gestaltSystemVersion, &value);
+#if defined(__m68k__)
+    const int legacy = capabilities.sysenvirons_status == 0;
+#else
+    const int legacy = 0;
+#endif
+    OSErr error = query(gestaltSystemVersion, &value);
+    if (!legacy && !capabilities.gestalt &&
+        capabilities.sysenvirons_status != ClassicEnvironmentUnavailable)
+        error = capabilities.sysenvirons_status;
+    if (error == ClassicSelectorUnavailable && legacy) {
+        value = capabilities.system_version;
+        error = noErr;
+    }
     if (!error) {
         char version[32], major[21];
         decimal(major, (value >> 8 & 15) + 10 * (value >> 12 & 15));
@@ -86,16 +108,24 @@ static void collect(void)
         version[length] = 0;
         text(0, "System version", version, Available);
     } else missing(0, "System version", error);
-    error = Gestalt(gestaltMachineType, &value);
+    error = query(gestaltMachineType, &value);
     if (!error) {
         const char *family = machine_family(value);
         number(0, "Machine identifier", (uint32_t)value);
+        text(0, "Macintosh family", family, family ? Available : Unavailable);
+    } else if (error == ClassicSelectorUnavailable && legacy) {
+        const char *family = sysenvirons_machine(capabilities.machine);
+        if (capabilities.machine > 0) number(0, "SysEnvirons machine identifier", capabilities.machine);
         text(0, "Macintosh family", family, family ? Available : Unavailable);
     } else {
         missing(0, "Machine identifier", error);
         text(0, "Macintosh family", NULL, Unavailable);
     }
-    error = Gestalt(gestaltSysArchitecture, &value);
+    error = query(gestaltSysArchitecture, &value);
+    if (error == ClassicSelectorUnavailable && legacy && sysenvirons_processor(capabilities.processor)) {
+        value = gestalt68k;
+        error = noErr;
+    }
     const char *hardware = error ? NULL : architecture_name(value);
     if (!error) text(0, "Hardware architecture", hardware, hardware ? Available : Unavailable);
     else missing(0, "Hardware architecture", error);
@@ -110,17 +140,19 @@ static void collect(void)
     else text(0, "CPU execution", NULL, Unavailable);
     if (!error && value == gestalt68k) {
         long fpu;
-        OSErr fpu_error = Gestalt(gestaltFPUType, &fpu);
+        OSErr fpu_error = query(gestaltFPUType, &fpu);
         if (!fpu_error) {
             const char *kind = fpu_name(fpu);
             text(1, "Hardware FPU (Gestalt)", kind, kind ? Available : Unavailable);
+        } else if (fpu_error == ClassicSelectorUnavailable && legacy) {
+            text(1, "Hardware FPU", capabilities.fpu ? "Present" : "Absent", Available);
         } else missing(1, "Hardware FPU (Gestalt)", fpu_error);
     } else text(1, "68k hardware FPU", NULL, hardware ? NotApplicable : Unavailable);
 
-    error = Gestalt(gestaltNativeCPUtype, &value);
+    error = query(gestaltNativeCPUtype, &value);
     const char *cpu_label = "Gestalt CPU identifier";
     if (error == gestaltUndefSelectorErr && hardware && !strcmp(hardware, "Motorola 68k")) {
-        error = Gestalt(gestaltProcessorType, &value);
+        error = query(gestaltProcessorType, &value);
         if (!error) {
             number(1, "Legacy Gestalt CPU identifier", (uint32_t)value);
             value = value >= 1 && value <= 5 ? value - 1 : -1;
@@ -131,20 +163,32 @@ static void collect(void)
         const char *name = cpu_name(value);
         text(1, "Processor", name, name ? Available : Unavailable);
         if (cpu_label) number(1, cpu_label, (uint32_t)value);
+    } else if (error == ClassicSelectorUnavailable && legacy) {
+        const char *name = sysenvirons_processor(capabilities.processor);
+        text(1, "Processor", name, name ? Available : Unavailable);
     } else missing(1, "Processor", error);
     text(1, "Clock frequency", NULL, Unavailable);
 
-    error = Gestalt(gestaltPhysicalRAMSize, &value);
+    error = query(gestaltPhysicalRAMSize, &value);
     if (!error) number(2, "Physical RAM (bytes)", (uint32_t)value);
+#if defined(__m68k__)
+    else if (error == ClassicSelectorUnavailable && legacy) {
+        uint32_t bytes = classic_plus_ram(capabilities.machine, (uintptr_t)LMGetMemTop());
+        if (bytes) number(2, "RAM boundary (MemTop bytes)", bytes);
+        else missing(2, "Physical RAM (bytes)", error);
+    }
+#endif
     else missing(2, "Physical RAM (bytes)", error);
-    error = Gestalt(gestaltLogicalRAMSize, &value);
+    error = query(gestaltLogicalRAMSize, &value);
     if (!error) number(2, "Logical RAM (bytes)", (uint32_t)value);
     else missing(2, "Logical RAM (bytes)", error);
-    error = Gestalt(gestaltVMAttr, &value);
+    error = query(gestaltVMAttr, &value);
     if (!error) text(2, "Virtual memory", value & gestaltVMPresent ? "Enabled" : "Disabled", Available);
     else missing(2, "Virtual memory", error);
-    error = Gestalt(gestaltAddressingModeAttr, &value);
+    error = query(gestaltAddressingModeAttr, &value);
     if (!error) text(2, "Addressing mode", addressing_mode((uint32_t)value), Available);
+    else if (error == ClassicSelectorUnavailable && legacy && capabilities.processor == 1)
+        text(2, "Addressing mode", "24-bit", Available);
     else missing(2, "Addressing mode", error);
     Size free_bytes = FreeMem();
     if (free_bytes >= 0) number(2, "Application heap free (bytes)", (uint32_t)free_bytes);
@@ -163,6 +207,20 @@ static void collect(void)
         block.volumeParam.ioNamePtr = name;
         block.volumeParam.ioVolIndex = index;
         error = PBHGetVInfoSync(&block);
+        unsigned blocks = block.volumeParam.ioVNmAlBlks;
+        unsigned available = block.volumeParam.ioVFrBlk;
+        long bytes = block.volumeParam.ioVAlBlkSiz;
+#if defined(__m68k__)
+        if (legacy && error == paramErr) {
+            ParamBlockRec basic = {0};
+            basic.volumeParam.ioNamePtr = name;
+            basic.volumeParam.ioVolIndex = index;
+            error = PBGetVInfoSync(&basic);
+            blocks = basic.volumeParam.ioVNmAlBlks;
+            available = basic.volumeParam.ioVFrBlk;
+            bytes = basic.volumeParam.ioVAlBlkSiz;
+        }
+#endif
         if (error == nsvErr)
             break;
         if (error) {
@@ -171,20 +229,23 @@ static void collect(void)
         }
         set_pascal_reading(add_reading(&snapshot, 4, "Mounted volume", Available, 0), name);
         uint64_t total, free;
-        long bytes = block.volumeParam.ioVAlBlkSiz;
-        if (bytes > 0 && block.volumeParam.ioVFrBlk <= block.volumeParam.ioVNmAlBlks &&
-            allocation_bytes(block.volumeParam.ioVNmAlBlks, bytes, &total) &&
-            allocation_bytes(block.volumeParam.ioVFrBlk, bytes, &free)) {
+        if (bytes > 0 && available <= blocks &&
+            allocation_bytes(blocks, bytes, &total) &&
+            allocation_bytes(available, bytes, &free)) {
             number(4, "Reported capacity (bytes)", total);
             number(4, "Reported free (bytes)", free);
         } else add_reading(&snapshot, 4, "Volume allocation", ReadingError, 0);
     }
 
-    error = Gestalt(gestaltQuickdrawVersion, &value);
-    if (!error && (value == gestaltOriginalQD || has_color_quickdraw(value)))
-        text(3, "Drawing system", has_color_quickdraw(value) ? "Color QuickDraw" : "Basic QuickDraw", Available);
-    else text(3, "Drawing system", NULL, Unavailable);
-    if (!error && has_color_quickdraw(value)) {
+    error = query(gestaltQuickdrawVersion, &value);
+    const int color = (!error && has_color_quickdraw(value)) ||
+                      (error == ClassicSelectorUnavailable && legacy && capabilities.color);
+    const int mono = (!error && value == gestaltOriginalQD) ||
+                     (error == ClassicSelectorUnavailable && legacy && !capabilities.color);
+    if (color || mono)
+        text(3, "Drawing system", color ? "Color QuickDraw" : "Basic QuickDraw", Available);
+    else missing(3, "Drawing system", error ? error : ClassicSelectorUnavailable);
+    if (color) {
         for (GDHandle device = GetDeviceList(); device && snapshot.count[5] + 3 <= RowLimit;
              device = GetNextDevice(device)) {
             if (!TestDeviceAttribute(device, ScreenDeviceBit) ||
@@ -198,8 +259,8 @@ static void collect(void)
     }
     if (!snapshot.count[5])
         read_display(qd.screenBits.bounds, "Main (QuickDraw screen)",
-                     !error && value == gestaltOriginalQD ? 1 : 0);
-    error = Gestalt(gestaltPowerMgrAttr, &value);
+                     mono ? 1 : 0);
+    error = query(gestaltPowerMgrAttr, &value);
     if (!error) {
         text(6, "Power Manager", value & 1 ? "Present" : "Absent", Available);
         number(6, "Power Manager attributes", (uint32_t)value);
@@ -220,7 +281,8 @@ static void fill_details(void)
     LSetDrawingMode(0, details);
     LDelRow(0, 0, details);
     LAddRow(snapshot.count[section], 0, details);
-    for (unsigned index = 0; index < snapshot.count[section]; ++index) {
+    const unsigned rows = (*details)->dataBounds.bottom;
+    for (unsigned index = 0; index < rows; ++index) {
         const Reading *row = snapshot_row(&snapshot, section, index);
         char line[180];
         strcpy(line, row->label);
@@ -229,7 +291,7 @@ static void fill_details(void)
         set_cell(details, index, line);
     }
     selection = 0;
-    if (snapshot.count[section])
+    if (rows)
         LSetSelect(1, (Cell){0, 0}, details);
     LSetDrawingMode(1, details);
     InvalRect(&window->portRect);
@@ -247,6 +309,11 @@ static void copy(const char *text, size_t length)
 {
     if (ZeroScrap() || PutScrap(length, 'TEXT', (Ptr)text))
         SysBeep(1);
+}
+
+static char *allocate_report(size_t size)
+{
+    return NewPtr(size);
 }
 
 static void menu_choice(long result)
@@ -273,10 +340,9 @@ static void menu_choice(long result)
         const char *value = reading_value(snapshot_row(&snapshot, section, selection));
         copy(value, strlen(value));
     } else if (menu == EditMenu && (item == 3 || item == 4)) {
-        size_t length = summary(&snapshot, item == 4, NULL, 0);
-        Ptr report = NewPtr(length + 1);
+        size_t length;
+        Ptr report = allocate_summary(&snapshot, item == 4, &length, allocate_report);
         if (report) {
-            summary(&snapshot, item == 4, report, length + 1);
             copy(report, length);
             DisposePtr(report);
         } else SysBeep(1);
@@ -317,7 +383,7 @@ static void handle_key(const EventRecord *event)
     } else if (key == 30 || key == 31) {
         int delta = key == 30 ? -1 : 1;
         int next = (int)(detail_focus ? selection : section) + delta;
-        unsigned limit = detail_focus ? snapshot.count[section] : SectionCount;
+        unsigned limit = detail_focus ? (*details)->dataBounds.bottom : SectionCount;
         if (next >= 0 && (unsigned)next < limit) {
             if (detail_focus) select_detail(next);
             else choose_section(next);
@@ -371,6 +437,7 @@ static void mouse(EventRecord *event)
 
 int main(void)
 {
+    capabilities = classic_capabilities();
     InitGraf(&qd.thePort);
     InitFonts();
     InitWindows();
@@ -408,7 +475,7 @@ int main(void)
     choose_section(0);
     while (!done) {
         EventRecord event;
-        if (!WaitNextEvent(everyEvent, &event, 30, NULL))
+        if (!classic_event(capabilities.wait_next_event, &event))
             continue;
         switch (event.what) {
         case mouseDown: mouse(&event); break;

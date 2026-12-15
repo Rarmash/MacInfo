@@ -13,7 +13,7 @@ verifier="$root/experiments/classic-fat/verify.py"
 
 provenance() {
     printf 'profile=classic-fat\nconfiguration=%s\ngit_commit=%s\n' "$configuration" "$(git -C "$root" rev-parse HEAD)"
-    (cd "$root/platforms/classic-macos" && shasum -a 256 CMakeLists.txt MacInfo.r inspector.c snapshot.c snapshot.h)
+    (cd "$root/platforms/classic-macos" && shasum -a 256 CMakeLists.txt MacInfo.r inspector.c snapshot.c snapshot.h compatibility.c compatibility.h native_compatibility.h)
     shasum -a 256 "$m68k" "$ppc" "$output/MacInfo.bin" "$output/MacInfo.dsk"
 }
 
@@ -33,7 +33,7 @@ case "$operation" in
         rez="${MACINFO_RETRO68_ROOT:?Set MACINFO_RETRO68_ROOT}/bin/Rez"
         mkdir -p "$output"
         rm -f "$output/provenance.txt"
-        (cd "$root/platforms/classic-macos" && shasum -a 256 CMakeLists.txt MacInfo.r inspector.c snapshot.c snapshot.h) >"$output/source.sha256"
+        (cd "$root/platforms/classic-macos" && shasum -a 256 CMakeLists.txt MacInfo.r inspector.c snapshot.c snapshot.h compatibility.c compatibility.h native_compatibility.h) >"$output/source.sha256"
         "$root/scripts/build.sh" classic-68k "$configuration"
         "$root/scripts/build.sh" classic-ppc "$configuration"
         (cd "$root/platforms/classic-macos" && shasum -a 256 -c "$output/source.sha256")
