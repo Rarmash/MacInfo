@@ -50,8 +50,14 @@ int main(int argc, char **argv)
 #else
 #error Unexpected marker architecture
 #endif
-    if (argc != 2 || strcmp(argv[1], "fixture argument with spaces"))
+    if ((argc != 2 && argc != 3) || strcmp(argv[1], "fixture argument with spaces"))
         return 36;
+    if (argc == 3) {
+        FILE *marker = fopen(argv[2], "w");
+        if (!marker) return 35;
+        fprintf(marker, "fixture_exec=%s\n", architecture);
+        if (fclose(marker) != 0) return 35;
+    }
     printf("fixture_exec=%s\n", architecture);
     return 37;
 }
@@ -99,6 +105,22 @@ else
 fi
 
 
+# Open through Launch Services when the hosted environment permits it.
+# A returned open status is not evidence; the app must write the marker.
+# No user GUI, Apple events, window or Dock behavior is inferred.
+marker="$stage/launchservices.txt"
+if /usr/bin/open -n -a "$app" --args 'fixture argument with spaces' "$marker"; then
+    for attempt in 1 2 3 4 5; do
+        [[ ! -s "$marker" ]] || break
+        sleep 1
+    done
+fi
+if [[ -s "$marker" ]] && grep -Fx "fixture_exec=$expected" "$marker"; then
+    echo 'launchservices=verified-with-fixture'
+else
+    echo 'launchservices=not-verified'
+fi
+
 # Deliberately break the disposable unpacked fixture. Check selector refusal,
 # not Gatekeeper or code-signature rejection.
 reject() {
@@ -119,3 +141,7 @@ reject wrong-architecture
 printf 'This is not a Mach-O file.\n' > "$payload"
 chmod +x "$payload"
 reject corrupt
+
+rm -- "$payload"
+ln -s "$stage/native-slice" "$payload"
+reject symlink

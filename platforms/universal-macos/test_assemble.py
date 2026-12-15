@@ -5,8 +5,9 @@ import plistlib
 import struct
 import tempfile
 import unittest
+from zipfile import ZipFile
 
-from assemble import assemble, mach_architectures, verify, MANIFEST
+from assemble import archive, assemble, mach_architectures, verify, MANIFEST
 
 
 def executable(path, cpu=0x1000007, subtype=3):
@@ -55,6 +56,18 @@ class Assembly(unittest.TestCase):
                          self.seal.read_bytes())
         self.assertIn("big-sur", x["missing_macos_profiles"])
         self.assertIn("classic-fat", x["separate_classic_profiles"])
+
+    def test_deterministic_zip_and_modes(self):
+        self.run_assembly()
+        p, q = (self.root / name for name in ("prototype-a.zip", "prototype-b.zip"))
+        self.assertEqual(archive(self.out, p), archive(self.out, q))
+        self.assertEqual(p.read_bytes(), q.read_bytes())
+        with ZipFile(p) as z:
+            x = z.getinfo("Destination.app/Contents/MacOS/MacInfo")
+            self.assertEqual((x.external_attr >> 16) & 0o777, 0o755)
+            self.assertEqual(z.read(x), self.launch.read_bytes())
+        with self.assertRaises(ValueError):
+            archive(self.out, p)
 
     def test_refuse_symlink_sidecars_and_specials(self):
         for name, create in (

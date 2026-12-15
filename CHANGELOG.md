@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (build 24; candidate)
+
+- Add an offline native dispatcher prototype with explicit OS/CPU routing and a local deterministic package verifier.
+- Keep all independent build profiles and record Classic HFS alias/Mach-O and original MFS Compact+PEF experiments separately from product claims.
+- Add boundary, Mach-O, transport and native fixture tests while preserving the previous Classic evidence.
+
 ## 0.6.3 (build 23; candidate)
 
 - Consolidate verification of the four Classic profiles without merging the compact and standard runtimes.

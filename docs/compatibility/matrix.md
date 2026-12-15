@@ -124,3 +124,13 @@ for per-configuration evidence and the [QA foundation](phase-8-qa.md) for
 separate Build, Static, Launch, Functional, Stability, Physical and
 Blocked/Untested statuses. A successful Classic build or transport check
 does not establish launch on a different Finder or CPU.
+
+
+## Phase 7.0 dispatcher prototype
+
+The [exact dispatch routes and evidence](../phases/phase-7.0.md) are
+separate from this product-profile table. A selected profile or embedded
+slice is not an OS launch result. All independent profiles and their
+recorded runtime limits are unchanged. Historical Mach-O entry
+diagnostics and the Classic HFS alias/MFS combined laboratory images
+are format experiments, not additional 1.0 support claims.

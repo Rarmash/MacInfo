@@ -14,6 +14,7 @@ import sys
 import re
 import unicodedata
 import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 MACOS = (
     "legacy-cheetah", "legacy-puma", "legacy-jaguar", "legacy-panther",
@@ -272,6 +273,47 @@ def verify(bundle):
     return record
 
 
+def archive(bundle, output):
+    """Export a verified, pre-sign app. Timestamps are not part of this artifact."""
+    require(output.suffix == ".zip" and not output.exists() and not output.is_symlink(),
+            f"expected a new ZIP output: {output}")
+    validate_ancestors(output)
+    verify(bundle)
+    root = bundle.name
+    require(root.endswith(".app") and "/" not in root, "expected an .app bundle")
+    entries = [bundle, *sorted(bundle.rglob("*"))]
+    with tempfile.TemporaryDirectory(prefix=".macinfo-archive-", dir=output.parent) as temp:
+        candidate = Path(temp) / "archive.zip"
+        with ZipFile(candidate, "w", compression=ZIP_DEFLATED) as z:
+            for path in entries:
+                directory = path.is_dir()
+                name = root if path == bundle else root + "/" + path.relative_to(bundle).as_posix()
+                mode = validate_type(path, directory=directory)
+                info = ZipInfo(name + ("/" if directory else ""))
+                info.create_system = 3  # POSIX modes, including executable bits.
+                info.external_attr = ((mode | (stat.S_IFDIR if directory else stat.S_IFREG)) << 16)
+                info.compress_type = ZIP_DEFLATED
+                if directory:
+                    z.writestr(info, b"")
+                else:
+                    with path.open("rb") as source, z.open(info, "w") as member:
+                        shutil.copyfileobj(source, member)
+        with ZipFile(candidate) as z:
+            require(z.testzip() is None, "ZIP verification failed")
+            for path in entries:
+                directory = path.is_dir()
+                name = root if path == bundle else root + "/" + path.relative_to(bundle).as_posix()
+                member = z.getinfo(name + ("/" if directory else ""))
+                require(stat.S_IMODE(member.external_attr >> 16) == stat.S_IMODE(path.stat().st_mode),
+                        f"archive changed modes: {name}")
+                if not directory:
+                    with z.open(member) as f:
+                        require(_sha256(f) == sha256(path), f"archive changed bytes: {name}")
+        # Publish only a complete artifact without replacing a pre-existing path.
+        os.link(candidate, output)
+    return sha256(output)
+
+
 def key_values(pairs):
     values = {}
     for pair in pairs:
@@ -296,6 +338,9 @@ def main():
     pack.add_argument("--verify-signed-inputs", action="store_true")
     check = modes.add_parser("verify")
     check.add_argument("bundle", type=Path)
+    zipped = modes.add_parser("archive", help="create a deterministic, pre-sign prototype ZIP")
+    zipped.add_argument("bundle", type=Path)
+    zipped.add_argument("output", type=Path)
     signed = modes.add_parser("verify-signature", help="macOS codesign check after separate signing; does not check the assembly inventory")
     signed.add_argument("bundle", type=Path)
     args = parser.parse_args()
@@ -306,6 +351,9 @@ def main():
                               key_values(args.minimum), args.verify_signed_inputs)
         elif args.action == "verify":
             record = verify(args.bundle)
+        elif args.action == "archive":
+            print(archive(args.bundle, args.output), args.output.name)
+            return
         else:
             validate_ancestors(args.bundle)
             validate_type(args.bundle, directory=True)

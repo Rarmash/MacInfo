@@ -5,7 +5,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.6.3 (build 23) has three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.7.0 (build 24) has three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
 
@@ -19,6 +19,15 @@ open build/modern/DerivedData/Build/Products/Release/MacInfo.app
 The Refresh button and ⌘R collect a new snapshot. Use the context menu to copy a reading, or ⇧⌘C to copy the system summary. Use **System Information → Copy Diagnostic Summary** for raw identifiers, hidden fields and error details. The Legacy Intel app places the same export commands under **Edit**. Reports can include mounted volume paths and other system details.
 
 See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 3.3 results](docs/phases/phase-3.3.md).
+
+## Universal packaging prototype
+
+Phase 7 adds a native offline dispatcher that selects a separate,
+unchanged MacInfo payload by executing CPU slice and macOS version.
+The modern universal launcher is a prototype, not a replacement for
+historical builds. The original 15 profiles and fork-aware Classic
+transfers remain available. See the [experiment report](docs/phases/phase-7.0.md)
+and [assembly guide](platforms/universal-macos/README.md).
 
 ## License
 

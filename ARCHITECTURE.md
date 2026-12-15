@@ -62,3 +62,20 @@ See [Phase 6.3](docs/phases/phase-6.3.md) for the measured limits,
 [Phase 7 packaging options](docs/compatibility/phase-7-packaging.md)
 for design only, and the [Phase 8 QA foundation](docs/compatibility/phase-8-qa.md)
 for evidence boundaries.
+
+
+## Offline universal dispatcher
+
+`platforms/universal-macos` has a small native entry point, a portable
+profile selector, a bounded Mach-O preflight, and a local assembler.
+The executing slice selects an era-specific native app. The selector
+runs without network, shell, or filesystem-supplied policy; a manifest
+records exact package evidence but cannot override dispatch. `execv`
+keeps one process and preserves the payload's framework and resource
+layout. It does not merge application implementations. The outer
+bundle's identity and nested apps' existing identities still require
+Finder/Dock/event validation before promoting the prototype.
+
+Keep Classic HFS and MFS transports separate from the modern bundle.
+Historical runtime evidence, measured constraints and options are in
+[Phase 7.0](docs/phases/phase-7.0.md).

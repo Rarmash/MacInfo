@@ -10,6 +10,8 @@ python3 platforms/universal-macos/assemble.py assemble \
   --payload modern=/path/to/modern/MacInfo.app \
   --payload big-sur=/path/to/big-sur/MacInfo.app
 python3 platforms/universal-macos/assemble.py verify ./MacInfoDispatcher.app
+python3 platforms/universal-macos/assemble.py archive \
+  ./MacInfoDispatcher.app ./MacInfoDispatcher-prototype.zip
 ```
 
 The outer executable is `Contents/MacOS/MacInfo`. Original native apps
@@ -41,6 +43,8 @@ untrusted extracted archives or safely arbitrate concurrent writes to
 input paths. Assembly requires a new output path and stages locally
 before publishing the result.
 
+The pre-sign ZIP is deterministic with a fixed Python/zlib and input tree;
+its internal checks verify modes and bytes. It is not a signed disk image.
 The included SHA-256 inventory covers file data and modes and directory
 modes. This is a reproducibility and accidental-tampering check, not an
 authenticity mechanism; save an independent manifest/file hash for an
