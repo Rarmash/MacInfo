@@ -57,3 +57,13 @@ probes reference that symbol; it is not a proven Leopard incompatibility.
 Confirm actual imports against the candidate guest's architecture-specific
 libraries and dyld. The i386 lab copy is not a shipping fallback. No
 historical retail launch is asserted by this initial work.
+
+Original Apple PPC assembler accepted all three dispatcher sources
+compiled to assembly by Apple GCC. In the initial standalone Darwin 8
+PPC trial, original Apple ld then reported missing
+`_fprintf$LDBLStub` and `_printf$LDBLStub`. The real C launcher now
+writes its plain status strings with non-variadic stdio, preserving the
+output and exit codes. A separate static i386 rebuild against the
+original Darwin CRT confirmed `_fputs` and no printf-family imports;
+its newer linker still encodes flavor 1/count 16. The stdio change
+does not by itself resolve that independent i386 startup mismatch.
