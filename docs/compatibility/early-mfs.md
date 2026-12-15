@@ -17,6 +17,10 @@ python3 platforms/classic-macos/mfs.py verify /path/to/MacInfo.bin /path/to/MacI
 PYTHONDONTWRITEBYTECODE=1 python3 platforms/classic-macos/test_mfs.py -v
 ```
 
+The early test wrapper also builds separate MFS images for the three startup probes.
+Use the optional `--probe` mode for the Retro68 `APPL/????` probe MacBinaries;
+it keeps the generic Finder identity and does not add a bundle flag.
+
 The layout is deliberately restricted to one file on a 400 KiB image:
 two zero boot blocks, the volume information and 12-bit allocation map,
 a 12-sector flat directory, 391 one-KiB allocation blocks (8 KiB clump),

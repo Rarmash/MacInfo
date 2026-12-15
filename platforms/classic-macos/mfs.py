@@ -33,24 +33,25 @@ def blocks(length):
     return (length + ALLOC_SIZE - 1) // ALLOC_SIZE
 
 
-def source(path):
+def source(path, probe=False):
     creator, data, resource, resources = read_macbinary(path)
     blob = path.read_bytes()
-    check(creator == b"McIn" and all(resources.get((b"CODE", n)) for n in (0, 1)),
-          "Expected an APPL/McIn MacBinary with CODE 0 and CODE 1")
+    expected = b"????" if probe else b"McIn"
+    check(creator == expected and all(resources.get((b"CODE", n)) for n in (0, 1)),
+          f"Expected an APPL/{expected.decode()} MacBinary with CODE 0 and CODE 1")
     check(not any(k == b"cfrg" for k, _ in resources), "Expected a thin 68k application")
     n = blob[1]
     check(0 < n <= 31 and b":" not in blob[2:2 + n] and b"\0" not in blob[2:2 + n],
           "Invalid Classic Finder name")
-    flags = (blob[73] << 8) | blob[101] | 0x2000
+    flags = (blob[73] << 8) | blob[101] | (0 if probe else 0x2000)
     # MacBinary does not retain the Finder folder number. Leave the file on the volume.
     location = blob[75:79]
-    info = b"APPLMcIn" + struct.pack(">H", flags) + location + bytes(2)
+    info = b"APPL" + creator + struct.pack(">H", flags) + location + bytes(2)
     return blob[2:2 + n], info, data, resource
 
 
-def build(app):
-    name, info, data, resource = source(app)
+def build(app, probe=False):
+    name, info, data, resource = source(app, probe)
     disk = bytearray(DISK_SIZE)
     mapping = [0] * (COUNT + COUNT % 2)
     used = blocks(len(data)) + blocks(len(resource))
@@ -86,8 +87,8 @@ def build(app):
     return bytes(disk)
 
 
-def verify(app, disk):
-    name, info, data, resource = source(app)
+def verify(app, disk, probe=False):
+    name, info, data, resource = source(app, probe)
     check(len(disk) == DISK_SIZE and not any(disk[:MDB]), "Incorrect non-bootable disk geometry")
     signature, _, _, _, files, first_dir, dir_len, count, size, clump, first_data, nxt, free = (
         VOLUME.unpack_from(disk, MDB))
@@ -136,17 +137,19 @@ def main():
     parser.add_argument("action", choices=("build", "verify"))
     parser.add_argument("macbinary", type=Path)
     parser.add_argument("image", type=Path)
+    parser.add_argument("--probe", action="store_true", help="accept Retro68 APPL/???? startup probes")
     args = parser.parse_args()
     try:
         if args.action == "build":
             check(args.macbinary.resolve() != args.image.resolve(), "Use a separate output image path")
-            disk = build(args.macbinary)
-            verify(args.macbinary, disk)
+            disk = build(args.macbinary, args.probe)
+            verify(args.macbinary, disk, args.probe)
             args.image.write_bytes(disk)
-        used, free = verify(args.macbinary, args.image.read_bytes())
+        used, free = verify(args.macbinary, args.image.read_bytes(), args.probe)
     except (OSError, ValueError, struct.error) as error:
         parser.exit(1, f"MFS: {error}\n")
-    print(f"MFS 400 KiB: APPL/McIn, both forks verified, {used} used / {free} free allocation blocks")
+    creator = "????" if args.probe else "McIn"
+    print(f"MFS 400 KiB: APPL/{creator}, both forks verified, {used} used / {free} free allocation blocks")
 
 
 if __name__ == "__main__":

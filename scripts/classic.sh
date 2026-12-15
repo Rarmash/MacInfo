@@ -98,6 +98,7 @@ case "$operation" in
             "${CC:-cc}" -std=c99 -Wall -Wextra -Werror "$classic/early_model.c" "$classic/early_tests.c" \
                 -o "$output/early-host-tests"
             "$output/early-host-tests"
+            PYTHONDONTWRITEBYTECODE=1 python3 "$classic/test_mfs.py"
         fi
         configure "$probes" "$output/probes"
         for probe in $probe_names; do
@@ -108,6 +109,9 @@ case "$operation" in
             audit_68k "$output/probes/OriginalEntry.$executable_extension"
             audit_68k "$output/probes/OriginalWindow.$executable_extension"
             audit_68k "$output/probes/OriginalAllocationFailure.$executable_extension" --failure
+            for probe in $probe_names; do
+                python3 "$classic/mfs.py" build "$output/probes/$probe.bin" "$output/probes/$probe-400k.dsk" --probe
+            done
         else
             python3 "$probes/verify.py" "$output/probes/$marker.bin" "$output/probes/$marker.$executable_extension" --marker
         fi

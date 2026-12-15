@@ -69,6 +69,17 @@ class TransferDisk(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Finder metadata"):
             mfs.verify(self.app, image)
 
+    def test_probe_creator_and_flags(self):
+        blob = bytearray(self.app.read_bytes())
+        blob[69:73] = b"????"
+        struct.pack_into(">H", blob, 124, binascii.crc_hqx(blob[:124], 0))
+        self.app.write_bytes(blob)
+        with self.assertRaisesRegex(ValueError, "APPL/McIn"):
+            mfs.build(self.app)
+        image = mfs.build(self.app, probe=True)
+        self.assertEqual(mfs.verify(self.app, image, probe=True), (5, 386))
+        self.assertEqual(image[mfs.DIR + 2:mfs.DIR + 12], b"APPL????\0\0")
+
     def test_crc_and_resource_directory(self):
         blob = bytearray(self.app.read_bytes())
         blob[124] ^= 1
