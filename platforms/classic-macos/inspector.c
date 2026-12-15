@@ -536,6 +536,10 @@ int main(void)
             if ((WindowPtr)event.message != window) break;
             SetPort(window);
             BeginUpdate(window);
+            /* DrawString does not erase the previous, possibly longer title. */
+            Rect header = window->portRect;
+            header.bottom = ListTop;
+            EraseRect(&header);
             MoveTo(LeftMargin, 17); DrawString("\pSections");
             Str255 title;
             pascal_text(title, section_names[section]);
