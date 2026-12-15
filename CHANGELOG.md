@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 (build 21)
+
+- Add provisional System 3.0–4.3 support on 128 KiB ROM-generation 68k Macs, with ROM/System fallback, guarded List Manager and separate HFS and basic volume reads.
+- Correct the app-local Retro68 relocator sentinel and test pre-main BSS refusal. Historical launches remain pending.
+
 ## 0.6.0 (build 20)
 
 - Add a provisional System 6.0 API target to the Classic 68k build with guarded Gestalt and WaitNextEvent, SysEnvirons capabilities and a Finder polling path.

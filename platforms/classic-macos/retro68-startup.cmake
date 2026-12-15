@@ -1,4 +1,4 @@
-# Build an app-local relocator from the pinned LGPL/GCC-exception upstream
+# Build an app-local relocator from the pinned GPL/GCC-exception upstream
 # source. Keep that source and the installed toolchain untouched.
 function(add_macinfo_relocator target)
     set(upstream "${MACINFO_RETRO68_SOURCE}/libretro/relocate.c")

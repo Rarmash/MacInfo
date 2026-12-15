@@ -26,6 +26,7 @@
 | 5 | System 7 and Mac OS 8–9, 68k and PowerPC, Toolbox, Gestalt and Appearance Manager |
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |
 | 6.0 | Classic 68k candidate targeting System 6.0. Macintosh Plus startup, event and memory validation pending. |
+| 6.1 | System Software 3–5 on the 128 KiB ROM generation. System 3.0 API candidate and startup guard verified at build time. |
 | 7 | Explore combining Mach-O slices with lipo, launch selection, MacOSClassic, Finder aliases, resource forks, bundle compatibility, signing and notarization |
 
 Phase 7 depends on testing historical launchers and OS-specific loader and signature rules. UTM, QEMU, Retro68 and original Apple toolchains are candidates for the later phases.

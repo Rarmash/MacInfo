@@ -231,6 +231,7 @@ toolchain roots and output directories. [Phase 5.1](phases/phase-5.1.md)
 
 ```sh
 export MACINFO_RETRO68_68K_ROOT=/path/to/retro68-68k/toolchain
+export MACINFO_RETRO68_SOURCE=/path/to/pinned/Retro68
 ./scripts/build.sh classic-68k Debug
 ./scripts/test.sh classic-68k Debug
 ./scripts/build.sh classic-68k Release
@@ -271,3 +272,13 @@ Build and test `classic-68k`. Release probe images `Entry68000.dsk` and
 Release HFS image is the initial System 6 launch candidate. Separate 256
 and 512 KiB SIZE copies are guest experiments. See the [Phase 6.0 test
 protocol](phases/phase-6.0.md#test-boundaries-and-next-historical-run).
+
+
+## System 3–5 test copies
+
+Set `MACINFO_RETRO68_SOURCE` to the existing pinned Retro68 source checkout
+(`64893d42abe4d4b0ea0285786616a12d38d62843`) for 68k and Fat. A source
+SHA-256 check precedes the app-local relocator generation. The original
+checkout and installed toolchain stay intact. The Release probes include
+`System6Probe.dsk` (System 3–6 capabilities) and
+`StartupAllocationFailure.dsk`. See [Phase 6.1](phases/phase-6.1.md).

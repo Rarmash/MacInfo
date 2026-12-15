@@ -81,7 +81,7 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | Profile | Build and format evidence | Historical runtime |
 | --- | --- | --- |
-| `classic-fat` | Debug and Release. Traditional 68000 CODE 0/1 and native PowerPC PEF, both exact against independent component audits. HFS round trip and reproducible ZIP. | Pending on both architectures. System 6.0 68k and System 7.1.2 PPC API floors remain provisional. |
+| `classic-fat` | Debug and Release. Traditional 68000 CODE 0/1 and native PowerPC PEF, both exact against independent component audits. HFS round trip and reproducible ZIP. | Pending on both architectures. System 3.0 68k (128 KiB ROM generation) and System 7.1.2 PPC API floors remain provisional. |
 
 ## System 6 candidates
 
@@ -92,3 +92,13 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 | Classic Fat on System 6 | Exact 68k CODE and PPC PEF; verified transport forks. | Early Finder launch selection pending |
 
 [Phase 6.0 compatibility audit](../phases/phase-6.0.md)
+
+## System Software 3–5 candidates
+
+| Target | Build evidence | Historical runtime |
+| --- | --- | --- |
+| System 3.0–3.2 and 4.0 on matching 128 KiB-ROM models | Traditional 68000 CODE, ROM/System fallback, original List Manager and Finder polling | Pending |
+| System 4.1, 4.2 (Software 5.0), 4.3 (Software 5.1) | Guarded SysEnvirons and optional WaitNextEvent; both event paths on 68k | Pending |
+| Classic Fat on early Finder | Both components and fork-preserving package verified | Early Finder launch selection pending |
+
+[Phase 6.1 compatibility audit](../phases/phase-6.1.md)

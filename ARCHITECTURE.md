@@ -29,3 +29,5 @@ The Classic Motorola 68k and PowerPC builds share a bounded C snapshot with inde
 The Classic Fat profile combines audited thin components with Retro68 Rez. Shared type/ID pairs must agree in payload, attributes and name. The data fork carries PEF and the resource fork carries traditional CODE, PPC cfrg and a single copy of the interface. Finder sees APPL/McIn. [Phase 5.3](docs/phases/phase-5.3.md)
 
 The Classic 68k build checks the active ROM and System trap tables before optional calls. System 6 can supply capabilities through SysEnvirons and events through SystemTask/GetNextEvent. PPC retains its CFM InterfaceLib path. [Phase 6.0](docs/phases/phase-6.0.md)
+
+For System 3–5 the 68k adapter can use documented ROM and System globals when both capability managers are absent. It validates the early List Manager package and selects the File Manager path before making volume calls. A build-local relocator checks BSS allocation and uses the Toolbox sentinel. [Phase 6.1](docs/phases/phase-6.1.md)

@@ -51,3 +51,12 @@ processor, FPU and QuickDraw capability through SysEnvirons. Missing
 sensors and selectors keep their unavailable state. Host dispatch tests,
 68000 instruction and target link checks passed. System 6 UI and runtime
 testing are pending. [Phase 6.0](../phases/phase-6.0.md)
+
+## System Software 3–5 candidate
+
+The seven-section interface and both summaries use the same Classic code.
+Host fixtures exercise partial hardware information, Finder polling and
+volume capabilities in the absence of modern selectors. The build retains
+monochrome geometry and accepts HFS or basic volume enumeration. Early
+Finder launch, UI and heap behavior remain pending.
+[Phase 6.1](../phases/phase-6.1.md)
