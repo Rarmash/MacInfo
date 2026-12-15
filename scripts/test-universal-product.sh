@@ -23,7 +23,10 @@ python3 "$tool" assemble --launcher "$launcher" --output "$app" --license "$root
     --payload "modern=$input" --verify-signed-inputs
 python3 "$tool" verify "$app"
 "$root/scripts/sign-universal-ad-hoc.sh" "$app" "$stage/AdHoc"
-signed="$stage/AdHoc/MacInfo.app"
+mkdir "$stage/RuntimeRestore"
+ditto -x -k "$stage/AdHoc/MacInfo-ad-hoc.zip" "$stage/RuntimeRestore"
+signed="$stage/RuntimeRestore/MacInfo.app"
+codesign --verify --deep --strict --all-architectures "$signed"
 "$signed/Contents/MacOS/MacInfo" --macinfo-check | grep -Fx profile=modern
 cp "$stage/AdHoc/MacInfo-ad-hoc.zip" "$out/MacInfo-${version}-ad-hoc-modern-validation.zip"
 cp "$stage/AdHoc/SigningEvidence.txt" "$out/"

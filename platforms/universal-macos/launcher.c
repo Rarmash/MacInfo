@@ -115,6 +115,23 @@ static int payload_path(char path[PATH_MAX], const char *profile)
     return 1;
 }
 
+#ifdef MI_WITH_LAUNCH_SERVICES
+int mi_open_gui(const char *path);
+
+static int should_open_gui(int argc, char **argv, struct mi_version os)
+{
+    if (argc != 1 && !(argc == 2 && !strncmp(argv[1], "-psn_", 5))) return 0;
+    if (os.major < 11 && (os.major != 10 || os.minor < 15)) return 0;
+    if (MI_CURRENT_CPU == MI_X86_64 && os.major >= 11) {
+        int translated = 0;
+        size_t size = sizeof translated;
+        if (sysctlbyname("sysctl.proc_translated", &translated, &size, NULL, 0) == 0 &&
+            size == sizeof translated && translated != 0) return 0;
+    }
+    return 1;
+}
+#endif
+
 static int run(int argc, char **argv, const char *legacy_path)
 {
     struct mi_version os;
@@ -139,6 +156,12 @@ static int run(int argc, char **argv, const char *legacy_path)
         printf("profile=%s\n", profile);
         return 0;
     }
+#ifdef MI_WITH_LAUNCH_SERVICES
+    if (should_open_gui(argc, argv, os)) {
+        int result = mi_open_gui(path);
+        if (result >= 0) return result;
+    }
+#endif
     argv[0] = path;
     execv(path, argv);
     fprintf(stderr, "MacInfo: cannot launch %s: %s\n", profile, strerror(errno));

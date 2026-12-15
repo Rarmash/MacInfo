@@ -188,7 +188,18 @@ def code_check(bundle):
     subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(bundle)], check=True)
 
 
-def assemble(launcher, payloads, output, version, build, license_path, minima, verify_signed_inputs):
+def require_complete(launcher_slices, payloads):
+    missing = sorted(set(MACOS) - set(payloads))
+    require(not missing, "missing native payloads: " + ", ".join(missing))
+    require({cpu for cpu, _ in launcher_slices} == {PPC, PPC64, I386, X64, ARM64},
+            "complete package requires five distinct native launcher architectures")
+    for profile, record in payloads.items():
+        require({cpu for cpu, _ in record["slice_types"]} == PROFILE_CPUS[profile],
+                f"complete package requires all CPU slices for {profile}")
+
+
+def assemble(launcher, payloads, output, version, build, license_path, minima, verify_signed_inputs,
+             complete=False):
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) and re.fullmatch(r"[0-9]+", build),
             "version must be major.minor.patch and build must be decimal")
     require(all(key in {"ppc", "ppc64", "i386", "x86_64", "arm64"}
@@ -199,18 +210,20 @@ def assemble(launcher, payloads, output, version, build, license_path, minima, v
     validate_ancestors(output)
     validate_ancestors(launcher)
     validate_type(launcher)
-    mach_architectures(launcher)
+    launcher_slices = mach_architectures(launcher)
     validate_ancestors(license_path)
     validate_type(license_path)
     require(not (set(payloads) - set(MACOS)), "unknown or Classic profile in launcher payloads")
-    source = {}
+    source, info = {}, {}
     for profile, bundle in payloads.items():
         validate_ancestors(bundle)
         require(bundle.suffix == ".app", f"expected native .app source: {bundle}")
         source[profile] = files(bundle)
-        payload_info(bundle, profile, version, build)
+        info[profile] = payload_info(bundle, profile, version, build)
         if verify_signed_inputs:
             code_check(bundle)
+    if complete:
+        require_complete(launcher_slices, info)
 
     with tempfile.TemporaryDirectory(prefix=".macinfo-dispatch-", dir=output.parent) as temp:
         stage = Path(temp) / output.name
@@ -336,8 +349,11 @@ def main():
     pack.add_argument("--version", required=True)
     pack.add_argument("--build", required=True)
     pack.add_argument("--verify-signed-inputs", action="store_true")
+    pack.add_argument("--require-complete", action="store_true",
+                      help="require all 11 payloads and all five CPU families")
     check = modes.add_parser("verify")
     check.add_argument("bundle", type=Path)
+    check.add_argument("--require-complete", action="store_true")
     zipped = modes.add_parser("archive", help="create a deterministic, pre-sign prototype ZIP")
     zipped.add_argument("bundle", type=Path)
     zipped.add_argument("output", type=Path)
@@ -348,9 +364,11 @@ def main():
         if args.action == "assemble":
             record = assemble(args.launcher, {k: Path(v) for k, v in key_values(args.payload).items()},
                               args.output, args.version, args.build, args.license,
-                              key_values(args.minimum), args.verify_signed_inputs)
+                              key_values(args.minimum), args.verify_signed_inputs, args.require_complete)
         elif args.action == "verify":
             record = verify(args.bundle)
+            if args.require_complete:
+                require_complete(record["launcher_slice_types"], record["macos_payloads"])
         elif args.action == "archive":
             print(archive(args.bundle, args.output), args.output.name)
             return

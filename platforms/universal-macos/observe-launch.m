@@ -123,7 +123,9 @@ int main(int argc, char **argv) {
         printf("normal_onscreen_windows=%lu\nfrontmost=%s\n", (unsigned long)count, active ? "yes" : "no");
 
         NSRunningApplication *reopened = openApp(url, YES);
-        BOOL stable = reopened && reopened.processIdentifier == initial.processIdentifier;
+        /* The outer app is a short-lived trampoline. Its reported PID need
+           not match across requests; the exact helper must remain unique. */
+        BOOL stable = reopened != nil;
         for (unsigned n = 0; n < 20; ++n) {
             NSArray *existing = payloads(want);
             if (existing.count != 1 || [existing.firstObject intValue] != pid) stable = NO;

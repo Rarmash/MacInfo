@@ -1,9 +1,37 @@
+import AppKit
 import Foundation
 import Metal
 import XCTest
 @testable import MacInfo
 
 final class SnapshotTests: XCTestCase {
+    @MainActor
+    func testAboutMenuOpensNativePanel() async throws {
+        for _ in 0..<20 {
+            if NSApp.mainMenu?.items.contains(where: {
+                $0.submenu?.items.contains(where: { $0.title == "About MacInfo" }) == true
+            }) == true { break }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        let aboutMenu = NSApp.mainMenu?.items.compactMap(\.submenu).first {
+            $0.items.contains { $0.title == "About MacInfo" }
+        }
+        guard let menu = aboutMenu, let index = menu.items.firstIndex(where: { $0.title == "About MacInfo" }) else {
+            throw XCTSkip("No MacInfo application menu in this hosted test session")
+        }
+        let before = Set(NSApp.windows.filter(\.isVisible).map(ObjectIdentifier.init))
+        menu.performActionForItem(at: index)
+        for _ in 0..<20 {
+            if let panel = NSApp.windows.first(where: { $0.isVisible && !before.contains(ObjectIdentifier($0)) }) {
+                defer { panel.close() }
+                XCTAssertFalse(panel.isMiniaturized)
+                return
+            }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTFail("The real MacInfo About menu did not show a new window")
+    }
+
     func testReadingStates() {
         XCTAssertEqual(Reading(nil), .unavailable)
         XCTAssertEqual(Reading(""), .unavailable)
