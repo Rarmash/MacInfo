@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+case "${1:-}" in classic-fat) exec "$(dirname -- "$0")/classic-fat.sh" package "$@" ;; esac
 case "${1:-}" in classic-ppc|classic-68k) exec "$(dirname -- "$0")/classic.sh" package "$@" ;; esac
 . "$(dirname -- "$0")/profile.sh"
 [ "$#" -le 1 ] || fail "Usage: scripts/package.sh [PROFILE]"

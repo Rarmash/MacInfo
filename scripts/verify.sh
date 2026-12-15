@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+case "${1:-}" in classic-fat) exec "$(dirname -- "$0")/classic-fat.sh" verify "$@" ;; esac
 case "${1:-}" in classic-ppc|classic-68k) exec "$(dirname -- "$0")/classic.sh" verify "$@" ;; esac
 . "$(dirname -- "$0")/profile.sh"
 [ "$#" -le 2 ] || fail "Usage: scripts/verify.sh [PROFILE] [Debug|Release]"
