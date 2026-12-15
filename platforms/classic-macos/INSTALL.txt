@@ -1,4 +1,4 @@
-MacInfo 0.7.1 (build 25), @PROFILE@
+MacInfo 0.7.2 (build 26), @PROFILE@
 ==================================
 Transfer MacInfo.bin in binary mode. Decode it on a Classic Mac using a
 MacBinary-capable utility that preserves both forks and Finder metadata.
