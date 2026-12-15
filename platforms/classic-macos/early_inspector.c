@@ -9,7 +9,7 @@ enum { FirstRow = 64, RowHeight = 19 };
 typedef struct {
     WindowPtr window;
     unsigned section, selection;
-    Boolean done, active;
+    Boolean done, active, accessories_initialized;
     EarlySnapshot current;
 } Inspector;
 typedef char EarlyVolumeLayout[
@@ -37,7 +37,7 @@ static void read_volume(EarlySnapshot *s)
 {
     /* The early screen intentionally describes the first mounted logical
        volume, not the physical device or the filesystem type. */
-    unsigned char name[256];
+    unsigned char name[256] = {0};
     char value[EarlyTextSize];
     ParamBlockRec pb = {0};
     pb.volumeParam.ioNamePtr = name;
@@ -129,6 +129,22 @@ static void draw_text(short x, short y, const char *s)
     DrawText((Ptr)s, 0, n);
 }
 
+static void draw_value(short y, const char *s)
+{
+    short n = 0;
+    while (s[n]) ++n;
+    MoveTo(225, y);
+    const short column = 193;
+    if (TextWidth((Ptr)s, 0, n) <= column) {
+        DrawText((Ptr)s, 0, n);
+    } else {
+        const short dots = TextWidth((Ptr)"...", 0, 3);
+        while (n > 0 && TextWidth((Ptr)s, 0, n) + dots > column) --n;
+        if (n) DrawText((Ptr)s, 0, n);
+        DrawText((Ptr)"...", 0, 3);
+    }
+}
+
 static void redraw(const Inspector *ui)
 {
     SetPort((GrafPtr)ui->window);
@@ -141,7 +157,7 @@ static void redraw(const Inspector *ui)
         const EarlyReading *row = &ui->current.rows[i];
         short y = FirstRow + i * RowHeight;
         draw_text(20, y, row->label);
-        draw_text(225, y, early_value(row));
+        draw_value(y, early_value(row));
         if (ui->active && i == ui->selection) {
             Rect selection = {y - 14, 219, y + 3, 425};
             InvertRect(&selection);
@@ -213,6 +229,13 @@ static void choose_menu(Inspector *ui, long result)
     else if (menu == AppleMenu && item > 2) {
         Str255 name;
         GetMenuItemText(GetMenuHandle(AppleMenu), item, name);
+        /* Apple accessories may use TextEdit or dialogs; none of those
+           managers need initialization just to open the inspector. */
+        if (!ui->accessories_initialized) {
+            TEInit();
+            InitDialogs(NULL);
+            ui->accessories_initialized = true;
+        }
         OpenDeskAcc(name);
     } else if (menu == FileMenu && item == 1) set_section(ui, ui->section);
     else if (menu == FileMenu && item == 3) ui->done = true;
@@ -266,6 +289,7 @@ int main(void)
     Inspector ui;
     ui.done = false;
     ui.active = true;
+    ui.accessories_initialized = false;
     ui.window = GetNewWindow(128, NULL, (WindowPtr)-1);
     if (!ui.window) return 1;
     set_section(&ui, 0);
