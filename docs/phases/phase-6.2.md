@@ -86,26 +86,32 @@ the original ROM dispatcher.
 | Release measure | 0.6.1 Classic 68k | 0.6.2 Classic Early 68k |
 | --- | ---: | ---: |
 | CODE 0 | 24 B | 24 B |
-| CODE 1 | 18,187 B | 6,325 B |
+| CODE 1 | 18,187 B | 6,196 B |
 | Initialized data contained in CODE 1 | 2,596 B | 1,112 B |
 | Linked BSS | 16,140 B | 216 B |
 | Snapshot structure, target ABI | 15,116 B | 268 B |
 | Stack frames (main / collect) | 382 / 488 B | 328 / 74 B |
-| Report buffer requested by app | Exact text length + 1 | At most one 1,536 B scratch allocation |
-| MacBinary resource / data fork | 20,282 / 0 B | 7,570 / 0 B |
-| MacBinary, normalized | 20,480 B | 7,808 B |
-| ZIP | 12,608 B | 6,315 B |
+| Report buffer requested by app | Exact text length + 1 | At most one 1,024 B scratch allocation |
+| MacBinary resource / data fork | 20,282 / 0 B | 7,441 / 0 B |
+| MacBinary, normalized | 20,480 B | 7,680 B |
+| ZIP | 12,608 B | 6,219 B |
 | Transfer disk | 819,200 B HFS | 409,600 B MFS |
 | Declared SIZE preferred / minimum | 1 MiB / 1 MiB | 64 / 48 KiB (estimates only) |
 
-CODE 1 is 65.2% smaller, BSS 98.7% smaller and the snapshot 98.2%
+CODE 1 is 65.9% smaller, BSS 98.7% smaller and the snapshot 98.2%
 smaller. The early volume reader's own stack frame is 424 B; the menu
 dispatcher (including export) is 368 B, and the relocator 80 B. These are
 GCC frame estimates, not the combined stack high-water mark. Loaded
 resource handles, Toolbox stack, system heap peak, Finder and screen
 memory, and fragmentation are not measured by this static sizing. The
 SIZE entries are a later MultiFinder hint, not a way to shrink the
-original Finder's application zone.
+original Finder's application zone. Compared with the first 6.2 test build,
+the optimized profile saves 129 B of CODE 1 and requests 512 B less
+scratch space during exports. The longest possible diagnostic report
+is bounded at 937 bytes including termination and truncation reserve.
+The smallest sampled free heap across the same eight interaction
+replays rose from 466 to 598 B; that difference is not added to the
+static buffer savings.
 
 ## MFS transfer
 
@@ -125,9 +131,9 @@ See [the transfer guide](../compatibility/early-mfs.md).
 
 | Product artifact | SHA-256 |
 | --- | --- |
-| ZIP | `e0f30584c3908321d32ec0eda8cca39094d0cf46ac8197bfd5c65a1023799c0b` |
-| MacBinary | `e0427355da1c237cc3efab9fade508163ba788f0f45e47ef64466e286aed305c` |
-| 400 KiB MFS | `a764ffd373d2cc1b310106d4105dd6f1f3bd65a0d1e3d7b05093fd05ac63dd05` |
+| ZIP | `43bc4303d41bbd2700c065b4bcf5513272aa95029e93fde98a38777936d7c057` |
+| MacBinary | `f7238d0f528ef2d2c63c8c3c36b424b751537907bc260f4cf13a1ee55855d191` |
+| 400 KiB MFS | `d4c3cc70725993b542e4ffeacf36cc393d01fd5acbc68da084106de56577ac86` |
 
 ## Synthetic execution
 
@@ -168,14 +174,14 @@ MFS transfer disk after Finder appears.
 
 | Mini vMac model | RAM | System release | Lowest observed free application heap |
 | --- | ---: | --- | ---: |
-| Macintosh 128K | 128 KiB | 1.0 | 502 B |
-| Macintosh 128K | 128 KiB | 1.1 | 490 B |
-| Macintosh 128K | 128 KiB | 2.0 | 466 B |
-| Macintosh 512K | 512 KiB | 1.1 | 490 B |
-| Macintosh 512K | 512 KiB | 2.0 | 466 B |
-| Macintosh 512Ke | 512 KiB | 3.2 | 2,400 B |
-| Macintosh Plus | 1 MiB | 3.0 | 2,400 B |
-| Macintosh Plus | 1 MiB | 6.0.8 | 1,008 B |
+| Macintosh 128K | 128 KiB | 1.0 | 634 B |
+| Macintosh 128K | 128 KiB | 1.1 | 618 B |
+| Macintosh 128K | 128 KiB | 2.0 | 598 B |
+| Macintosh 512K | 512 KiB | 1.1 | 618 B |
+| Macintosh 512K | 512 KiB | 2.0 | 598 B |
+| Macintosh 512Ke | 512 KiB | 3.2 | 2,536 B |
+| Macintosh Plus | 1 MiB | 3.0 | 2,536 B |
+| Macintosh Plus | 1 MiB | 6.0.8 | 1,036 B |
 
 The RAM values describe the configurations, not what the inspector
 reports. Free bytes are sampled from the guest application zone's
@@ -188,15 +194,39 @@ the disk driver; this does not certify physical floppy media or hardware.
 
 ### Clipboard handoff on System 1.x
 
-On System 1.0 and 1.1, the TEXT payload is correct while MacInfo is
-open, but when launched from the separate MFS transfer disk, Finder
-can report insufficient disk room on Quit and show an empty Clipboard
-after a long export. The tested disks had free space. Finder's Show
-Clipboard displayed the diagnostic report after Quit on the five
-System 2.0 and later configurations. On the 128K, both long exports
-were retained on Systems 1.0 and 1.1 when MacInfo was launched from a
-writable working copy of the startup disk. This is a verified
-workaround, not a fix for the separate-disk path.
+Finder on Systems 1.0 and 1.1 tried to write longer Clipboard
+payloads after the application quit. In the failing runs, Mini vMac
+mounted the DC42 startup disk write-protected: this build did not
+update DC42 checksums. The dialog's claim about insufficient disk space
+was misleading. A [standalone 68000 probe](../../experiments/classic-early-68k/clipboard)
+showed the same behavior on a 128K with both Systems and on a 512K
+with System 1.1. It successfully stored 869 bytes of TEXT and queried that length
+while running. The 24-byte control did not trigger the alert.
+On System 2.0 the long payload reached Finder without a failing disk
+write.
+
+The trap trace on both 1.x systems showed Finder calling
+`UnloadScrap` after the switch. The file opened, but `PBWrite` to
+`Clipboard File` returned `wPrErr` (-44); `UnloadScrap` returned the
+same error, not a disk-full or memory error. With the identical
+startup disk sectors mounted as a writable raw image, the write
+succeeded on both 1.x systems. The same probe was still launched from
+the separate transfer disk. This confirms a Finder handoff that
+depends on writable startup media in this configuration, not a MacInfo
+export defect or a 128K memory limit. See
+[Inside Macintosh Vol. I, Scrap Manager](https://puyoman.net/documentation/Inside_Macintosh.pdf#page=468)
+for the early documented disk-scrap behavior and
+[Mini vMac's DC42 notes](https://www.gryphel.com/c/minivmac/change/v3.1.html)
+for writable image support.
+
+MacInfo kept the standard Scrap Manager calls. Both full reports
+survived Quit when launched from the same **separate** MFS disk with a
+writable startup image on 128K / 1.0, 128K / 1.1 and 512K / 1.1. The
+full 870-byte diagnostic and 866-byte system reports matched the TEXT
+records written to the startup disk byte for byte. No
+application copy to the startup disk is needed. The five configurations
+from System 2.0 onward also displayed the diagnostic report after
+returning to Finder.
 
 Launched the previous v0.6.1 and current standard thin 68k builds from
 Finder on the 512Ke / 3.2 and Plus / 3.0 and 6.0.8. The comparisons

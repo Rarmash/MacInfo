@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.13)
+project(ClassicScrapProbe C)
+foreach(size IN ITEMS 24 256 384 512 768 869 1024)
+  add_application(Probe${size} probe.c)
+  target_compile_definitions(Probe${size} PRIVATE PAYLOAD_SIZE=${size})
+  target_compile_options(Probe${size} PRIVATE -mcpu=68000 -msoft-float -Os -mpcrel)
+  target_link_options(Probe${size} PRIVATE -mcpu=68000 -msoft-float -Wl,--mac-single,--mac-strip-macsbug,-gc-sections)
+  add_custom_command(TARGET Probe${size} POST_BUILD
+    COMMAND python3 "${CMAKE_CURRENT_SOURCE_DIR}/../verify.py" "$<TARGET_FILE:Probe${size}>" --lock-main-segment)
+endforeach()

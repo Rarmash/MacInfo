@@ -39,11 +39,15 @@ image and launched MacInfo on the [Phase 6.2 test configurations](../phases/phas
 On System 1.0, insert the transfer image after Finder appears. Physical
 floppy transfer and launch are not verified.
 
-On System 1.0 and 1.1, Finder may discard a long Clipboard export on
-Quit when MacInfo was launched directly from the separate transfer
-disk. For these systems, run MacInfo from a writable working copy of
-the startup disk if you need to move the summary to another
-application. Do not overwrite your original system media.
+For copying long summaries on System 1.0 or 1.1, make sure the
+**startup disk is writable in the guest**. MacInfo can stay on the
+separate MFS disk. Finder needs to write its Clipboard file after
+Quit and may report a disk-space error when the write actually fails
+with write protection. Some Mini vMac builds mount DC42 images
+read-only even if the host file is writable. Use a writable copy
+supported by your emulator (a raw sector image worked in testing).
+Keep the original startup image untouched. See the
+[probe and results](../phases/phase-6.2.md#clipboard-handoff-on-system-1x).
 
 Format references:
 [Apple, Inside Macintosh Vol. IV, File Manager, pp. IV-160+](https://vintageapple.org/inside_o/pdf/Inside_Macintosh_Volume_IV_1986.pdf#page=171)
