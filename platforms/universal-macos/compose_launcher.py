@@ -28,6 +28,21 @@ def cstring(command, field):
     return value[0]
 
 
+def unixthread_records(record, endian):
+    """Report the encoded Mach thread-state headers, not runtime support."""
+    states = []
+    offset = 8
+    while offset < len(record):
+        require(len(record) - offset >= 8, "truncated LC_UNIXTHREAD state header")
+        flavor, count = struct.unpack_from(endian + "II", record, offset)
+        offset += 8
+        require(0 < count <= (len(record) - offset) // 4,
+                "invalid LC_UNIXTHREAD state word count")
+        states.append({"flavor": f"0x{flavor:08x}", "word_count": count})
+        offset += 4 * count
+    return states
+
+
 def inspect(data, arch):
     require(arch in CPU, f"unknown CPU: {arch}")
     require(len(data) >= 32, "truncated Mach-O header")
@@ -41,7 +56,7 @@ def inspect(data, arch):
     require(1 <= ncmds <= 4096 and 8 * ncmds <= size <= len(data) - start, "invalid Mach-O command table")
     end = start + size
     cursor = start
-    entries, versions = [], []
+    entries, versions, thread_states = [], [], []
     dylibs, dyld = [], []
     for _ in range(ncmds):
         require(cursor + 8 <= end, "truncated Mach-O load command")
@@ -52,6 +67,8 @@ def inspect(data, arch):
         if cmd in (0x80000028, 5):
             require(width >= (24 if cmd == 0x80000028 else 16), "invalid entry command")
             entries.append("LC_MAIN" if cmd == 0x80000028 else "LC_UNIXTHREAD")
+            if cmd == 5:
+                thread_states = unixthread_records(record, endian)
         elif cmd in (0xe, 0xc):
             require(width >= (12 if cmd == 0xe else 24), "invalid linkage command")
             name = cstring(record, struct.unpack_from(endian + "I", record, 8)[0])
@@ -70,6 +87,7 @@ def inspect(data, arch):
             "no standard dyld/libSystem linkage; diagnostic stubs are not launchers")
     require(len(versions) <= 1, "conflicting deployment commands")
     return {"architecture": arch, "cpu": cpu, "subtype": subtype, "entry": entries[0],
+            "thread_states": thread_states,
             "encoded_minimum": versions[0] if versions else None,
             "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
