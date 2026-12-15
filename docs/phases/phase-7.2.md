@@ -67,3 +67,73 @@ output and exit codes. A separate static i386 rebuild against the
 original Darwin CRT confirmed `_fputs` and no printf-family imports;
 its newer linker still encodes flavor 1/count 16. The stdio change
 does not by itself resolve that independent i386 startup mismatch.
+
+### Native PowerPC startup on public Darwin 8
+
+The corrected dispatcher at `5068326` compiled and linked inside the
+PowerPC Darwin 8.0.1 guest with original Apple PPC-hosted GCC 4.0
+`cc1`, `as`, `ld`, CRT and libSystem. No source-to-assembly or
+Mach-O rewrite was applied. Default long-double ABI was retained.
+The real launcher reached its unsupported-OS branch and returned 69,
+as expected with standalone Darwin ProductVersion 8.0. This verifies
+historical process startup, not Mac OS X Finder or real payload launch.
+
+The 21,628-byte output has generic PowerPC CPU subtype, LC_UNIXTHREAD,
+no LC_MAIN and no deployment-floor command. SHA-256:
+`8a27d0d7719b1aa4ccac8cb31b4743c36b53d2829cc44a304213c60d69314bb0`.
+Apple GCC used `-std=gnu99 -nostdinc -Os -mcpu=powerpc -mno-altivec
+-fPIC -DMI_LEGACY_APPLE_VECTOR=1` with the original guest GCC, Libc and
+kernel headers. Apple `as -arch ppc` assembled each source; Apple
+`ld -arch ppc` linked the original `/usr/lib/crt1.o`, three
+project objects and original `/usr/lib/libSystem.B.dylib`.
+The corresponding all-original i386 trial did not reach the compiler:
+one guest panicked during TSC calibration and a retry remained at the
+bootloader. Do not conflate this with the earlier i386 modified-state
+A/B experiment.
+
+### Leopard SDK and original tools inspected
+
+Xcode 3.1.4 (9M2809) was supplied and its original image verified by
+size and SHA-256. The disk image contains original `gcc4.0.pkg`,
+`DeveloperToolsCLI.pkg` and `MacOSX10.5.pkg`. The GCC driver and
+cc1 (Apple build 5493), assembler wrapper and ld64-85.2.1 / ld_classic
+have i386 and PPC7400 **host** slices. Both import host libSystem
+111.0.0 (Darwin 8 uses 88). Exact imports such as
+`_getrlimit$UNIX2003` (cc1) and `_open$UNIX2003` (linker) are absent
+on both tested Darwin 8 architectures. The original Apple Leopard
+tools therefore still need a matching authorized Leopard Intel or
+G4+ build environment; replacing a guest's libSystem is not the plan.
+
+Independent static cross-build: Clang 19 targeted i386 and x86_64 at
+10.5.0 with the authentic Leopard headers; a portable ld64 linked
+the three real dispatcher objects and the original `crt1.10.5.o`
+and `libSystem.B.dylib` from that SDK. No modern SDK stub was used.
+This is not execution of the original Xcode tool binaries.
+
+| Slice | Bytes | LC_UNIXTHREAD flavor / words | SHA-256 |
+| --- | ---: | --- | --- |
+| i386 | 13488 | 1 / 16 | `d245ad61670fbcfddf37c2db2033c9dcc6c8a04f3665c3afade400840cf57734` |
+| x86_64 | 13648 | 4 / 42 | `5860ec47abf68fbd789d13c921988b837e5a980e231db210dd44d1ff1ab1efe5` |
+
+Both encode 10.5.0. The exact SDK library exports
+`__NSGetExecutablePath` and `_realpath$DARWIN_EXTSN` on both Intel
+slices. This resolves the static symbol question but is not a loader
+or Finder result. Neither cross-built slice is a shipping replacement
+for the existing native launcher.
+
+### Tiger SDK control
+
+The supplied Xcode 2.5 (8M2558) image also passed size and SHA-256
+verification. Extracted `MacOSX10.4u.sdk` and inspected its Apple GCC
+and CLI packages. Both i386 and PPC host slices are present in the
+original compiler and linker and record libSystem 88.3.4; their exact
+startup/import compatibility with public Darwin 8.0.1 is not yet proven.
+
+With the restored SDK-relative header links, Clang 19 and portable
+ld64 built the real i386 C launcher using the original Tiger CRT and
+libSystem. The portable linker rounded the requested 10.4.4 target
+to an encoded 10.4.0, warned about the mismatch and emitted thread
+flavor 1/count 16. The 14,152-byte result (SHA-256
+`109f3e3df01b9d17d1dc77d18af7b6d331c3e5e2f8419b14555f52098cd3bd31`)
+is static research only, not a shipping executable or Tiger runtime
+evidence. The original-tool and retail checks remain open.
