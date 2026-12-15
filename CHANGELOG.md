@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.3 (build 23; candidate)
+
+- Consolidate verification of the four Classic profiles without merging the compact and standard runtimes.
+- Forward Copy to active desk accessories and clear stale headings when redrawing the standard Classic inspector.
+- Reduce Compact snapshot storage, verify Classic version metadata and document the independent Release builds and historical runtime checks.
+- Record Phase 7 packaging options and the Phase 8 verification gates without starting either phase.
+
 ## 0.6.2 (build 22; candidate)
 
 - Added a compact traditional 68000 Classic profile for investigation on original 64 KiB ROM systems. Its historical launch and memory evidence are tracked separately.
