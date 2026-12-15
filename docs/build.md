@@ -263,3 +263,11 @@ Release outputs `MacInfo.bin`, `MacInfo.dsk` and provenance go under
 `build/classic-fat/Release`. The distributable ZIP and its checksum are
 under `build/classic-fat/dist`. See [Phase 5.3](phases/phase-5.3.md)
 for independent-build and fork round-trip results and the guest protocol.
+
+## System 6 test copies
+
+Build and test `classic-68k`. Release probe images `Entry68000.dsk` and
+`System6Probe.dsk` appear in `build/classic-68k/Release/probes`. The thin
+Release HFS image is the initial System 6 launch candidate. Separate 256
+and 512 KiB SIZE copies are guest experiments. See the [Phase 6.0 test
+protocol](phases/phase-6.0.md#test-boundaries-and-next-historical-run).

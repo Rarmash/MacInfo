@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (build 20)
+
+- Add a provisional System 6.0 API target to the Classic 68k build with guarded Gestalt and WaitNextEvent, SysEnvirons capabilities and a Finder polling path.
+- Add System 6 startup and trap probes, test both host event routes and document Plus memory limits. Historical Classic launch remains pending.
+
 ## 0.5.3 (build 19)
 
 - Add Classic Fat packaging with native PowerPC PEF and traditional 68k CODE, shared Toolbox resources and APPL/McIn Finder metadata.

@@ -42,3 +42,12 @@ selector. Provider and UI runtime evidence remains open.
 ## Classic Fat
 
 Uses the same seven-section Toolbox interface, refresh, Copy Value and both summary paths as the thin builds. Host model and static packaging checks passed. Historical Finder launch, display/input, clipboard and heap stability await guest validation on both architectures.
+
+## System 6 candidate
+
+The Classic 68k candidate uses the same seven sections and both TEXT
+summaries. Early systems can obtain version, machine family, 68k
+processor, FPU and QuickDraw capability through SysEnvirons. Missing
+sensors and selectors keep their unavailable state. Host dispatch tests,
+68000 instruction and target link checks passed. System 6 UI and runtime
+testing are pending. [Phase 6.0](../phases/phase-6.0.md)
