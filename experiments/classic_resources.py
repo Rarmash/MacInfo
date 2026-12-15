@@ -3,7 +3,7 @@ import binascii
 import struct
 
 
-def read_macbinary(path, metadata=False):
+def read_macbinary(path, metadata=False, *, attribute_offsets=None):
     blob = path.read_bytes()
     if len(blob) < 128 or blob[65:69] != b"APPL":
         raise ValueError("Missing MacBinary APPL header")
@@ -57,6 +57,8 @@ def read_macbinary(path, metadata=False):
                 if start_name >= map_end or start_name + 1 + fork[start_name] > map_end:
                     raise ValueError("Invalid resource name")
                 name = fork[start_name + 1:start_name + 1 + fork[start_name]]
+            if attribute_offsets is not None:
+                attribute_offsets[key] = start + ref + 4
             resources[key] = (payload, fork[ref + 4], name) if metadata else payload
     ranges.sort()
     if any(left[1] > right[0] for left, right in zip(ranges, ranges[1:])):

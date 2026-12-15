@@ -18,7 +18,10 @@ struct.pack_into(">H", artifact, 124, binascii.crc_hqx(artifact[:124], 0))
 checksum = f"{hashlib.sha256(artifact).hexdigest()}  MacInfo.bin\n"
 dist = output.parent / "dist"
 dist.mkdir(exist_ok=True)
-archive = dist / f"MacInfo-0.6.1-{profile}.zip"
+stem = f"MacInfo-0.6.2-{profile}"
+archive = dist / f"{stem}.zip"
+early = profile == "classic-early-68k"
+install = Path(__file__).parent / ("INSTALL-early.txt" if early else "INSTALL.txt")
 with tempfile.TemporaryDirectory(dir=dist) as temporary:
     staging = Path(temporary)
     candidate = staging / archive.name
@@ -26,7 +29,7 @@ with tempfile.TemporaryDirectory(dir=dist) as temporary:
         for name, data in (
             ("MacInfo.bin", artifact),
             ("LICENSE", (root / "LICENSE").read_bytes()),
-            ("INSTALL.txt", (Path(__file__).parent / "INSTALL.txt").read_text().replace("@PROFILE@", profile).encode()),
+            ("INSTALL.txt", install.read_text().replace("@PROFILE@", profile).encode()),
             ("SHA256.txt", checksum.encode()),
         ):
             info = ZipInfo(name)
@@ -44,7 +47,23 @@ with tempfile.TemporaryDirectory(dir=dist) as temporary:
     else:
         extension, = components
         arguments = [binary, output / f"MacInfo.{extension}", "--product"]
-    subprocess.run([sys.executable, verifier, *arguments], check=True)
+    verification = subprocess.check_output([sys.executable, verifier, *arguments], text=True)
+    print(verification, end="")
+    if early:
+        disk = staging / f"{stem}-400k.dsk"
+        verification += subprocess.check_output(
+            [sys.executable, Path(__file__).with_name("mfs.py"), "build", binary, disk], text=True)
+        print(verification.splitlines()[-1])
+        standalone = staging / f"{stem}.bin"
+        binary.rename(standalone)
+        checksums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+                            for p in (candidate, standalone, disk))
+        report = staging / f"{stem}-verification.txt"
+        report.write_text(verification + "\nHistorical runtime: not established by packaging.\n" + checksums)
+        sums = staging / f"{stem}-SHA256.txt"
+        sums.write_text(checksums)
+        for file in (standalone, disk, report, sums):
+            file.replace(dist / file.name)
     candidate.replace(archive)
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 archive.with_suffix(".zip.sha256").write_text(f"{digest}  {archive.name}\n")

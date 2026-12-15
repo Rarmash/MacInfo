@@ -27,8 +27,17 @@
 | 6 | System Software 1–6 research, QuickDraw and era-specific tooling |
 | 6.0 | Classic 68k candidate targeting System 6.0. Macintosh Plus startup, event and memory validation pending. |
 | 6.1 | System Software 3–5 on the 128 KiB ROM generation. System 3.0 API candidate and startup guard verified at build time. |
+| 6.2 | Compact candidate for System 1–2 and the original 64 KiB ROM. Separate MFS transfer and historical runtime evidence. |
 | 7 | Explore combining Mach-O slices with lipo, launch selection, MacOSClassic, Finder aliases, resource forks, bundle compatibility, signing and notarization |
+| 8 | Full compatibility and release validation across every supported Macintosh generation and OS version before MacInfo 1.0. |
 
 Phase 7 depends on testing historical launchers and OS-specific loader and signature rules. UTM, QEMU, Retro68 and original Apple toolchains are candidates for the later phases.
 
-The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Implementation requires approval.
+The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Phase 6.2 is covered in its [phase record](docs/phases/phase-6.2.md). Phase 6.3 and Phase 7 require separate approval.
+
+## Phase 8 · MacInfo 1.0 release validation
+
+- Turn the compatibility matrix into a release checklist. Cover every supported Macintosh generation, architecture, OS version and application profile, from original 68k/System 1 targets and Classic PowerPC through early Mac OS X, Intel macOS and modern Apple Silicon.
+- Separate repeatable build/packaging checks from launch and functionality checks. Use lawful ROMs and boot media. Record the machine, OS/Finder build, configuration, artifact checksum and whether the evidence came from hardware, emulation or CI. Use real hardware for behaviors emulation cannot establish, such as physical media and device-specific reporting.
+- Check installation or transfer, Finder/loader, startup, native UI and input, readings and unavailable states, reports/clipboard, memory under repeated use and clean exit. Verify media forks, executable slices, signing and notarization where applicable.
+- Gate 1.0 on test evidence for the compatibility claims. Fix release-blocking defects or explicitly narrow any claim that remains unverified. Phase 8 is planned, not started.

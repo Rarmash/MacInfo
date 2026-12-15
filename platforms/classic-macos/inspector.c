@@ -83,6 +83,35 @@ static void read_display(Rect bounds, const char *role, short depth)
     else text(5, "Pixel depth", NULL, Unavailable);
 }
 
+#if defined(__m68k__)
+static long system_release(long toolbox_version)
+{
+    /* System 6.0.8 can return 6.0.7 via the Toolbox. Correct it only
+       when the boot System file's own release resource confirms 6.0.8. */
+    if (toolbox_version != 0x0607) return toolbox_version;
+    short previous = CurResFile();
+    short system_file = LMGetSysMap();
+    UseResFile(system_file);
+    if (ResError() == noErr) {
+        Handle version = Get1Resource('vers', 1);
+        if (version && !*version) LoadResource(version);
+        if (version && ResError() == noErr && *version) {
+            long size = GetHandleSize(version);
+            if (MemError() == noErr && size >= 8) {
+                const unsigned char *bytes = (const unsigned char *)*version;
+                long long_name = 7 + bytes[6];
+                if (long_name < size && bytes[long_name] <= size - long_name - 1 &&
+                    bytes[0] == 0x06 && bytes[1] == 0x08 && bytes[2] == 0x80)
+                    toolbox_version = 0x0608;
+            }
+        }
+        /* This System resource is shared; it is not owned by MacInfo. */
+    }
+    UseResFile(previous);
+    return toolbox_version;
+}
+#endif
+
 static void collect(void)
 {
     memset(&snapshot, 0, sizeof(snapshot));
@@ -103,6 +132,9 @@ static void collect(void)
         error = noErr;
     }
     if (!error) {
+#if defined(__m68k__)
+        value = system_release(value);
+#endif
         char version[32], major[21];
         decimal(major, (value >> 8 & 15) + 10 * (value >> 12 & 15));
         size_t length = strlen(major);

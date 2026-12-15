@@ -31,3 +31,13 @@ The Classic Fat profile combines audited thin components with Retro68 Rez. Share
 The Classic 68k build checks the active ROM and System trap tables before optional calls. System 6 can supply capabilities through SysEnvirons and events through SystemTask/GetNextEvent. PPC retains its CFM InterfaceLib path. [Phase 6.0](docs/phases/phase-6.0.md)
 
 For System 3–5 the 68k adapter can use documented ROM and System globals when both capability managers are absent. It validates the early List Manager package and selects the File Manager path before making volume calls. A build-local relocator checks BSS allocation and uses the Toolbox sentinel. [Phase 6.1](docs/phases/phase-6.1.md)
+
+## Original Macintosh Classic profile
+
+The early 68k build is part of the shared Classic C/Toolbox implementation,
+not a fourth application. It shares the reading-state and section concepts
+but substitutes one bounded on-demand section for the large snapshot and
+uses a single native QuickDraw window without List Manager. It avoids
+using a late-system capability test to infer original ROM functionality.
+The separate 400 KiB MFS artifact preserves both forks and Finder identity
+without changing HFS transport for the existing Classic profiles.

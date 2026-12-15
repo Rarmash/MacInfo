@@ -6,6 +6,14 @@ import re
 import subprocess
 
 
+def reject_privileged_or_fpu(instructions):
+    # The decoder can agree on supervisor-only instructions. A read of SR
+    # also becomes privileged on later processors, so reject both directions.
+    if re.search(r"%(?:fp[0-7]|fpcr|fpsr|fpiar|sr|usp)\b|^(?:f[a-z]+|movec|reset|stop|rte)\b",
+                 instructions, re.MULTILINE):
+        raise ValueError("FPU or privileged instruction in executable range")
+
+
 def audit(prefix, elf, cpu):
     def run(tool, *args):
         return subprocess.check_output([f"{prefix}-{tool}", *args, elf], text=True)
@@ -33,9 +41,7 @@ def audit(prefix, elf, cpu):
         "\t".join(fields[2:]) for line in baseline.splitlines()
         if re.match(r"^\s*[0-9a-f]+:", line) and len(fields := line.split("\t")) >= 3
     )
-    if re.search(r"%fp[0-7]\b|%fp(?:cr|sr|iar)\b|^(?:f[a-z]+|movec|reset|stop|rte)\b",
-                 instructions, re.MULTILINE):
-        raise ValueError("FPU or privileged instruction in executable range")
+    reject_privileged_or_fpu(instructions)
     if re.search(r"^\.short 0x(?!a[0-9a-f]{3}\b)[0-9a-f]+", instructions, re.MULTILINE):
         raise ValueError("Unexpected unrecognized instruction outside the Macintosh trap space")
     print(f"{elf.name}: {cpu} decode matches 68040, no FPU instructions, "

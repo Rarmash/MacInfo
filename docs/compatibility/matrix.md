@@ -88,7 +88,7 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 | Target | Build evidence | Historical runtime |
 | --- | --- | --- |
 | System 6.0–6.0.3 on 68k | Traditional 68000 CODE, guarded SysEnvirons and polling fallback. Provisional API floor. | Pending |
-| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM and trap-table checks, native WaitNextEvent when available. | Pending |
+| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM and trap-table checks, native WaitNextEvent when available. | 6.0.8: Plus / Mini vMac (launch, Overview, Quit); other releases pending |
 | Classic Fat on System 6 | Exact 68k CODE and PPC PEF; verified transport forks. | Early Finder launch selection pending |
 
 [Phase 6.0 compatibility audit](../phases/phase-6.0.md)
@@ -97,8 +97,21 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | Target | Build evidence | Historical runtime |
 | --- | --- | --- |
-| System 3.0–3.2 and 4.0 on matching 128 KiB-ROM models | Traditional 68000 CODE, ROM/System fallback, original List Manager and Finder polling | Pending |
+| System 3.0–3.2 and 4.0 on matching 128 KiB-ROM models | Traditional 68000 CODE, ROM/System fallback, original List Manager and Finder polling | 3.0 on Plus and 3.2 on 512Ke / Mini vMac (launch, Overview, Quit); other releases pending |
 | System 4.1, 4.2 (Software 5.0), 4.3 (Software 5.1) | Guarded SysEnvirons and optional WaitNextEvent; both event paths on 68k | Pending |
 | Classic Fat on early Finder | Both components and fork-preserving package verified | Early Finder launch selection pending |
 
 [Phase 6.1 compatibility audit](../phases/phase-6.1.md)
+
+## Original 64 KiB ROM candidate
+
+| Target configuration | Architecture | Historical runtime |
+| --- | --- | --- |
+| Macintosh 128K, System 1.0 / Finder 1.0 | Motorola 68000, 128 KiB RAM | Mini vMac: Finder launch and interactive checks; Clipboard handoff caveat |
+| Macintosh 128K and 512K, System 1.1 / Finder 1.1g | Motorola 68000, original 64 KiB ROM | Mini vMac: Finder launch and interactive checks; Clipboard handoff caveat |
+| Macintosh 128K and 512K, System 2.0 / Finder 4.1 on original MFS media | Motorola 68000, original 64 KiB ROM | Mini vMac: Finder launch and interactive checks |
+
+The new profile is separate from the thin System 3.0 and Fat products.
+See [Phase 6.2](../phases/phase-6.2.md) for the exact emulator matrix,
+feature checks, transport evidence and limitations. Physical hardware
+and floppy launch are not verified.

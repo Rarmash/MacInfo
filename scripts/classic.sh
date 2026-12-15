@@ -10,6 +10,7 @@ case "$configuration" in Debug|Release) ;; *) fail "Expected Debug or Release." 
 output="$root/build/$profile/$configuration"
 classic="$root/platforms/classic-macos"
 probes="$root/experiments/$profile"
+early=OFF
 case "$profile" in
     classic-ppc)
         retro_root=${MACINFO_RETRO68_ROOT:-}
@@ -27,6 +28,14 @@ case "$profile" in
         executable_extension=code.bin.gdb
         probe_names="Entry68000 Entry68020 Toolbox68k Gestalt68k Window68k Menu68k Resource68k Scrap68k Arithmetic68k Compact68k System6Probe StartupAllocationFailure"
         marker=Resource68k ;;
+    classic-early-68k)
+        early=ON
+        retro_root=${MACINFO_RETRO68_68K_ROOT:-}
+        target=m68k-apple-macos
+        toolchain_name=retro68
+        converter=Elf2Mac
+        executable_extension=code.bin.gdb
+        probe_names="OriginalEntry OriginalWindow OriginalAllocationFailure" ;;
     *) fail "Unknown Classic profile." ;;
 esac
 select_retro_tools() {
@@ -44,6 +53,8 @@ verify() {
     select_retro_tools
     if [ "$profile" = classic-68k ]; then
         audit_68k "$output/MacInfo.$executable_extension" --startup normal --report "$output/instructions.txt"
+    elif [ "$early" = ON ]; then
+        audit_68k "$output/MacInfo.$executable_extension" --report "$output/instructions.txt"
     else
         python3 "$probes/audit.py" "$retro_root/bin/$target-objdump" "$output/MacInfo.xcoff" \
             >"$output/instructions.txt"
@@ -54,7 +65,8 @@ configure() {
     select_retro_tools
     cmake -S "$1" -B "$2" -DCMAKE_BUILD_TYPE="$configuration" \
         -DMACINFO_RETRO68_SOURCE="${MACINFO_RETRO68_SOURCE:-}" -DRETRO68_ROOT="$retro_root" -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
-        -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
+        -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+        -DMACINFO_CLASSIC_EARLY="$early"
     cmake --build "$2" --parallel 4
 }
 case "$operation" in
@@ -67,7 +79,7 @@ case "$operation" in
             "$retro_root/bin/$target-gcc" --version | head -1
             shasum -a 256 "$retro_root/bin/$target-gcc" \
                 "$retro_root/bin/$converter" "$retro_root/bin/Rez"
-            if [ "$profile" = classic-68k ]; then
+            if [ "$profile" = classic-68k ] || [ "$early" = ON ]; then
                 shasum -a 256 "$MACINFO_RETRO68_SOURCE/libretro/relocate.c"
             fi
         } >"$output/provenance.txt"
@@ -78,17 +90,32 @@ case "$operation" in
             -o "$output/host-tests"
         "$output/host-tests"
         if [ "$profile" = classic-68k ]; then
-            "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -I"$probes/host" -I"$classic" \
+            "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -Wno-multichar -I"$probes/host" -I"$classic" \
                 "$probes/host/compatibility_test.c" "$classic/compatibility.c" "$classic/snapshot.c" \
                 -o "$output/compatibility-tests"
             "$output/compatibility-tests"
+        elif [ "$early" = ON ]; then
+            "${CC:-cc}" -std=c99 -Wall -Wextra -Werror "$classic/early_model.c" "$classic/early_tests.c" \
+                -o "$output/early-host-tests"
+            "$output/early-host-tests"
+            PYTHONDONTWRITEBYTECODE=1 python3 "$classic/test_mfs.py"
         fi
         configure "$probes" "$output/probes"
         for probe in $probe_names; do
             binary="$output/probes/$probe.bin"
             python3 "$probes/verify.py" "$binary" "${binary%.bin}.$executable_extension"
         done
-        python3 "$probes/verify.py" "$output/probes/$marker.bin" "$output/probes/$marker.$executable_extension" --marker
+        if [ "$early" = ON ]; then
+            audit_68k "$output/probes/OriginalEntry.$executable_extension"
+            audit_68k "$output/probes/OriginalWindow.$executable_extension"
+            audit_68k "$output/probes/OriginalAllocationFailure.$executable_extension" --failure
+            python3 "$probes/test_verify.py" "$output/probes/OriginalEntry.bin" "$output/probes/OriginalEntry.$executable_extension"
+            for probe in $probe_names; do
+                python3 "$classic/mfs.py" build "$output/probes/$probe.bin" "$output/probes/$probe-400k.dsk" --probe
+            done
+        else
+            python3 "$probes/verify.py" "$output/probes/$marker.bin" "$output/probes/$marker.$executable_extension" --marker
+        fi
         if [ "$profile" = classic-68k ]; then
             audit_68k "$output/probes/Entry68000.$executable_extension"
             audit_68k "$output/probes/Entry68020.$executable_extension" --cpu 68020
