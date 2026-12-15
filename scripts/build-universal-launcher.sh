@@ -16,4 +16,8 @@ for slice in arm64 x86_64; do
 done
 mkdir -p "$(dirname -- "$output")"
 xcrun lipo -create -output "$output" "$stage/launcher-arm64" "$stage/launcher-x86_64"
-xcrun lipo -verify_arch arm64 x86_64 "$output"
+arches=$(xcrun lipo -archs "$output")
+case "$arches" in
+    "arm64 x86_64"|"x86_64 arm64") ;;
+    *) echo "Unexpected dispatcher slices: $arches" >&2; exit 1 ;;
+esac
