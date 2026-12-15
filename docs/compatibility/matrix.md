@@ -88,7 +88,7 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 | Target | Build evidence | Historical runtime |
 | --- | --- | --- |
 | System 6.0–6.0.3 on 68k | Traditional 68000 CODE, guarded SysEnvirons and polling fallback. Provisional API floor. | Pending |
-| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM and trap-table checks, native WaitNextEvent when available. | 6.0.8: Plus / Mini vMac (all sections, reports and Quit); other releases pending |
+| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM and trap-table checks, native WaitNextEvent when available. | 6.0.8: Plus / Mini vMac (all sections, reports and Quit); separate MultiFinder functional replay on Plus 4 MiB. Other releases pending |
 | Classic Fat on System 6 | Exact 68k CODE and PPC PEF; verified transport forks. | Native 68k slice tested on listed Plus / Mini vMac target; PPC not exercised. |
 
 [Phase 6.0 compatibility audit](../phases/phase-6.0.md)

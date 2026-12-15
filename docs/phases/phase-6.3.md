@@ -45,10 +45,10 @@ original versus later trap tables, 24-bit addressing, Basic versus
 Color QuickDraw guards, Finder selection, MFS/HFS, and allocation
 failure. The pinned Retro68 relocator remains unchanged. Static checks
 cover the conditional scheduling/trap and QuickDraw paths; this phase
-did not run full Color QuickDraw hardware coverage, standalone System 6
-MultiFinder, or native PowerPC. The System 7.0.1 guest exercises its
-integrated Process Manager, not the separate System 6 MultiFinder
-configuration. On a 128K/System 1.1 the forced-allocation startup probe
+did not run full Color QuickDraw hardware coverage or native PowerPC.
+The System 7.0.1 guest exercises its integrated Process Manager,
+separately from the System 6.0.8 MultiFinder test. On a 128K/System 1.1 the forced-allocation startup
+probe
 returned to Finder without opening the inspector; no physical memory
 failure or hardware result is inferred.
 
@@ -123,7 +123,8 @@ real-hardware tests are not implied.
 | Compact / Plus / 6.0.8 | Yes | Yes | Yes | Yes | Short repeat | — | Longer soak |
 | Thin 68k and Fat 68k / 512Ke / 3.2 | Yes | Yes | Yes | Yes | — | — | Longer soak; Fat PPC not applicable here |
 | Thin 68k and Fat 68k / Plus / 3.0 | Yes | Yes | Yes | Yes | — | — | Longer soak; Fat PPC not applicable here |
-| Thin 68k and Fat 68k / Plus / 6.0.8 | Yes | Yes | Yes | Yes | — | — | Longer soak; standalone MultiFinder |
+| Thin 68k and Fat 68k / Plus / 6.0.8 | Yes | Yes | Yes | Yes | — | — | Longer soak |
+| Thin 68k and Fat 68k / Plus 4 MiB / 6.0.8 MultiFinder | Yes | Yes | Yes | Yes | — | — | Background switching, longer soak |
 | Thin 68k and Fat 68k / Plus 4 MiB / 7.0.1 UK Disk Tools | Yes | Yes | Yes | Yes | — | — | Partial System 7 installation, no broader claim |
 | Classic PPC and Fat native PPC | Yes | Yes | — | — | — | — | Blocked: no verified licensed PPC ROM/system guest pair |
 | System 4–5 and Mac OS 8–9 | Profile evidence only | Profile evidence only | — | — | — | — | Blocked: boot media/configurations not established |
@@ -134,7 +135,16 @@ both summaries, repeated exports, and Quit. Each 128K long run performs
 system and diagnostic exports, then a short copy and Quit; the 120
 long reports exclude the final short copy. Standard and Fat 68k replay
 uses the HFS carrier and checks all seven headings, refresh, one value,
-both summaries, About and Finder after Quit. On read-only startup media
+both summaries, About and Finder after Quit. The separate System 6.0.8 MultiFinder pass used the original Apple
+800 KiB Utilities 1 (DC42 SHA-256
+`955e26d9db212abaab12f4534b1529a8be10726ce10e1b289e92849ff2ddc725`).
+On a writable copy, set Finder → Special → Set Startup to MultiFinder
+and restart, then launch from a separate HFS disk. The startup shell
+persisted as MultiFinder and the Application menu was present; MacInfo
+reported 6.0.8 and native 68k. Both builds showed all seven sections and
+About, refreshed, copied one value, generated both complete TEXT
+reports (1,131 and 1,135 bytes), and returned to Finder on Quit.
+On read-only startup media
 even the System 6 Finder could refuse the larger standard report after
 Quit; repeat the functional pass using writable startup copies. No
 claim is made that every Finder preserves reports on locked media.
