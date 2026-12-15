@@ -82,8 +82,15 @@ signatures "$input" child "$input"/Contents/Helpers/*.app > "$stage/native-befor
 python3 "$tool" verify "$app"
 nested_inventory "$app" | cmp "$stage/children-before.json" -
 
-# Sign only the outer app, never force recursive re-signing. Phase 7.1 does
-# not grant entitlements to the launcher or claim a trusted distribution.
+# Sign an optional project-owned bridge before sealing the outer bundle.
+# Never re-sign the actual payload apps or force recursive signing.
+bridge="Contents/MacOS/MacInfoGUIBridge"
+if [[ -f $app/$bridge ]]; then
+    /usr/bin/codesign --force --sign - --timestamp=none \
+        --identifier org.macinfo.dispatcher.gui "$app/$bridge"
+    /usr/bin/codesign --verify --strict --all-architectures "$app/$bridge"
+fi
+# No entitlements are granted and no trusted distribution is asserted.
 # --timestamp=none is explicit: ad-hoc signing does not contact a timestamp server.
 /usr/bin/codesign --force --sign - --timestamp=none "$app"
 signatures "$app" child "$app"/Contents/Helpers/*.app > "$stage/native-signed.tsv"
@@ -94,6 +101,10 @@ signatures "$signed_stage" outer "$app" > "$stage/outer-signed.tsv"
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
 /usr/bin/ditto -x -k "$zip" "$restore"
 restored="$restore/$name"
+if [[ -f $app/$bridge ]]; then
+    /usr/bin/codesign --verify --strict --all-architectures "$restored/$bridge"
+    cmp "$app/$bridge" "$restored/$bridge"
+fi
 signatures "$restored" child "$restored"/Contents/Helpers/*.app > "$stage/native-restored.tsv"
 signatures "$restore" outer "$restored" > "$stage/outer-restored.tsv"
 cmp "$stage/native-before.tsv" "$stage/native-restored.tsv"

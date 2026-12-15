@@ -16,9 +16,10 @@ project="$root/platforms/modern-macos/MacInfo.xcodeproj/project.pbxproj"
 version=$(sed -n 's/.*MARKETING_VERSION = "\([^"]*\)";/\1/p' "$project" | sort -u)
 build=$(sed -n 's/.*CURRENT_PROJECT_VERSION = \([0-9]*\);/\1/p' "$project" | sort -u)
 launcher="$out/MacInfo-dispatcher"
+bridge="$out/MacInfoGUIBridge"
 app="$stage/MacInfo.app"
-"$root/scripts/build-universal-launcher.sh" "$launcher"
-python3 "$tool" assemble --launcher "$launcher" --output "$app" --license "$root/LICENSE" \
+"$root/scripts/build-universal-launcher.sh" "$launcher" "$bridge"
+python3 "$tool" assemble --launcher "$launcher" --gui-bridge "$bridge" --output "$app" --license "$root/LICENSE" \
     --version "$version" --build "$build" --minimum arm64=11.0 --minimum x86_64=10.13 \
     --payload "modern=$input" --verify-signed-inputs
 python3 "$tool" verify "$app"
@@ -46,6 +47,6 @@ cat "$out/LaunchServicesEvidence.txt"
 cp "$app/Contents/Resources/PrototypeManifest.json" "$out/"
 (
     cd -- "$out"
-    shasum -a 256 MacInfo-dispatcher > SHA256.txt
+    shasum -a 256 MacInfo-dispatcher MacInfoGUIBridge > SHA256.txt
     cat SHA256.txt
 )
