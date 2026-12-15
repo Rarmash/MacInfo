@@ -1,0 +1,12 @@
+MacInfo 0.6.2 (build 22), @PROFILE@
+========================================
+MacInfo.bin is a MacBinary file. Use a decoder that preserves the resource
+fork and Finder type/creator (APPL/McIn); do not copy it as an ordinary
+application. For an original Macintosh without a decoder, mount the
+separate 400 KiB MFS transfer image alongside a bootable system disk,
+then open MacInfo from the transfer disk in Finder. The transfer disk
+contains no Apple ROM or System/Finder and is not bootable.
+
+This is a build candidate for 64 KiB ROM Macintosh systems, not a claim
+of a verified historical launch. See the Phase 6.2 record for actual
+test evidence and LICENSE for terms covering MacInfo code and resources.
