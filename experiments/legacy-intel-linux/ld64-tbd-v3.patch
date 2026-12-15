@@ -1,0 +1,86 @@
+--- a/cctools/ld64/src/ld/parsers/textstub_dylib_file.cpp
++++ b/cctools/ld64/src/ld/parsers/textstub_dylib_file.cpp
+@@ -182,0 +183,2 @@
++	Token _parentUmbrella;
++	bool _v3 = false;
+@@ -192,0 +195 @@
++	std::vector<Token> _ehTypes;
+@@ -268 +271 @@
+-		if ( !hasOptionalToken("allowed-clients") )
++		if ( !hasOptionalToken("allowed-clients") && !hasOptionalToken("allowable-clients") )
+@@ -284,28 +287,10 @@
+-		if ( hasOptionalToken("symbols") ) {
+-			parseFlowSequence([&](Token name) {
+-				lib._symbols.emplace_back(name);
+-			});
+-		}
+-
+-		if ( hasOptionalToken("objc-classes") ) {
+-			parseFlowSequence([&](Token name) {
+-				lib._classes.emplace_back(name);
+-			});
+-		}
+-
+-		if ( hasOptionalToken("objc-ivars") ) {
+-			parseFlowSequence([&](Token name) {
+-				lib._ivars.emplace_back(name);
+-			});
+-		}
+-
+-		if ( hasOptionalToken("weak-def-symbols") ) {
+-			parseFlowSequence([&](Token name) {
+-				lib._weakDefSymbols.emplace_back(name);
+-			});
+-		}
+-
+-		if ( hasOptionalToken("thread-local-symbols") ) {
+-			parseFlowSequence([&](Token name) {
+-				lib._tlvSymbols.emplace_back(name);
+-			});
++		for (;;) {
++			std::vector<Token>* field = nullptr;
++			if (hasOptionalToken("symbols")) field = &lib._symbols;
++			else if (hasOptionalToken("objc-classes")) field = &lib._classes;
++			else if (hasOptionalToken("objc-ivars")) field = &lib._ivars;
++			else if (hasOptionalToken("objc-eh-types")) field = &lib._ehTypes;
++			else if (hasOptionalToken("weak-def-symbols")) field = &lib._weakDefSymbols;
++			else if (hasOptionalToken("thread-local-symbols")) field = &lib._tlvSymbols;
++			else break;
++			parseFlowSequence([&](Token name) { field->emplace_back(name); });
+@@ -433,0 +419,2 @@
++		if (lib._v3 && hasOptionalToken("uuids"))
++			parseFlowSequence([](Token) {});
+@@ -439,0 +427,2 @@
++		if (lib._v3 && hasOptionalToken("parent-umbrella"))
++			lib._parentUmbrella = next();
+@@ -449,0 +439 @@
++		lib._v3 = hasOptionalToken("!tapi-tbd-v3");
+@@ -459,0 +450 @@
++		hasOptionalToken("!tapi-tbd-v3");
+@@ -543 +534 @@
+-	virtual const char*						parentUmbrella() const { return nullptr; }
++	virtual const char*						parentUmbrella() const { return _parentUmbrella.empty() ? nullptr : _parentUmbrella.c_str(); }
+@@ -600,0 +592 @@
++	std::string _parentUmbrella;
+@@ -650,0 +643 @@
++	_parentUmbrella = lib._parentUmbrella.str();
+@@ -696,0 +690,3 @@
++	for (auto &sym : lib._ehTypes)
++		addSymbol(("_OBJC_EHTYPE_$_" + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
++
+@@ -700 +696 @@
+-			addSymbol((".objc_class_name" + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
++			addSymbol((std::string(".objc_class_name") + (lib._v3 ? "_" : "") + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
+@@ -703,2 +699,2 @@
+-			addSymbol(("_OBJC_CLASS_$" + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
+-			addSymbol(("_OBJC_METACLASS_$" + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
++			addSymbol((std::string("_OBJC_CLASS_$") + (lib._v3 ? "_" : "") + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
++			addSymbol((std::string("_OBJC_METACLASS_$") + (lib._v3 ? "_" : "") + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
+@@ -709,2 +705,2 @@
+-		addSymbol(("_OBJC_CLASS_$" + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
+-		addSymbol(("_OBJC_METACLASS_$" + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
++		addSymbol((std::string("_OBJC_CLASS_$") + (lib._v3 ? "_" : "") + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
++		addSymbol((std::string("_OBJC_METACLASS_$") + (lib._v3 ? "_" : "") + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
+@@ -715 +711 @@
+-		addSymbol(("_OBJC_IVAR_$" + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);
++		addSymbol((std::string("_OBJC_IVAR_$") + (lib._v3 ? "_" : "") + sym.str()).c_str(), /*weak=*/false, /*tlv=*/false);

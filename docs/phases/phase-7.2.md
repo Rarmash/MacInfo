@@ -251,3 +251,32 @@ than requiring modern Xcode's unused xcodebuild in a minimal kit.
 Running the original Intel Mach-O tools still requires a compatible
 macOS environment. No SDK or historical system libraries enter this
 repository or CI artifacts.
+
+### Snow Leopard and Lion cross-build evidence
+
+The supplemented SDK layout resolved all 3,288 SDK symlinks checked in
+the supplement and supplied the original Intel CRT and mandatory ld
+libraries. The Linux native clang cannot execute Apple's Intel Mach-O
+linker, and the installed LLVM linker cannot build i386. The
+[portable research lane](../../experiments/legacy-intel-linux/README.md)
+therefore uses Clang 19.1.7 with a source-side TAPI v3 reader extension
+for the existing cctools port. It preserves re-exports, umbrella and
+client constraints from the actual stubs instead of dropping those
+fields or replacing SDK libraries. The compiler availability shim
+calls the original Xcode runtime macOS version query; no post-target
+availability symbol is left unresolved.
+
+| Actual product slice | Encoded floor | Size | SHA-256 |
+| --- | --- | ---: | --- |
+| Snow Leopard i386 | 10.6.0 | 72152 | `9eacd47f90383231cdca15b18331c1c628ace0e517880de1a5850416573dd628` |
+| Snow Leopard x86_64 | 10.6.0 | 86072 | `eaee9f0c8735b89a50bf9098a446d7096e47a07ea3b80cbc6390072c0503e9da` |
+| Lion x86_64 | 10.7.0 | 126440 | `db9c60d1972d3875b9a34f6c1c8a0e9d6c4058a62f683647daad745b4a61447b` |
+
+Verified LC_UNIXTHREAD, original CRT and weak Metal linkage where
+applicable. These are native product slices, not runtime fixtures.
+The static five-architecture packaging exercise now includes candidates
+for seven of 11 profiles; Leopard and Tiger are still partial payloads.
+The outer PPC/i386 dispatcher floors in that candidate remain 10.5, so
+the presence of older payloads would not certify their launch. Neither
+this ZIP nor the Snow Leopard or Lion candidates have historical
+runtime verification. The existing per-profile build paths all remain.
