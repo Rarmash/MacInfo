@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from assemble import archive, assemble, mach_architectures, verify, MANIFEST
+from assemble import archive, assemble, mach_architectures, require_complete, verify, MANIFEST, PROFILE_CPUS
 
 
 def executable(path, cpu=0x1000007, subtype=3):
@@ -43,6 +43,21 @@ class Assembly(unittest.TestCase):
     def run_assembly(self, output=None, payloads=None):
         return assemble(self.launch, payloads if payloads is not None else {"modern": self.child},
                         output or self.out, "0.7.0", "24", self.license, {}, False)
+
+    def test_complete_rejects_partial_and_missing_cpu(self):
+        with self.assertRaisesRegex(ValueError, "missing native payloads"):
+            assemble(self.launch, {"modern": self.child}, self.out, "0.7.0", "24",
+                     self.license, {}, False, complete=True)
+        self.assertFalse(self.out.exists())
+        payloads = {profile: {"slice_types": [[cpu, 0] for cpu in kinds]}
+                    for profile, kinds in PROFILE_CPUS.items()}
+        with self.assertRaisesRegex(ValueError, "five distinct"):
+            require_complete([[0x1000007, 3]], payloads)
+        launchers = [[cpu, 0] for cpu in {7, 18, 0x1000007, 0x1000012, 0x100000c}]
+        require_complete(launchers, payloads)
+        payloads["legacy-leopard"]["slice_types"].pop()
+        with self.assertRaisesRegex(ValueError, "all CPU slices"):
+            require_complete(launchers, payloads)
 
     def test_partial_and_deterministic_trees(self):
         x = self.run_assembly()

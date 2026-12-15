@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Compose supplied native thin launchers in a legacy-readable FAT32 container."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import tempfile
+
+CPU = {"ppc": 18, "ppc64": 0x01000012, "i386": 7,
+       "x86_64": 0x01000007, "arm64": 0x0100000c}
+# 32-bit PPC first for old consumers; architecture choice is still the loader's.
+ORDER = tuple(CPU)
+FAT_MAX = 0xffffffff
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def cstring(command, field):
+    offset = field
+    require(12 <= offset < len(command), "Mach-O load command string offset outside record")
+    value = command[offset:].partition(b"\0")
+    require(bool(value[1]), "unterminated Mach-O load command string")
+    return value[0]
+
+
+def inspect(data, arch):
+    require(arch in CPU, f"unknown CPU: {arch}")
+    require(len(data) >= 32, "truncated Mach-O header")
+    # We accept only genuine thin executables, not packed archives or probes.
+    endian = ">" if arch in ("ppc", "ppc64") else "<"
+    magic, cpu, subtype, kind, ncmds, size, _ = struct.unpack_from(endian + "7I", data)
+    wide = bool(cpu & 0x01000000)
+    start = 32 if wide else 28
+    require(magic == (0xfeedfacf if wide else 0xfeedface) and cpu == CPU[arch] and kind == 2,
+            f"not a thin {arch} Mach-O executable")
+    require(1 <= ncmds <= 4096 and 8 * ncmds <= size <= len(data) - start, "invalid Mach-O command table")
+    end = start + size
+    cursor = start
+    entries, versions = [], []
+    dylibs, dyld = [], []
+    for _ in range(ncmds):
+        require(cursor + 8 <= end, "truncated Mach-O load command")
+        cmd, width = struct.unpack_from(endian + "II", data, cursor)
+        require(width >= 8 and width % 4 == 0 and width <= end - cursor,
+                "invalid Mach-O load command size")
+        record = data[cursor:cursor + width]
+        if cmd in (0x80000028, 5):
+            require(width >= (24 if cmd == 0x80000028 else 16), "invalid entry command")
+            entries.append("LC_MAIN" if cmd == 0x80000028 else "LC_UNIXTHREAD")
+        elif cmd in (0xe, 0xc):
+            require(width >= (12 if cmd == 0xe else 24), "invalid linkage command")
+            name = cstring(record, struct.unpack_from(endian + "I", record, 8)[0])
+            (dyld if cmd == 0xe else dylibs).append(name)
+        elif cmd in (0x24, 0x32):
+            require(width >= (16 if cmd == 0x24 else 24), "invalid version command")
+            if cmd == 0x32:
+                require(struct.unpack_from(endian + "I", record, 8)[0] == 1, "not a macOS slice")
+            raw = struct.unpack_from(endian + "I", record, 8 if cmd == 0x24 else 12)[0]
+            versions.append(f"{raw >> 16}.{raw >> 8 & 255}.{raw & 255}")
+        elif cmd in (0x25, 0x2f, 0x30):
+            raise ValueError("not a macOS slice")
+        cursor += width
+    require(cursor == end and len(entries) == 1, "expected exactly one native entry command")
+    require(dyld == [b"/usr/lib/dyld"] and b"/usr/lib/libSystem.B.dylib" in dylibs,
+            "no standard dyld/libSystem linkage; diagnostic stubs are not launchers")
+    require(len(versions) <= 1, "conflicting deployment commands")
+    return {"architecture": arch, "cpu": cpu, "subtype": subtype, "entry": entries[0],
+            "encoded_minimum": versions[0] if versions else None,
+            "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+
+
+def compose(slices):
+    require(slices and not (set(slices) - set(CPU)), "supply known thin launcher slices")
+    blocks = [(name, slices[name], inspect(slices[name], name)) for name in ORDER if name in slices]
+    header_size = 8 + 20 * len(blocks)
+    # First-generation OS X XNU consumes only the first 512 bytes.
+    require(header_size <= 512, "FAT32 table would exceed legacy reader bounds")
+    out = bytearray(header_size)
+    struct.pack_into(">II", out, 0, 0xcafebabe, len(blocks))
+    for index, (arch, data, record) in enumerate(blocks):
+        align = 14 if arch == "arm64" else 12
+        pos = (len(out) + (1 << align) - 1) & ~((1 << align) - 1)
+        require(pos + len(data) <= FAT_MAX, "FAT32 offset or size overflow")
+        out.extend(b"\0" * (pos - len(out)))
+        struct.pack_into(">IIIII", out, 8 + 20 * index, record["cpu"], record["subtype"], pos, len(data), align)
+        out.extend(data)
+        record["offset"] = pos
+        record["alignment_log2"] = align
+    return bytes(out), [rec for _, _, rec in blocks]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--slice", action="append", required=True, metavar="ARCH=THIN")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--require-all-cpus", action="store_true")
+    args = parser.parse_args()
+    try:
+        slices = {}
+        for arg in args.slice:
+            arch, sep, path = arg.partition("=")
+            require(sep and arch in CPU and arch not in slices, "expected unique ARCH=THIN entries")
+            source = Path(path)
+            require(source.is_file() and not source.is_symlink() and source.stat().st_size <= 128 * 1024**2,
+                    "invalid thin file or exceeds bounded launcher size")
+            slices[arch] = source.read_bytes()
+        if args.require_all_cpus:
+            require(set(slices) == set(CPU), "missing historical native launcher: " + ", ".join(sorted(set(CPU) - set(slices))))
+        output, records = compose(slices)
+        with tempfile.TemporaryDirectory(prefix=".fat32-", dir=args.output.parent) as temp:
+            path = Path(temp) / "dispatcher"
+            path.write_bytes(output)
+            path.chmod(0o755)
+            os.link(path, args.output)
+        print(json.dumps({"format": "FAT32", "bytes": len(output), "slices": records,
+                          "scope": "structure only; per-OS runtime and signatures are independent"},
+                         indent=2, sort_keys=True))
+    except (OSError, ValueError, struct.error) as error:
+        parser.exit(1, f"launcher composition: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

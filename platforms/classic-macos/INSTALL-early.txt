@@ -1,4 +1,4 @@
-MacInfo 0.7.0 (build 24), @PROFILE@
+MacInfo 0.7.1 (build 25), @PROFILE@
 ========================================
 MacInfo.bin is a MacBinary file. Use a decoder that preserves the resource
 fork and Finder type/creator (APPL/McIn); do not copy it as an ordinary

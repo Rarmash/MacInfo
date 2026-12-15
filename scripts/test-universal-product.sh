@@ -1,5 +1,5 @@
 #!/bin/bash
-# Validate routing to an actual Modern build on a native host. This is not a GUI test.
+# Validate, sign and exercise the real Modern bundle on a permitted native host.
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
 tool="$root/platforms/universal-macos/assemble.py"
@@ -22,7 +22,24 @@ python3 "$tool" assemble --launcher "$launcher" --output "$app" --license "$root
     --version "$version" --build "$build" --minimum arm64=11.0 --minimum x86_64=10.13 \
     --payload "modern=$input" --verify-signed-inputs
 python3 "$tool" verify "$app"
-"$app/Contents/MacOS/MacInfo" --macinfo-check | grep -Fx profile=modern
+"$root/scripts/sign-universal-ad-hoc.sh" "$app" "$stage/AdHoc"
+mkdir "$stage/RuntimeRestore"
+ditto -x -k "$stage/AdHoc/MacInfo-ad-hoc.zip" "$stage/RuntimeRestore"
+signed="$stage/RuntimeRestore/MacInfo.app"
+codesign --verify --deep --strict --all-architectures "$signed"
+"$signed/Contents/MacOS/MacInfo" --macinfo-check | grep -Fx profile=modern
+cp "$stage/AdHoc/MacInfo-ad-hoc.zip" "$out/MacInfo-${version}-ad-hoc-modern-validation.zip"
+cp "$stage/AdHoc/SigningEvidence.txt" "$out/"
+# An observed GUI run is additional evidence, not a way to redefine a headless
+# runner or assume Finder, Accessibility, Dock rendering, or notarization.
+if "$root/scripts/test-universal-launch-services.sh" "$signed" >"$out/LaunchServicesEvidence.txt" 2>&1; then
+    echo 'real_gui_observer=verified'
+else
+    echo 'real_gui_observer=not-fully-verified'
+fi
+cat "$out/LaunchServicesEvidence.txt"
+"$root/scripts/probe-universal-leopard.sh" "$out/LeopardProbe"
+
 
 # Preserve the tested launcher plus evidence for assembling locally with
 # other already built, matching-version profiles. No Apple media is included.
