@@ -197,7 +197,8 @@ only the project window and non-sensitive evidence.
 
 Host checks, linked instructions, ZIP/MFS transport, historical launch,
 and actual features each have separate pass criteria. Linux Release build/test/verify/package passed for early 68k, existing
-68k, PPC and Fat. The 68k compatibility/model suites, compact model
+68k, PPC and Fat. Debug build/test/verify also passed for early 68k
+and Fat (both Classic thin components built and verified). The 68k compatibility/model suites, compact model
 suite, eight MFS tests, three early probes, twelve existing 68k probes,
 seven PPC probes and six negative Fat cases passed. The existing
 68k/PPC/Fat HFS disks round-tripped both forks via hfsutils. The existing
