@@ -56,6 +56,16 @@ int main(void)
     assert(!strcmp(early_value(&s.rows[3]), "Not applicable"));
     for (unsigned i = 0; i < 10; ++i) early_add(&s, "Overflow", Available, 0, "");
     assert(s.count == EarlyRows);
+    /* Both the complete worst-case payload and the terminator must fit,
+       even with the formatter's truncation reserve withheld. */
+    char maximum_payload[938], maximum_report[EarlyReportBytes];
+    memset(maximum_payload, 'x', sizeof(maximum_payload) - 1);
+    maximum_payload[sizeof(maximum_payload) - 1] = 0;
+    EarlyReport full = {maximum_report, 0, sizeof(maximum_report), 0};
+    early_append(&full, maximum_payload);
+    early_report_finish(&full);
+    assert(!full.truncated && full.length == sizeof(maximum_payload) - 1);
+    assert(!strcmp(maximum_report, maximum_payload));
     char bytes[28];
     EarlyReport report = {bytes, 0, sizeof(bytes), 0};
     early_append(&report, "A long sentence that exceeds the bound");

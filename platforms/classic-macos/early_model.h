@@ -3,7 +3,13 @@
 
 #include "snapshot.h"
 
-enum { EarlyRows = 6, EarlyTextSize = 34, EarlyReportBytes = 1536 };
+/* Diagnostic TEXT bound with all current fields: 69-byte preamble,
+   65 bytes of section headings and separators, and at most
+   142+87+141+88+198+93+54 bytes of rows = 937 bytes. This includes a
+   33-byte copied volume name, the widest numeric readings, and signed
+   16-bit error text wherever applicable. Keep room for the truncation
+   marker and final NUL as well. */
+enum { EarlyRows = 6, EarlyTextSize = 34, EarlyReportBytes = 1024 };
 typedef struct {
     const char *label;
     State state;

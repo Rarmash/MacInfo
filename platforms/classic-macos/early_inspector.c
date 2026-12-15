@@ -40,7 +40,11 @@ static void read_volume(EarlySnapshot *s)
     unsigned char name[256];
     name[0] = 0;
     char value[EarlyTextSize];
-    ParamBlockRec pb = {0};
+    ParamBlockRec pb;
+    /* The synchronous request reads only these documented input fields.
+       Avoid pulling a full-block memset into the resident CODE segment. */
+    pb.volumeParam.ioCompletion = NULL;
+    pb.volumeParam.ioVRefNum = 0;
     pb.volumeParam.ioNamePtr = name;
     pb.volumeParam.ioVolIndex = 1;
     OSErr error = PBGetVInfoSync(&pb);
