@@ -9,8 +9,7 @@ as useful as a new feature.
 
 Use the [issue chooser](https://github.com/Rarmash/MacInfo/issues/new/choose).
 Choose **Bug Report** for a reproducible problem, **Feature Request** for a new
-idea, **Macintosh Model Data Correction** for a catalog fact, or
-**Documentation Issue** for unclear or inaccurate instructions. Search existing
+idea, or **Documentation Issue** for unclear or inaccurate instructions. Search existing
 issues first; add new evidence to an existing report if it describes the same
 case. Do not add a +1 comment without new information.
 
@@ -41,15 +40,14 @@ Remove serial numbers, hardware UUIDs, account names, private paths, tokens
 and anything identifiable or confidential. Do not distribute ROMs, operating
 system disks, proprietary SDKs, or other material you cannot share.
 
-## Correct the catalog or improve docs
+## Documentation and discussion
 
-The model records and model-specific evidence are separate under
-[website/data](website/data). Cite an exact public Apple specification, manual
-page or other authoritative source for the field you change. Distinguish the
-original shipping OS, documented official OS range, and newer unofficial
-installations. Keep unknown values unknown rather than copying guesses from
-another model. Retain the stable record ID for existing links. Add a revision
-record when the hardware or rules differ, even if a marketed name is reused.
+For compatibility corrections, link the exact [matrix entry](docs/compatibility/matrix.md)
+or test report and include a source. Separate Apple’s OS requirements from
+what was actually tested in MacInfo. Use
+[GitHub Discussions](https://github.com/Rarmash/MacInfo/discussions) for
+questions, setup experiences and Macintosh history; use Issues for reports
+that maintainers can act on.
 
 ## Prepare a pull request
 

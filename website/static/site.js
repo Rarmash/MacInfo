@@ -46,7 +46,7 @@
         : [...row.cells].find((item) => item.dataset.arch === lookup);
       result.replaceChildren();
       if (!cell || !cell.querySelector("a")) {
-        result.textContent = "The Download Guide lists no dedicated build for this combination. Check the notes below.";
+        result.textContent = "The Download Guide lists no dedicated build for this combination. See the Download Guide or Advanced Downloads below.";
         return;
       }
       result.append(document.createTextNode(
@@ -92,69 +92,4 @@
     }).catch(() => { /* Keep the complete static fallback. */ })
       .finally(() => clearTimeout(timeout));
   }
-})();
-
-(() => {
-  "use strict";
-  const get = (id) => document.getElementById(id);
-  const form = get("catalog-filters");
-  if (!form) return;
-  const cards = [...document.querySelectorAll("[data-model]")];
-  const decades = [...document.querySelectorAll("[data-decade]")];
-  const normalize = (s) => s.normalize("NFKC").toLowerCase().trim();
-  const update = () => {
-    const terms = normalize(get("catalog-search").value).split(/\s+/).filter(Boolean);
-    const filters = ["family","year","arch","os","evidence"].map((key) => [key, get("catalog-" + key).value]);
-    let count = 0;
-    for (const card of cards) {
-      const match = terms.every((part) => normalize(card.dataset.search).includes(part)) &&
-        filters.every(([key,value]) => !value || (key === "os" || key === "evidence"
-          ? card.dataset[key].split(" ").includes(value) : card.dataset[key] === value));
-      card.hidden = !match;
-      if (match) count++;
-    }
-    for (const group of decades) {
-      group.hidden = !group.querySelector("[data-model]:not([hidden])");
-      const jump = document.querySelector('.catalog-decades a[href="#' + group.id + '"]');
-      if (jump) jump.hidden = group.hidden;
-    }
-    get("catalog-count").textContent = count
-      ? `${count} of ${cards.length} model and revision records`
-      : "No model records match. Try fewer filters.";
-  };
-  form.addEventListener("input", update);
-  form.addEventListener("change", update);
-  form.addEventListener("reset", () => requestAnimationFrame(update));
-  form.addEventListener("submit", (event) => event.preventDefault());
-  form.hidden = false;
-  update();
-})();
-
-(() => {
-  "use strict";
-  const form = document.getElementById("model-build-picker");
-  if (!form) return;
-  const control = document.getElementById("model-installed-os");
-  const result = document.getElementById("model-build-result");
-  const choices = new Map([...document.querySelectorAll("[data-build-choice]")].map((row) =>
-    [row.dataset.buildChoice, row.querySelector("[data-build-result]")]));
-  const show = () => {
-    result.replaceChildren();
-    if (!control.value) return;
-    if (control.value === "server") {
-      result.textContent = "No automatic build is suggested for historical Mac OS X Server. The Download Guide covers desktop profiles; their launch under Server has not been established here.";
-      return;
-    }
-    if (!choices.has(control.value)) {
-      result.textContent = "No build is suggested without a listed OS. On OS X or macOS choose Apple menu → About This Mac. On Classic Mac OS look for About This Macintosh or About This Computer in the Apple menu.";
-      return;
-    }
-    const option = choices.get(control.value);
-    result.append(document.createTextNode("Build match, not a verified launch "));
-    result.append(option.cloneNode(true));
-  };
-  form.addEventListener("submit", (event) => event.preventDefault());
-  control.addEventListener("change", show);
-  form.hidden = false;
-  show();
 })();

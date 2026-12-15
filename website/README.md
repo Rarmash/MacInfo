@@ -26,6 +26,8 @@ metadata, source-table counts and original screenshot bytes without a network.
 ## Sources and updates
 
 - `README.md`: Testing Matrix, evidence notes, gallery order and captions.
+- `docs/compatibility/matrix.md`: detailed records and sources for observed
+  configurations, separate from the download recommendations.
 - `DOWNLOAD-GUIDE.md`: supported download routes, version/build and tagged
   asset links. The chooser selects the same guide row with the same caveats.
   It does not infer a recommendation for an unpublished OS or infer runtime
@@ -60,39 +62,3 @@ files. For a future approved domain change, configure DNS and the custom
 domain through GitHub Pages, then update the canonical origin using
 `--base-url https://macinfo.rarmash.ru/` in the workflow. Internal navigation
 already uses project-relative URLs. Do not add a CNAME file for now.
-
-## Compatibility Explorer data
-
-Build the site as above, then open `explorer.html`. Each stable model ID
-maps to `model-<id>.html`; changing a display name does not break its link.
-
-- `data/models/*.json`: schema version 1, each file has `schema_version`
-  and a `models` array. Use unique stable lower-case IDs and keep Model
-  Identifiers (e.g. `Mac17,9`) separate from case or regulatory model numbers
-  (e.g. `A2337`). Identifiers may recur for different documented revisions.
-  Use `null` for unverified facts, not an estimate. Include the exact
-  technical specification or archive source; link to facts rather than
-  redistributing a third-party database.
-- `official_os`: shipping or bundled versions, documented minimum and
-  maximum, and newest currently listed (not a final maximum) are separate.
-  The OS filter matches explicit version families. It does not infer a full
-  continuous range, use unofficial patches, or derive runtime status.
-- `data/compatibility/*.json`: separate evidence records with a source,
-  model ID, exact OS, app architecture, version/build, profile, environment
-  and scope. No generic CI or build evidence is promoted to a model.
-  The current inventory imports selected already-documented records only.
-- The card's build picker and its no-JavaScript list use the existing
-  Download Guide's cells for the recorded hardware architecture and the
-  user-selected installed OS. This fallback works even with unknown OS facts.
-  Sourced/observed endpoint examples are displayed separately. An unknown
-  or out-of-guide OS or historical Server release gets no automatic match.
-  Modern is preferred over the experimental Universal ZIP on Apple Silicon
-  when the selected OS matches the Modern profile. Neither is evidence of
-  MacInfo running on that model. When a documented model OS bound is
-  known, inapplicable ranges are hidden or the bound is shown on the choice.
-  Mac OS 8 on 68k requires a 68040-class CPU ([Apple Technical Note TN1102](https://leopard-adc.pepas.com/technotes/tn/tn1102.html)).
-- Initial coverage is selective: early desktop, portable and regional
-  variants; PowerPC board and clock revisions; and many Intel submodels and
-  factory options remain incomplete. Some Apple Silicon identifiers share
-  an Apple launch record without complete SKU-level specifications. Apple
-  often does not publish a clock or exact minimum patch. Lisa is out of scope.

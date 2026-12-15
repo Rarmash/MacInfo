@@ -12,15 +12,13 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
-import explorer
-
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GH = "https://github.com/Rarmash/MacInfo"
 SITE = "https://rarmash.github.io/MacInfo/"
 API = "https://api.github.com/repos/Rarmash/MacInfo/releases?per_page=30"
 PAGES = {"index.html": "Home", "downloads.html": "Downloads",
-         "compatibility.html": "Compatibility", "explorer.html": "Explorer", "gallery.html": "Gallery",
+         "compatibility.html": "Compatibility", "gallery.html": "Gallery",
          "documentation.html": "Documentation", "help-test.html": "Help test",
          "roadmap.html": "Roadmap"}
 MARKS = {"🟢": ("physical", "Physical hardware"), "🟠": ("emulator", "Emulator"),
@@ -99,11 +97,10 @@ def intro(eyebrow, title, copy):
 
 
 def page(filename, body, description, image, base):
-    active = "explorer.html" if filename.startswith("model-") else filename
-    nav = "".join(f'<a href="{url}"{(" aria-current=\"page\"" if url == active else "")}>{label}</a>'
+    nav = "".join(f'<a href="{url}"{(" aria-current=\"page\"" if url == filename else "")}>{label}</a>'
                   for url, label in PAGES.items())
     url = base + ("" if filename == "index.html" else filename)
-    name = "MacInfo • Every generation of Macintosh" if filename == "index.html" else (PAGES.get(filename) or description.removeprefix("MacInfo compatibility evidence and sourced specifications for ").removesuffix(".")) + " • MacInfo"
+    name = "MacInfo • Every generation of Macintosh" if filename == "index.html" else PAGES[filename] + " • MacInfo"
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -214,33 +211,48 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
         + "</optgroup>" for title, ident, data in
         [("Classic", "classic", classic), ("Mac OS X / macOS", "macos", modern)])
     arch_options = "".join(f'<option value="{a}">{label}</option>' for a, label in zip(ARCH, ARCH_DESCRIPTIONS))
-    return f"""{intro("Get MacInfo", "Download MacInfo", "Choose a standalone build for your Mac’s operating system and processor. The universal app is an optional experiment.")}
+    return f"""{intro("Get MacInfo", "Download MacInfo", "Three packages cover the main Macintosh eras. If you’re unsure which to use, check your OS and processor below.")}
 <aside class="notice" id="release-summary" data-guide-tag="{e(tag)}">
   <p class="eyebrow">Latest published release</p>
   <p><strong id="release-version">{e(latest_tag)}</strong> · <span id="release-state">{e(latest_state)}{latest_date_html}</span></p>
   <p><a id="release-link" href="{e(latest_url)}">Full release notes</a></p>
-  <p id="release-snapshot" class="muted" aria-live="polite">The recommended downloads below are from the Download Guide for {e(tag)} (build {e(build)}).</p>
+  <p id="release-snapshot" class="muted" aria-live="polite">The packages below are from the Download Guide for {e(tag)} (build {e(build)}).</p>
 </aside>
-<section class="feature-grid section" aria-label="Featured downloads">
-  <article class="card"><p class="eyebrow">Experiment · {e(tag)}</p><h2>One OS X / macOS app</h2>
-  <p>Five dispatcher architectures, 11 native OS X/macOS profiles. This unsigned package passed static checks; historical Finder and loader support remain unverified. It does not include Classic Mac OS.</p>
-  {btn("Download Universal ZIP", refs["universal"], True)}</article>
-  <article class="card"><p class="eyebrow">Classic · {e(tag)}</p><h2>Transfer disk images</h2>
-  <p>Compact MFS for the original Macintosh generation. Classic Fat HFS for compatible later systems. These are transfer disks, not boot disks.</p>
-  <p class="actions">{btn("Compact MFS", refs["mfs"])}{btn("Classic Fat HFS", refs["hfs"])}</p></article>
+<section class="section" aria-labelledby="main-packages">
+<div class="heading-row"><h2 id="main-packages">Main packages</h2><a href="#choose">Need help choosing?</a></div>
+<div class="feature-grid download-grid">
+  <article class="card"><p class="eyebrow">OS X / macOS · Experimental</p><h3>MacInfo Universal</h3>
+  <p>One unsigned app with five loader architectures and 11 native OS X/macOS builds. Packaging was checked, but historical Finder launch is not confirmed. It does not run on Classic Mac OS.</p>
+  <p class="actions">{btn("Download Universal ZIP", refs["universal"], True)}</p>
+  <p class="muted">For a more predictable starting point, <a href="#choose">choose a standalone build</a>.</p></article>
+  <article class="card"><p class="eyebrow">Classic Mac OS · 68k / PowerPC</p><h3>MacInfo Classic Fat</h3>
+  <p>One Classic application for compatible later 68k and PowerPC Macs. Use the 800 KiB transfer image only on systems that can mount HFS. PowerPC requires compatible CFM.</p>
+  <p class="actions">{btn("Download Classic Fat HFS", refs["hfs"], True)}</p>
+  <p class="muted"><a href="{e(refs["fat"])}">Classic Fat ZIP</a> (MacBinary)</p></article>
+  <article class="card"><p class="eyebrow">Original Macintosh · 68k</p><h3>MacInfo Compact</h3>
+  <p>For early System Software on the Macintosh 128K and 512K. Use the 400 KiB MFS transfer image, or decode the MacBinary archive with both forks intact.</p>
+  <p class="actions">{btn("Download Compact MFS", refs["mfs"], True)}</p>
+  <p class="muted"><a href="{e(refs["compact"])}">Compact ZIP</a> (MacBinary)</p></article>
+</div>
+<p class="muted">The disk images are transfer disks, not boot disks. <a href="#install">Installation and checksums</a> · <a href="compatibility.html">Compatibility evidence</a></p>
 </section>
 <section class="section" id="choose"><h2>Choose a build</h2>
-<p>Find the exact OS in About This Mac or About This Macintosh. Use the architecture of the actual Mac, not the result from a translated process. The tables describe build targets, not verified support.</p>
+<p>Find the exact OS in About This Mac or About This Macintosh. Use the Mac’s processor architecture, not the architecture of a translated process. A build match does not mean MacInfo was tested on your Mac.</p>
 <form id="build-chooser" class="chooser" hidden>
 <label>Operating system / hardware<select id="choose-os" required><option value="">Choose an OS or range</option>{options}</select></label>
 <label>Processor architecture<select id="choose-arch" required><option value="">Choose an architecture</option>{arch_options}</select></label>
 <button class="button primary" type="submit">Find build</button>
 <p id="choose-result" class="chooser-result" aria-live="polite"></p>
 </form>
+<p><a href="{repo_url("DOWNLOAD-GUIDE.md")}">Read the complete Download Guide</a> · <a href="compatibility.html">Check the evidence</a></p>
+</section>
+<section class="section" id="advanced-downloads"><h2>Advanced Downloads</h2>
+<p>Find all 15 standalone profiles by OS and architecture. Use this list if you need a specific build or the Universal package does not launch.</p>
+<details><summary>Show standalone profiles</summary>
 {download_table("System Software and Classic Mac OS", "classic", classic, refs)}
 {download_table("Mac OS X, OS X and macOS", "macos", modern, refs)}
 <p class="muted">{inline(section(guide, "3. Mac OS X and macOS").split("**32-bit Intel fallback:**", 1)[1].split("Examples:", 1)[0].strip(), refs)}</p>
-<p><a href="{repo_url("DOWNLOAD-GUIDE.md")}">Read the complete Download Guide</a> · <a href="compatibility.html">Check the evidence</a></p>
+</details>
 </section>
 <section class="section feature-grid" id="install">
  <article class="card"><h2>Install &amp; transfer</h2><p>On OS X/macOS, extract the ZIP without losing app permissions and open the app in Finder. For Classic, mount a transfer image as a second disk after booting, or decode the MacBinary archive with both forks and Finder metadata intact.</p>
@@ -280,7 +292,7 @@ def render_matrix(readme):
     notes = "".join("<li>" + inline(" ".join(part.split())) + "</li>" for part in caveats.removeprefix("- ").split("\n- "))
     cols = "".join(f'<th scope="col" data-matrix-arch="{a}"><abbr title="{e(label)}">{e(a)}</abbr></th>' for a, label in zip(ARCH, ARCH_DESCRIPTIONS))
     return f"""{intro("Target vs. evidence", "Compatibility", "See what was built, what actually launched, and what still needs testing. A supported build target is not a runtime guarantee.")}
-<p><a href="{repo_url("docs/compatibility/matrix.md")}">Detailed Compatibility Matrix</a> · <a href="explorer.html">Find your Macintosh in the Explorer</a></p>
+<p><a href="{repo_url("docs/compatibility/matrix.md")}">Detailed Compatibility Matrix</a></p>
 <ul class="legend" aria-label="Evidence legend">{legend}</ul>
 <p>{inline("Columns describe the " + " ".join(preamble.split()))}</p>
 <form id="matrix-filters" class="chooser" hidden>
@@ -395,8 +407,9 @@ def help_test():
     require((ROOT / ".github/ISSUE_TEMPLATE/hardware-test.yml").is_file(), "Hardware report form not found")
     return intro("Community testing", "Help test MacInfo", "Have a physical Macintosh? A short report helps separate what can be built from what actually works on real hardware.") + f"""
 <section class="callout"><div><h2>Hardware Compatibility Report</h2><p>We welcome successful and unsuccessful results. If the app does not open, skip the in-app checks.</p></div>{btn("Open the report form", form, True)}</section>
-<section class="section feature-grid"><article class="card"><h2>What to check</h2><ol class="notes"><li>Pick a build using the <a href="downloads.html">Download Guide</a>.</li><li>Try opening MacInfo from Finder. Note the OS and MacInfo version and profile.</li><li>If it opens, compare a few readings, try refresh and export, then note what happened.</li></ol></article>
-<article class="card"><h2>Keep it public-safe</h2><p>Share the model, not the serial number. Screenshots are optional. Remove account names, private paths, device IDs and other personal data before posting, and do not attach ROMs or system disks.</p></article></section>"""
+<section class="section feature-grid"><article class="card"><h2>What to check</h2><ol class="notes"><li>Pick a build on the <a href="downloads.html">Downloads page</a>.</li><li>Try opening MacInfo from Finder. Note the OS and MacInfo version and profile.</li><li>If it opens, compare a few readings, try refresh and export, then note what happened.</li></ol></article>
+<article class="card"><h2>Keep it public-safe</h2><p>Share the model, not the serial number. Screenshots are optional. Remove account names, private paths, device IDs and other personal data before posting, and do not attach ROMs or system disks.</p></article></section>
+<p>Have a setup question or want to share your experience? Visit <a href="{GH}/discussions">GitHub Discussions</a>.</p>"""
 
 
 def roadmap(refs):
@@ -461,7 +474,6 @@ def main():
         "help-test.html": (help_test(), "Help test MacInfo on physical Macintosh hardware and share a compatibility report."),
         "roadmap.html": (roadmap(refs), "Follow MacInfo’s development from modern macOS through Classic and toward version 1.0."),
     }
-    content.update(explorer.pages(refs, classic, modern))
     out.mkdir(parents=True, exist_ok=True)
     shutil.copytree(HERE / "static", out / "assets")
     (out / "screenshots").mkdir()

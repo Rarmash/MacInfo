@@ -15,8 +15,7 @@
 - **[Latest Public Preview](https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2)**: MacInfo 0.7.2 (build 26), an experimental pre-release.
 - **[Download Guide](DOWNLOAD-GUIDE.md)**: choose the right file for your operating system and processor.
 - **[Compatibility Matrix](docs/compatibility/matrix.md)**: see what was built, what ran, and what remains untested.
-- **[Compatibility Explorer sources](website/data)**: browse model records and the evidence behind the next site preview.
-- **[Contributing](CONTRIBUTING.md)**: report a bug, correct model data, or share a hardware test.
+- **[Contributing](CONTRIBUTING.md)**: report a bug, improve the documentation, or share a hardware test.
 
 MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.7.2 (build 26) has three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
