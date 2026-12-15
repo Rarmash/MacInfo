@@ -28,16 +28,17 @@ static void number(EarlySnapshot *s, const char *label, uint32_t n)
 static void add_version(EarlySnapshot *s, int16_t rom)
 {
     uint16_t bcd = early_system_version(rom, LMGetSysVersion());
-    char out[] = { '0' + (bcd >> 8), '.', '0' + ((bcd >> 4) & 15),
-                   '.', '0' + (bcd & 15), 0 };
-    early_add(s, "System version", bcd ? Available : Unavailable, 0, out);
+    char out[6];
+    early_version_text(out, bcd);
+    early_add(s, "Reported System version", bcd ? Available : Unavailable, 0, out);
 }
 
 static void read_volume(EarlySnapshot *s)
 {
     /* The early screen intentionally describes the first mounted logical
        volume, not the physical device or the filesystem type. */
-    unsigned char name[256] = {0};
+    unsigned char name[256];
+    name[0] = 0;
     char value[EarlyTextSize];
     ParamBlockRec pb = {0};
     pb.volumeParam.ioNamePtr = name;

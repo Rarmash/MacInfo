@@ -14,6 +14,7 @@ typedef struct { unsigned count; EarlyReading rows[EarlyRows]; } EarlySnapshot;
 typedef struct { char *bytes; size_t length, capacity; int truncated; } EarlyReport;
 
 uint16_t early_system_version(int16_t rom, uint16_t bcd);
+void early_version_text(char out[6], uint16_t bcd);
 int early_address24(uint32_t raw, uint32_t *address);
 int early_volume_bytes(uint16_t blocks, uint16_t free_blocks, uint32_t block_size,
                        uint32_t *total, uint32_t *free_bytes);

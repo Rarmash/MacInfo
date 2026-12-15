@@ -13,6 +13,16 @@ static int put(const char *bytes, size_t n)
 
 int main(void)
 {
+    assert(early_system_version(-1, 0x0085) == 0x0085);
+    assert(early_system_version(-1, 0x0097) == 0x0097);
+    assert(!early_system_version(-1, 0x0070) && !early_system_version(-1, 0x009f));
+    char version[6];
+    early_version_text(version, 0x0097);
+    assert(!strcmp(version, "0.97"));
+    early_version_text(version, 0x0110);
+    assert(!strcmp(version, "1.1"));
+    early_version_text(version, 0x0211);
+    assert(!strcmp(version, "2.1.1"));
     assert(early_system_version(-1, 0x0100) == 0x0100);
     assert(early_system_version(-1, 0x0110) == 0x0110);
     assert(early_system_version(-1, 0x0200) == 0x0200);

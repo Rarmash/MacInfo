@@ -4,8 +4,26 @@
    supplies SysVersion separately; zero or malformed BCD means unknown. */
 uint16_t early_system_version(int16_t rom, uint16_t bcd)
 {
-    return rom < 0 && bcd >= 0x0100 && bcd < 0x0300 &&
+    if (rom >= 0) return 0;
+    if (bcd == 0x0085 || bcd == 0x0097) return bcd;
+    return bcd >= 0x0100 && bcd < 0x0300 &&
            (bcd & 15u) <= 9 && ((bcd >> 4) & 15u) <= 9 ? bcd : 0;
+}
+
+void early_version_text(char out[6], uint16_t bcd)
+{
+    out[0] = '0' + (bcd >> 8);
+    out[1] = '.';
+    out[2] = '0' + ((bcd >> 4) & 15);
+    if (bcd < 0x0100) {
+        /* The two documented pre-1 System file versions are .85 and .97. */
+        out[3] = '0' + (bcd & 15);
+        out[4] = 0;
+    } else if (bcd & 15) {
+        out[3] = '.';
+        out[4] = '0' + (bcd & 15);
+        out[5] = 0;
+    } else out[3] = 0;
 }
 
 int early_address24(uint32_t raw, uint32_t *address)
