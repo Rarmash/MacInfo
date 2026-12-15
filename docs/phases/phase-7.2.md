@@ -213,3 +213,18 @@ launch, GUI if exposed, and signing. They do not provide Leopard,
 Tiger, 32-bit Intel or native PowerPC. Do not copy SDKs or old OS media
 into Actions to simulate a historical runtime result. See the Phase 8
 backlog for historical settings not executed in this phase.
+
+### Additional real payload builds
+
+The Tiger i386 bundle is the compiled four-source Objective-C product,
+with the original Xcode 2.5 10.4u headers, CRT and runtime support.
+Its bundle records a 10.4.4 minimum; the portable linker normalized the
+binary minimum to 10.4.0. This platform is not declared runtime-verified.
+The checked-in Tiger build recipe now looks up the original SDK's
+`i686-apple-darwin8/4.0.1/libgcc_static.a` rather than the Leopard path.
+
+The same real product sources were cross-linked separately for Leopard
+i386 and x86_64 from the 10.5 SDK and correct CRT. The portable i386
+link requires the original SDK static GCC helper archive for
+`__udivdi3`; the x86_64 product does not. This checks native payloads,
+not just the dispatcher or diagnostic applications.
