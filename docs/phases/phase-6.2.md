@@ -23,7 +23,10 @@ not an unpinned `latest` tag. The upstream OCI release index digest is
 The verified Linux toolchain layer digest is
 `sha256:82902ee45540342b020bd230e70dd82869659b315c83648ad214fc7f004d9e0d`.
 The three native tools replace their Ubuntu-linked counterparts in a
-separate test toolchain prefix. The source and cache remain unchanged.
+separate test toolchain prefix for the initial validation. The final review
+rebuilt twice from separate checkouts using the pinned OCI tools directly
+with their verified Ubuntu runtime libraries. The source and cache
+remain unchanged.
 
 ## Historical and API basis
 
@@ -47,7 +50,9 @@ one bounded section, not all seven in a retained snapshot. Report export
 resamples sections separately; an allocation failure before ZeroScrap
 does not erase the existing scrap. Failure after ZeroScrap may still
 leave it empty. Historical desk accessories, window redraw, report
-clipboard and Quit behavior require guest tests.
+clipboard and Quit behavior require guest tests. MacInfo-only report
+commands do not replace the Clipboard while a desk accessory is frontmost;
+standard Copy continues to route to the Desk Manager.
 
 Reported System version (including known .85 and .97 builds), ROM family, 68000 designation, 24-bit addressing,
 QuickDraw bounds/depth and application free heap are separate readings.
@@ -83,19 +88,19 @@ the original ROM dispatcher.
 | Release measure | 0.6.1 Classic 68k | 0.6.2 Classic Early 68k |
 | --- | ---: | ---: |
 | CODE 0 | 24 B | 24 B |
-| CODE 1 | 18,187 B | 6,293 B |
-| Initialized data contained in CODE 1 | 2,596 B | 1,096 B |
+| CODE 1 | 18,187 B | 6,325 B |
+| Initialized data contained in CODE 1 | 2,596 B | 1,112 B |
 | Linked BSS | 16,140 B | 216 B |
 | Snapshot structure, target ABI | 15,116 B | 268 B |
 | Stack frames (main / collect) | 382 / 488 B | 328 / 74 B |
 | Report buffer requested by app | Exact text length + 1 | At most one 1,536 B scratch allocation |
-| MacBinary resource / data fork | 20,282 / 0 B | 7,538 / 0 B |
-| MacBinary, normalized | 20,480 B | 7,680 B |
-| ZIP | 12,608 B | 6,304 B |
+| MacBinary resource / data fork | 20,282 / 0 B | 7,570 / 0 B |
+| MacBinary, normalized | 20,480 B | 7,808 B |
+| ZIP | 12,608 B | 6,315 B |
 | Transfer disk | 819,200 B HFS | 409,600 B MFS |
 | Declared SIZE preferred / minimum | 1 MiB / 1 MiB | 64 / 48 KiB (estimates only) |
 
-CODE 1 is 65.4% smaller, BSS 98.7% smaller and the snapshot 98.2%
+CODE 1 is 65.2% smaller, BSS 98.7% smaller and the snapshot 98.2%
 smaller. The early volume reader's own stack frame is 424 B; the menu
 dispatcher (including export) is 368 B, and the relocator 80 B. These are
 GCC frame estimates, not the combined stack high-water mark. Loaded
@@ -122,9 +127,9 @@ See [the transfer guide](../compatibility/early-mfs.md).
 
 | Product artifact | SHA-256 |
 | --- | --- |
-| ZIP | `ec788d9c19e1240924e1e198893e658ce720bf61f7dd647cb6ad7d42f9fe30f1` |
-| MacBinary | `c799e3fb76cf622fb2033a0307123561d7599e28530f38c17142615d130f3e2b` |
-| 400 KiB MFS | `2aef44916d6eb72f5bc75280370a2114876720f406f0b86cb70f2c8af3338abd` |
+| ZIP | `e0f30584c3908321d32ec0eda8cca39094d0cf46ac8197bfd5c65a1023799c0b` |
+| MacBinary | `e0427355da1c237cc3efab9fade508163ba788f0f45e47ef64466e286aed305c` |
+| 400 KiB MFS | `a764ffd373d2cc1b310106d4105dd6f1f3bd65a0d1e3d7b05093fd05ac63dd05` |
 
 ## Synthetic execution
 
@@ -203,9 +208,11 @@ suite, eight MFS tests, three early probes, twelve existing 68k probes,
 seven PPC probes and six negative Fat cases passed. The existing
 68k/PPC/Fat HFS disks round-tripped both forks via hfsutils. The existing
 68k CODE 1 and BSS sizes matched 0.6.1; the PPC code size remained 36,342
-bytes. Modern, Big Sur and Legacy Intel were not built on Linux; pending
-macOS CI must use the existing free workflows. Do not equate any previous
-green workflow run with evidence for this branch.
+bytes. On the final review candidate, early Release and Debug, Fat Release
+(including both thin builds), and the thin 68k/PPC probe suites passed
+again. Modern, Big Sur and Legacy Intel are checked separately in the
+existing free macOS workflows; use the results for the current PR head,
+not an earlier green SHA.
 
 ## Review and next gate
 
