@@ -15,9 +15,9 @@ MacInfo is a native read-only hardware and operating system inspector for Macint
 
 ## Screenshots
 
-Real MacInfo 0.7.2 (build 26) sessions captured in Mini vMac, not photographs
-or tests on physical Macintosh hardware. The PNGs are the original 512 × 342
-guest frames.
+MacInfo 0.7.2 (build 26), from the original Macintosh to Apple Silicon.
+The Classic and Compact sessions ran in Mini vMac, not on physical
+Macintosh hardware. Each configuration shows Overview first.
 
 ### Classic Mac OS
 
@@ -40,14 +40,54 @@ Overview from the 68k slice of Classic Fat. This is not a PowerPC run.
 
 ![MacInfo Classic Fat Overview on an emulated Macintosh Plus with System 7.0.1](docs/screenshots/macintosh-plus-system-7-0-1-fat-overview.png)
 
-**Macintosh Plus · System 7.0.1 (Disk Tools) · Motorola 68000 (68k) · Classic Fat (68k slice) · Mini vMac**
+<details>
+<summary>Classic Fat: Memory</summary>
 
-The Memory section on the same guest shows 4 MiB of RAM and 24-bit addressing.
+Macintosh Plus · System 7.0.1 (Disk Tools) · Motorola 68000 (68k) · Classic Fat (68k slice) · Mini vMac. The Memory section shows 4 MiB of RAM and 24-bit addressing.
 
 ![MacInfo Classic Fat Memory section showing 4 MiB and 24-bit addressing](docs/screenshots/macintosh-plus-system-7-0-1-fat-memory.png)
 
-<!-- Add separate Legacy AppKit and Modern SwiftUI subsections here once
-     verified screenshots are available. Label the actual OS and environment. -->
+</details>
+
+### Legacy AppKit
+
+**MacBook Pro (14-inch, Apple M5 Pro) · macOS 27.2.1 · Legacy Intel (x86-64) via Rosetta 2 on ARM64**
+
+This is the Intel AppKit build running on Apple Silicon, not a capture on historical Intel hardware or an older macOS release.
+
+![MacInfo Legacy AppKit Overview on macOS 27.2.1](docs/screenshots/legacy-overview.png)
+
+<details>
+<summary>Legacy AppKit: Processor and Memory</summary>
+
+**Processor:** The app reports an ARM64 host, an x86-64 process, and Rosetta.
+
+![MacInfo Legacy AppKit Processor section showing Rosetta translation](docs/screenshots/legacy-processor.png)
+
+**Memory:** Physical RAM and current usage.
+
+![MacInfo Legacy AppKit Memory section](docs/screenshots/legacy-memory.png)
+
+</details>
+
+### Modern SwiftUI
+
+**MacBook Pro (14-inch, Apple M5 Pro) · macOS 27.2.1 · Modern SwiftUI (native ARM64)**
+
+![MacInfo Modern SwiftUI Overview on an Apple Silicon MacBook Pro](docs/screenshots/modern-overview.png)
+
+<details>
+<summary>Modern SwiftUI: Processor and Memory</summary>
+
+**Processor:** Native ARM64 execution and CPU core tiers.
+
+![MacInfo Modern SwiftUI Processor section showing native ARM64 execution](docs/screenshots/modern-processor.png)
+
+**Memory:** Unified memory and current usage.
+
+![MacInfo Modern SwiftUI Memory section showing unified memory](docs/screenshots/modern-memory.png)
+
+</details>
 
 ## Build
 
