@@ -1,0 +1,89 @@
+name: Hardware Compatibility Report
+description: Share how MacInfo runs on a physical Macintosh, whether it launches or not.
+title: "[Hardware] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for testing on physical Macintosh hardware. Successful and unsuccessful launches are equally useful. If MacInfo did not open, skip the in-app checks. Please submit one report per hardware and OS combination.
+
+        GitHub issues are public. Do not include serial numbers, hardware UUIDs, account names, private paths, or other personal information in text or images. Do not attach ROMs or system disk images.
+
+  - type: input
+    id: macintosh-model
+    attributes:
+      label: Macintosh model
+      description: Include the model identifier if known. Do not include the serial number.
+      placeholder: "e.g. Macintosh Plus or Power Mac G5 (PowerMac7,3)"
+    validations:
+      required: true
+
+  - type: input
+    id: processor-architecture
+    attributes:
+      label: Processor and architecture
+      description: Include the CPU model and architecture if known. If you used Rosetta, mention it here.
+      placeholder: "e.g. Motorola 68000 (68k), PowerPC 970 (PPC64), or Apple M1 (ARM64)"
+
+  - type: input
+    id: memory
+    attributes:
+      label: Installed RAM
+      placeholder: "e.g. 1 MB"
+
+  - type: input
+    id: operating-system
+    attributes:
+      label: Exact operating system version
+      description: Include the OS build number if known. On early systems, include the Finder version if known.
+      placeholder: "e.g. System 6.0.8 or Mac OS X 10.5.8 (9L31a)"
+    validations:
+      required: true
+
+  - type: input
+    id: macinfo-version-profile
+    attributes:
+      label: MacInfo version and profile
+      description: Include the build number and profile if known. The downloaded archive name is also useful, especially if MacInfo did not open.
+      placeholder: "e.g. 0.7.2 (build 26), classic-68k, or the exact archive name"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: launch-result
+    attributes:
+      label: Launch result
+      options:
+        - Opened and usable
+        - Opened with problems
+        - Did not open
+        - Could not attempt launch
+    validations:
+      required: true
+
+  - type: textarea
+    id: system-information
+    attributes:
+      label: Accuracy of system information
+      description: Which values did you verify, and how? Note any incorrect or missing values. Leave blank if you could not check.
+
+  - type: textarea
+    id: refresh-export
+    attributes:
+      label: Data refresh and report export
+      description: Describe each feature separately if tested. Note how you exported the report (for example, copying it to the clipboard) and whether the result was correct.
+
+  - type: textarea
+    id: errors-notes
+    attributes:
+      label: Errors and other notes
+      description: If something went wrong, describe what you did, what happened, and any error message. If you could not attempt launch, say what stopped you.
+
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Remove any serial numbers, names, private paths, or other personal information before attaching images.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp"

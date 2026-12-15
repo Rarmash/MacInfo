@@ -176,6 +176,12 @@ for that patch, not for the entire row.
 
 </details>
 
+## Help test MacInfo
+
+Have a Macintosh you can test on? Reports from physical hardware are welcome, especially from older 68k, PowerPC, and Intel Macs. Use the [Download Guide](DOWNLOAD-GUIDE.md) to pick a build, then share what happened in a [Hardware Compatibility Report](https://github.com/Rarmash/MacInfo/issues/new?template=hardware-test.yml).
+
+A failed launch is useful too. If MacInfo opens, check a few system values, refresh the data, and try exporting a report if those options are available. Screenshots are optional. Please leave serial numbers and other personal information out of public reports.
+
 ## Build
 
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
