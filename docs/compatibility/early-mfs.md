@@ -34,9 +34,16 @@ The host fixtures use synthetic, non-executable resources. An independent
 read the fixture's file type, creator, and both forks byte-for-byte; the
 reader is not a build dependency.
 
-This evidence does not establish that System 1 Finder mounts the image,
-displays the icon, or launches the product. Record these separately with
-an authorized ROM and System/Finder image.
+Mini vMac tests with original ROMs and System/Finder disks mounted this
+image and launched MacInfo on the [Phase 6.2 test configurations](../phases/phase-6.2.md#historical-emulation).
+On System 1.0, insert the transfer image after Finder appears. Physical
+floppy transfer and launch are not verified.
+
+On System 1.0 and 1.1, Finder may discard a long Clipboard export on
+Quit when MacInfo was launched directly from the separate transfer
+disk. For these systems, run MacInfo from a writable working copy of
+the startup disk if you need to move the summary to another
+application. Do not overwrite your original system media.
 
 Format references:
 [Apple, Inside Macintosh Vol. IV, File Manager, pp. IV-160+](https://vintageapple.org/inside_o/pdf/Inside_Macintosh_Volume_IV_1986.pdf#page=171)

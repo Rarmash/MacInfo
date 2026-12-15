@@ -3,15 +3,14 @@
 MacInfo 0.6.2 (build 22) introduces a separate `classic-early-68k`
 candidate inside the shared C/Toolbox implementation. It targets the
 original 64 KiB ROM and 68000, not the later 128 KiB ROM introduced on
-the Plus and 512Ke. This is not a claim that System 1.0 has launched.
+the Plus and 512Ke. Finder launch and interactive checks are recorded below.
 The existing thin 68k, PPC and Fat builds remain separate profiles.
 
 ## Toolchain and environment
 
 Build and validation ran on a separate Debian 13.7 x86-64 cloud host
 (Linux 6.18.64), using CMake 3.31.6, GNU Make 4.4.1, host GCC 14.2.0,
-Ruby 3.3.8, Python 3.12.16 and Boost 1.83. No owner Mac, proprietary
-Apple SDK, Codex or Work job was used, and no paid runners were requested.
+Ruby 3.3.8, Python 3.12.16 and Boost 1.83.
 Retro68 source was pinned to `64893d42abe4d4b0ea0285786616a12d38d62843`
 and Multiversal to `c834df79f5c1174b52b9133f1d88a57bcd6ff299`.
 The native build produced pinned Rez, Elf2Mac and MakePEF (RezUnitTests
@@ -49,8 +48,7 @@ SysEnvirons, WaitNextEvent, the Process Manager or HFS. The window draws
 one bounded section, not all seven in a retained snapshot. Report export
 resamples sections separately; an allocation failure before ZeroScrap
 does not erase the existing scrap. Failure after ZeroScrap may still
-leave it empty. Historical desk accessories, window redraw, report
-clipboard and Quit behavior require guest tests. MacInfo-only report
+leave it empty. Guest results for redraw, report Clipboard handling and Quit are recorded below. MacInfo-only report
 commands do not replace the Clipboard while a desk accessory is frontmost;
 standard Copy continues to route to the Desk Manager.
 
@@ -104,10 +102,10 @@ CODE 1 is 65.2% smaller, BSS 98.7% smaller and the snapshot 98.2%
 smaller. The early volume reader's own stack frame is 424 B; the menu
 dispatcher (including export) is 368 B, and the relocator 80 B. These are
 GCC frame estimates, not the combined stack high-water mark. Loaded
-resource handles, Toolbox stack, application/system heap peak, Finder
-and screen memory, and fragmentation are not measured. The new
+resource handles, Toolbox stack, system heap peak, Finder and screen
+memory, and fragmentation are not measured by this static sizing. The
 SIZE entries are a later MultiFinder hint, not a way to shrink the
-original Finder's application zone or evidence of a 128K launch.
+original Finder's application zone.
 
 ## MFS transfer
 
@@ -149,54 +147,72 @@ python3 experiments/classic-early-68k/executor_smoke.py   /path/to/executor-head
 Executor implements its own Toolbox/system and reports a later ROM
 value; it does not boot an Apple ROM, System or Finder. It does not
 exercise the original-ROM branch, original disk mount, tight memory,
-menu/scrap interaction or clean quit in an actual guest. Mini vMac 36.04
-128K and Plus builds were obtained, and an original-ROM 512 KiB
-configuration was built on Linux. No historical boot or hardware
-verification was run.
+menu/scrap interaction or clean quit in an actual guest.
 
-## Runtime inputs and sequence
+## Historical emulation
 
-No Apple ROM or System/Finder disk was downloaded. The following are
-requested inputs for a future offline guest, not a distribution list.
-Use a lawful dump of the matching ROM and a lawful image from the
-corresponding boot disk. Keep them outside Git, releases and reports.
-Prefer a raw 409,600-byte MFS boot disk for original systems (or a
-Disk Copy 4.2 image of the same original disk); retain the original
-file as a private read-only source and boot a working copy.
+Mini vMac 36.04 booted original Apple ROMs and System/Finder disks in
+an isolated environment. The original 128K and 512K tests used the
+64 KiB ROM revision 28BA61CE; the 512Ke and Plus tests used the 128 KiB
+Plus ROM revision 4D1F8172. The 512K used the original-ROM machine
+variation with 512 KiB RAM; it was not emulated as a 512Ke. The Plus
+used 1 MiB. The [Gryphel ROM reference](https://www.gryphel.com/c/minivmac/extras/fdisasm/c/roms.html)
+lists the revisions. The second original ROM (28BA4E50) was not tested.
 
-| Gate | Machine and ROM | System/Finder media |
-| --- | --- | --- |
-| Regression control | Plus/68000, 1 MiB, 128 KiB Plus ROM (`vMac.ROM`) | System 6.0.8 / Finder 6.1.8 on Plus-compatible media |
-| Previous floor | Plus or 512Ke, 128 KiB ROM | System 3.0 / Finder 5.1 |
-| First original-ROM guest | 512K/68000, 512 KiB, 64 KiB `Mac128K.ROM` | System 1.1 / Finder 1.1g (e.g. original System Disk 690-5003-C/D), then System 2.0 / Finder 4.1 on original MFS media |
-| Tight-memory check | Macintosh 128K, 128 KiB, same ROM generation | Same System 1.1 and 2.0 MFS pairs, then the original 690-5003A System Disk: System 1.0 / Finder 1.0 |
+Each row used the compact product on the exact 400 KiB MFS transfer
+image hashed above. All eight runs mounted the disk, opened MacInfo
+from Finder, displayed all seven sections and About, refreshed,
+produced the exact selected value and both summaries as TEXT scrap,
+repeated the exports, and returned to Finder after copying a short value. On System 1.0, insert the
+MFS transfer disk after Finder appears.
 
-Disk pairings are from [catalogued original disks and Apple manuals](https://www.earlymacintosh.org/index.html)
-and the [original Apple Macintosh owner's guide](https://lastin.dti.supsi.ch/VET/sys/Apple/MAC-128K/Macintosh_Manual_1984.pdf).
-Do not conflate System 1.1 / Finder 1.1g with System 2.0. Do not equate
-an HFS-equipped 512Ke with the original 512K. A separate System 2.1 /
-Finder 5.0 result would require identifying the exact boot disk and
-applicable hardware; it is not inferred from a System 2.0 result.
+| Mini vMac model | RAM | System release | Lowest observed free application heap |
+| --- | ---: | --- | ---: |
+| Macintosh 128K | 128 KiB | 1.0 | 502 B |
+| Macintosh 128K | 128 KiB | 1.1 | 490 B |
+| Macintosh 128K | 128 KiB | 2.0 | 466 B |
+| Macintosh 512K | 512 KiB | 1.1 | 490 B |
+| Macintosh 512K | 512 KiB | 2.0 | 466 B |
+| Macintosh 512Ke | 512 KiB | 3.2 | 2,400 B |
+| Macintosh Plus | 1 MiB | 3.0 | 2,400 B |
+| Macintosh Plus | 1 MiB | 6.0.8 | 1,008 B |
 
-[Gryphel Mini vMac 36.04](https://www.gryphel.com/c/minivmac/download.html)
-offers separate Plus and 128K Linux x86-64 binaries. For original 512K,
-build stable source with `gcc setup/tool.c -o setup_t`, then
-`./setup_t -t lx64 -m 128K -mem 512K > setup.sh; sh setup.sh; make`.
-This sets 512 KiB RAM while retaining the original-ROM machine variation.
-The [recognized original ROM revisions](https://www.gryphel.com/c/minivmac/extras/fdisasm/c/roms.html)
-have checksums 28BA61CE and 28BA4E50. Checksums identify dumps, not
-redistribution permission. Mini vMac patches the disk driver; emulator
-launch would be separate evidence from real floppy and hardware tests.
+The RAM values describe the configurations, not what the inspector
+reports. Free bytes are sampled from the guest application zone's
+`zcbFree` during the interaction loop. They are not a worst-case heap
+or stack watermark, a measure of contiguous free space, or a measure
+of total memory use. Separate two-minute runs on the 128K with Systems
+1.0, 1.1 and 2.0 each cycled through the sections and generated 48
+summaries before exiting; all three retained a responsive UI. Mini vMac emulates the disk controller and patches
+the disk driver; this does not certify physical floppy media or hardware.
 
-For each run, record the emulator/model, RAM, addressing, ROM checksum,
-System and Finder versions, and SHA-256 of the MacBinary or transfer
-image. Boot the matching System disk first, then mount the transfer disk
-and try the smallest startup probe before the full inspector. Record
-Finder icon/launch, draw and activation events, menu and keyboard
-navigation, Refresh, values, Copy Value, both TEXT reports, Quit and
-relaunch. Record startup and peak heap on both RAM sizes, and exercise an
-allocation refusal while preserving prior scrap where possible. Capture
-only the project window and non-sensitive evidence.
+### Clipboard handoff on System 1.x
+
+On System 1.0 and 1.1, the TEXT payload is correct while MacInfo is
+open, but when launched from the separate MFS transfer disk, Finder
+can report insufficient disk room on Quit and show an empty Clipboard
+after a long export. The tested disks had free space. Finder's Show
+Clipboard displayed the diagnostic report after Quit on the five
+System 2.0 and later configurations. On the 128K, both long exports
+were retained on Systems 1.0 and 1.1 when MacInfo was launched from a
+writable working copy of the startup disk. This is a verified
+workaround, not a fix for the separate-disk path.
+
+Launched the previous v0.6.1 and current standard thin 68k builds from
+Finder on the 512Ke / 3.2 and Plus / 3.0 and 6.0.8. The comparisons
+cover launch, Overview and Quit, not a full functional pass of the
+standard UI on those systems. On the official 6.0.8 disk, the Toolbox
+reported 6.0.7. The thin 68k profile now corrects this only when the boot
+System file's own `vers` resource identifies the 6.0.8 final release.
+Overview showed 6.0.8 on retest, and pixel comparisons of the 3.0 and
+3.2 Overview screens were unchanged. A private 6.0.8 control image with
+a deliberately nonmatching resource retained the 6.0.7 fallback; this
+is a fallback test, not a test of a System 6.0.7 boot. The guarded correction increases thin CODE 1 by 193 B; BSS
+and the compact and PPC profiles are unchanged.
+
+The compact profile treats low-memory
+version values that cannot establish the exact System release as
+unavailable.
 
 ## Regression scope
 
@@ -207,27 +223,17 @@ and Fat (both Classic thin components built and verified). The 68k compatibility
 suite, eight MFS tests, three early probes, twelve existing 68k probes,
 seven PPC probes and six negative Fat cases passed. The existing
 68k/PPC/Fat HFS disks round-tripped both forks via hfsutils. The existing
-68k CODE 1 and BSS sizes matched 0.6.1; the PPC code size remained 36,342
+68k BSS size matched 0.6.1; the PPC code size remained 36,342
 bytes. On the final review candidate, early Release and Debug, Fat Release
 (including both thin builds), and the thin 68k/PPC probe suites passed
 again. Modern, Big Sur and Legacy Intel are checked separately in the
 existing free macOS workflows; use the results for the current PR head,
 not an earlier green SHA.
 
-## Review and next gate
+## Review and limits
 
-`phase-6.2` is based on `v0.6.1`; no merge, tag or release is part of
-this phase. The draft candidate's local commits use the project owner's
-confirmed Git author identity with an explicit actual committer for the
-automated work. They are unsigned, not GitHub Verified. Astra led the
-original ROM, startup, compact inspector and cross-toolchain work;
-Atlas integrated and independently checked transport, regression and
-synthetic execution.
-
-The first priority before treating this candidate as compatible is an
-authorized original-ROM boot, 512K before 128K, with Finder mount,
-entry, redraw, reports and a memory high-water measurement. If the
-128K fails, capture the failing gate rather than lower the published
-floor speculatively. For any later phase, defer feature expansion
-until that evidence and previous-floor historical regression exist.
+`phase-6.2` is based on `v0.6.1`. The table records the tested
+configurations, not a compatibility guarantee for every minor release,
+ROM revision or machine. Extended runs, other configurations and
+physical-hardware validation are part of the [Phase 8 release matrix](../../ROADMAP.md#phase-8--macinfo-10-release-validation).
 No work on Phase 6.3 has been started.
