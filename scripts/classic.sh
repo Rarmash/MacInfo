@@ -109,6 +109,7 @@ case "$operation" in
             audit_68k "$output/probes/OriginalEntry.$executable_extension"
             audit_68k "$output/probes/OriginalWindow.$executable_extension"
             audit_68k "$output/probes/OriginalAllocationFailure.$executable_extension" --failure
+            python3 "$probes/test_verify.py" "$output/probes/OriginalEntry.bin" "$output/probes/OriginalEntry.$executable_extension"
             for probe in $probe_names; do
                 python3 "$classic/mfs.py" build "$output/probes/$probe.bin" "$output/probes/$probe-400k.dsk" --probe
             done

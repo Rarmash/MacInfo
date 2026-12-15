@@ -1,5 +1,6 @@
 # Build an app-local relocator from the pinned GPL/GCC-exception upstream
 # source. Keep that source and the installed toolchain untouched.
+set(macinfo_startup_dir "${CMAKE_CURRENT_LIST_DIR}")
 function(add_macinfo_relocator target)
     set(upstream "${MACINFO_RETRO68_SOURCE}/libretro/relocate.c")
     if(NOT EXISTS "${upstream}")
@@ -20,6 +21,13 @@ function(add_macinfo_relocator target)
         "            #endif\n            if (!rState->bssPtr) {\n                __asm__ volatile(\".short 0xA9F4\" ::: \"memory\");\n                __builtin_unreachable();\n            }\n            bss_displacement = (uint8_t*)rState->bssPtr - orig_sbss;"
         source "${source}")
     if("${ARGV1}" STREQUAL "EARLY")
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        set(resource_tool "${macinfo_startup_dir}/../../experiments/classic-early-68k/verify.py")
+        set(resource_parser "${macinfo_startup_dir}/../../experiments/classic_resources.py")
+        set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${resource_tool}" "${resource_parser}")
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND "${Python3_EXECUTABLE}" "${resource_tool}" "$<TARGET_FILE:${target}>" --lock-main-segment
+            VERBATIM)
         # Use the original allocation opcode with no later clear/system
         # modifiers on the 64 KiB path. Volatile stores prevent a compiler
         # from introducing a pre-relocation memset call.

@@ -248,7 +248,10 @@ static void choose_menu(Inspector *ui, long result)
         size_t len = 0;
         while (s[len]) ++len;
         copy_text(s, len);
-    } else if (menu == EditMenu && (item == 3 || item == 4)) copy_report(item == 4);
+    } else if (menu == EditMenu && (item == 3 || item == 4) && FrontWindow() == ui->window) {
+        /* Summary commands belong to MacInfo, not a front desk accessory. */
+        copy_report(item == 4);
+    }
     HiliteMenu(0);
 }
 
