@@ -9,7 +9,8 @@
    33-byte copied volume name, the widest numeric readings, and signed
    16-bit error text wherever applicable. Keep room for the truncation
    marker and final NUL as well. */
-enum { EarlyRows = 6, EarlyTextSize = 34, EarlyReportBytes = 1024 };
+/* Storage is the largest section: name, three allocation readings, drive. */
+enum { EarlyRows = 5, EarlyTextSize = 34, EarlyReportBytes = 1024 };
 typedef struct {
     const char *label;
     State state;
