@@ -11,6 +11,7 @@
 
 ## Download
 
+- **[Official website](https://rarmash.github.io/MacInfo/)**: explore downloads, compatibility evidence and screenshots.
 - **[Latest Public Preview](https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2)**: MacInfo 0.7.2 (build 26), an experimental pre-release.
 - **[Download Guide](DOWNLOAD-GUIDE.md)**: choose the right file for your operating system and processor.
 - **[Compatibility Matrix](docs/compatibility/matrix.md)**: see what was built, what ran, and what remains untested.
