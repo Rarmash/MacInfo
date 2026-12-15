@@ -1,0 +1,152 @@
+"""Portable structural tests. Synthetic headers never execute."""
+import json
+from pathlib import Path
+import plistlib
+import struct
+import tempfile
+import unittest
+
+from assemble import assemble, mach_architectures, verify, MANIFEST
+
+
+def executable(path, cpu=0x1000007, subtype=3):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(struct.pack("<IIIIIIII", 0xFEEDFACF, cpu, subtype, 2, 0, 0, 0, 0))
+    path.chmod(0o755)
+    return path
+
+
+class Assembly(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.launch = executable(self.root / "launcher")
+        self.license = self.root / "LICENSE"
+        self.license.write_text("testing", encoding="utf-8")
+        self.child = self.root / "Source.app"
+        self.child_main = executable(self.child / "Contents/MacOS/MacInfo")
+        info = {
+            "CFBundleIdentifier": "example.macinfo",
+            "CFBundlePackageType": "APPL",
+            "CFBundleExecutable": "MacInfo",
+            "CFBundleShortVersionString": "0.7.0",
+            "CFBundleVersion": "24",
+        }
+        (self.child / "Contents/Info.plist").write_bytes(plistlib.dumps(info))
+        self.seal = self.child / "Contents/_CodeSignature/CodeResources"
+        self.seal.parent.mkdir()
+        self.seal.write_bytes(b"fixture only, never a verified signature")
+        self.out = self.root / "Destination.app"
+
+    def run_assembly(self, output=None, payloads=None):
+        return assemble(self.launch, payloads if payloads is not None else {"modern": self.child},
+                        output or self.out, "0.7.0", "24", self.license, {}, False)
+
+    def test_partial_and_deterministic_trees(self):
+        x = self.run_assembly()
+        y = self.run_assembly(self.root / "Later.app")
+        self.assertEqual(x, y)
+        self.assertEqual(verify(self.out), x)
+        self.assertEqual(x["macos_payloads"]["modern"]["bundle_id"], "example.macinfo")
+        self.assertEqual((self.out / "Contents/Helpers/modern.app/Contents/Info.plist").read_bytes(),
+                         (self.child / "Contents/Info.plist").read_bytes())
+        self.assertEqual((self.out / "Contents/Helpers/modern.app/Contents/_CodeSignature/CodeResources").read_bytes(),
+                         self.seal.read_bytes())
+        self.assertIn("big-sur", x["missing_macos_profiles"])
+        self.assertIn("classic-fat", x["separate_classic_profiles"])
+
+    def test_refuse_symlink_sidecars_and_specials(self):
+        for name, create in (
+            ("link", lambda p: p.symlink_to(self.launch)),
+            ("._file", lambda p: p.touch()),
+        ):
+            with self.subTest(name=name):
+                path = self.child / name
+                create(path)
+                with self.assertRaises(ValueError):
+                    self.run_assembly()
+                path.unlink()
+                self.assertFalse(self.out.exists())
+
+    def test_no_overwrite(self):
+        self.run_assembly()
+        with self.assertRaises(ValueError):
+            self.run_assembly()
+
+    def test_reject_modified_payload_and_manifest(self):
+        self.run_assembly()
+        profile = self.out / "Contents/Helpers/modern.app"
+        target = profile / "Contents/MacOS/MacInfo"
+        target.write_bytes(target.read_bytes() + b"bad")
+        with self.assertRaisesRegex(ValueError, "inventory mismatch"):
+            verify(self.out)
+        target.write_bytes(self.child_main.read_bytes())
+        manifest = self.out / MANIFEST
+        changed = json.loads(manifest.read_text())
+        changed["missing_macos_profiles"] = []
+        manifest.write_text(json.dumps(changed))
+        with self.assertRaisesRegex(ValueError, "profile inventory mismatch"):
+            verify(self.out)
+
+    def test_unknown_profile(self):
+        with self.assertRaises(ValueError):
+            self.run_assembly(payloads={"legacy-intel-local": self.child})
+        with self.assertRaises(ValueError):
+            self.run_assembly(payloads={"classic-fat": self.child})
+
+    def test_fake_header_and_wrong_binary_kind(self):
+        self.launch.write_text("#!/bin/sh\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.run_assembly()
+        executable(self.launch)
+        b = bytearray(self.launch.read_bytes())
+        struct.pack_into("<I", b, 12, 1)
+        self.launch.write_bytes(b)
+        with self.assertRaises(ValueError):
+            self.run_assembly()
+
+    def test_fat_header_bounds_and_match(self):
+        a = self.launch.read_bytes()
+        b = executable(self.root / "arm", 0x100000C, 0).read_bytes()
+        pack = struct.pack(">IIIIIIIIIIII", 0xCAFEBABE, 2,
+                           0x1000007, 3, 64, len(a), 0,
+                           0x100000C, 0, 96, len(b), 0).ljust(64, b"\0")
+        self.launch.write_bytes(pack + a + b)
+        self.assertEqual(mach_architectures(self.launch), [[0x1000007, 3], [0x100000C, 0]])
+        bad = bytearray(self.launch.read_bytes())
+        struct.pack_into(">I", bad, 36, 64)
+        self.launch.write_bytes(bad)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            mach_architectures(self.launch)
+
+    def test_wrong_profile_arch_and_version(self):
+        with self.assertRaisesRegex(ValueError, "CPU"):
+            self.run_assembly(payloads={"legacy-cheetah": self.child})
+        plist_path = self.child / "Contents/Info.plist"
+        info = plistlib.loads(plist_path.read_bytes())
+        info["CFBundleVersion"] = "23"
+        plist_path.write_bytes(plistlib.dumps(info))
+        with self.assertRaisesRegex(ValueError, "version"):
+            self.run_assembly()
+
+    def test_duplicate_cpu_different_subtype(self):
+        a = self.launch.read_bytes()
+        b = executable(self.root / "subtype", subtype=8).read_bytes()
+        pack = struct.pack(">IIIIIIIIIIII", 0xCAFEBABE, 2,
+                           0x1000007, 3, 64, len(a), 0,
+                           0x1000007, 8, 96, len(b), 0).ljust(64, b"\0")
+        self.launch.write_bytes(pack + a + b)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            mach_architectures(self.launch)
+
+    def test_case_collision(self):
+        (self.child / "FILE").touch()
+        (self.child / "file").touch()
+        if len([p for p in self.child.iterdir() if p.name.lower() == "file"]) == 2:
+            with self.assertRaisesRegex(ValueError, "collision"):
+                self.run_assembly()
+
+
+if __name__ == "__main__":
+    unittest.main()
