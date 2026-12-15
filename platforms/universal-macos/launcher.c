@@ -123,8 +123,14 @@ static int payload_path(char path[PATH_MAX], const char *profile)
     return 1;
 }
 
+#if defined(MI_WITH_LAUNCH_SERVICES) && defined(MI_WITH_MODERN_EXEC_BRIDGE)
+#error Choose either the in-process or the separately linked GUI bridge
+#endif
 #ifdef MI_WITH_LAUNCH_SERVICES
 int mi_open_gui(const char *path);
+#endif
+
+#if defined(MI_WITH_LAUNCH_SERVICES) || defined(MI_WITH_MODERN_EXEC_BRIDGE)
 
 static int should_open_gui(int argc, char **argv, struct mi_version os)
 {
@@ -137,6 +143,31 @@ static int should_open_gui(int argc, char **argv, struct mi_version os)
             size == sizeof translated && translated != 0) return 0;
     }
     return 1;
+}
+#endif
+
+#ifdef MI_WITH_MODERN_EXEC_BRIDGE
+static int exec_gui_bridge(char *payload, const char *profile)
+{
+    static const char leaf[] = "/MacOS/MacInfoGUIBridge";
+    size_t suffix = sizeof("/Helpers/") - 1 + strlen(profile) +
+                    sizeof(".app/Contents/MacOS/MacInfo") - 1;
+    size_t n = strlen(payload);
+    char sibling[PATH_MAX];
+    char *args[] = {sibling, payload, NULL};
+    struct stat st;
+
+    /* payload_path already constructed and verified this payload path.
+       Strip its fixed suffix, not an arbitrary matching parent directory. */
+    if (n <= suffix || n - suffix + sizeof leaf > sizeof sibling)
+        return fail("invalid GUI bridge path", profile, 70);
+    memcpy(sibling, payload, n - suffix);
+    memcpy(sibling + n - suffix, leaf, sizeof leaf);
+    if (lstat(sibling, &st) || !S_ISREG(st.st_mode) ||
+        !(st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)))
+        return fail("missing or invalid GUI bridge", profile, 70);
+    execv(sibling, args);
+    return fail("cannot start the GUI bridge", profile, 70);
 }
 #endif
 
@@ -171,6 +202,8 @@ static int run(int argc, char **argv, const char *legacy_path)
         int result = mi_open_gui(path);
         if (result >= 0) return result;
     }
+#elif defined(MI_WITH_MODERN_EXEC_BRIDGE)
+    if (should_open_gui(argc, argv, os)) return exec_gui_bridge(path, profile);
 #endif
     argv[0] = path;
     execv(path, argv);

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from assemble import archive, assemble, mach_architectures, require_complete, verify, MANIFEST, PROFILE_CPUS
+from assemble import archive, assemble, mach_architectures, require_complete, verify, MANIFEST, PROFILE_CPUS, GUI_BRIDGE
 
 
 def executable(path, cpu=0x1000007, subtype=3):
@@ -54,10 +54,27 @@ class Assembly(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "five distinct"):
             require_complete([[0x1000007, 3]], payloads)
         launchers = [[cpu, 0] for cpu in {7, 18, 0x1000007, 0x1000012, 0x100000c}]
-        require_complete(launchers, payloads)
+        with self.assertRaisesRegex(ValueError, "GUI bridge"):
+            require_complete(launchers, payloads)
+        require_complete(launchers, payloads, [[0x1000007, 3]])
         payloads["legacy-leopard"]["slice_types"].pop()
         with self.assertRaisesRegex(ValueError, "all CPU slices"):
             require_complete(launchers, payloads)
+
+    def test_optional_bridge_has_separate_architecture_and_byte_inventory(self):
+        bridge = executable(self.root / "Bridge")
+        record = assemble(self.launch, {"modern": self.child}, self.out, "0.7.0", "24",
+                          self.license, {}, False, gui_bridge=bridge)
+        self.assertEqual(record["gui_bridge_slice_types"], [[0x1000007, 3]])
+        self.assertEqual((self.out / GUI_BRIDGE).read_bytes(), bridge.read_bytes())
+        self.assertEqual(verify(self.out), record)
+        (self.out / GUI_BRIDGE).unlink()
+        with self.assertRaisesRegex(ValueError, "inventory mismatch"):
+            verify(self.out)
+        with self.assertRaisesRegex(ValueError, "GUI bridge requires"):
+            assemble(self.launch, {"modern": self.child}, self.root / "Bad.app",
+                     "0.7.0", "24", self.license, {}, False,
+                     gui_bridge=executable(self.root / "WrongBridge", 0x100000c))
 
     def test_partial_and_deterministic_trees(self):
         x = self.run_assembly()
