@@ -203,6 +203,39 @@ def require_complete(launcher_slices, payloads, gui_bridge=None):
             "complete package requires the modern Intel GUI bridge")
 
 
+
+# Old native Apple linkers do not always encode a minimum version command.
+# This is a package wiring check, not an assertion about historical startup.
+DISPATCHER_FLOORS = {"ppc": "10.0.4", "ppc64": "10.5", "i386": "10.4.4",
+                     "x86_64": "10.5", "arm64": "11.0"}
+
+
+def version_parts(value):
+    require(isinstance(value, str) and re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", value),
+            "invalid architecture deployment minimum")
+    parts = tuple(map(int, value.split(".")))
+    return parts + (0,) * (3 - len(parts))
+
+
+def require_dispatcher_floors(launcher, minima):
+    # This optional import also keeps signer inventory-only loading unchanged.
+    from compose_launcher import inspect_fat
+
+    require(set(minima) == set(DISPATCHER_FLOORS), "complete package must declare all dispatcher minima")
+    require(launcher.stat().st_size <= 128 * 1024**2, "dispatcher exceeds bounded inspection size")
+    slices = inspect_fat(launcher.read_bytes())
+    require({record["architecture"] for record in slices} == set(DISPATCHER_FLOORS),
+            "complete package requires five distinct native launcher architectures")
+    for record in slices:
+        arch = record["architecture"]
+        encoded = record["encoded_minimum"]
+        expected = version_parts(DISPATCHER_FLOORS[arch])
+        require(version_parts(minima[arch]) == expected,
+                f"unexpected declared dispatcher minimum for {arch}")
+        require(encoded is None or version_parts(encoded) <= expected,
+                f"encoded {arch} dispatcher minimum {encoded} exceeds {minima[arch]}")
+
+
 def bridge_architectures(path):
     validate_ancestors(path)
     require(validate_type(path) & 0o111, "GUI bridge is not executable")
@@ -240,6 +273,7 @@ def assemble(launcher, payloads, output, version, build, license_path, minima, v
     bridge_slices = bridge_architectures(gui_bridge) if gui_bridge is not None else None
     if complete:
         require_complete(launcher_slices, info, bridge_slices)
+        require_dispatcher_floors(launcher, minima)
 
     with tempfile.TemporaryDirectory(prefix=".macinfo-dispatch-", dir=output.parent) as temp:
         stage = Path(temp) / output.name
@@ -395,6 +429,9 @@ def main():
             if args.require_complete:
                 require_complete(record["launcher_slice_types"], record["macos_payloads"],
                                  record.get("gui_bridge_slice_types"))
+                require_dispatcher_floors(args.bundle / MAIN,
+                                          metadata(args.bundle / "Contents/Info.plist").get(
+                                              "LSMinimumSystemVersionByArchitecture", {}))
         elif args.action == "archive":
             print(archive(args.bundle, args.output), args.output.name)
             return

@@ -136,6 +136,31 @@ def compose(slices):
     return bytes(out), [rec for _, _, rec in blocks]
 
 
+
+def inspect_fat(data):
+    """Independently inspect a FAT32 dispatcher, including each real entry."""
+    require(8 <= len(data) <= FAT_MAX, "invalid dispatcher size")
+    magic, count = struct.unpack_from(">II", data)
+    header = 8 + 20 * count
+    require(magic == 0xcafebabe and 1 <= count <= len(CPU) and header <= len(data),
+            "expected one bounded FAT32 dispatcher")
+    names = {cpu: name for name, cpu in CPU.items()}
+    ranges, seen, out = [], set(), []
+    for i in range(count):
+        cpu, subtype, offset, size, align = struct.unpack_from(">IIIII", data, 8 + 20 * i)
+        end = offset + size
+        require(cpu in names and cpu not in seen and header <= offset < end <= len(data)
+                and align <= 31 and offset % (1 << align) == 0
+                and all(end <= lo or offset >= hi for lo, hi in ranges),
+                "invalid FAT32 dispatcher slice")
+        record = inspect(data[offset:end], names[cpu])
+        require(record["subtype"] == subtype, "FAT32 dispatcher subtype mismatch")
+        out.append(record)
+        seen.add(cpu)
+        ranges.append((offset, end))
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slice", action="append", required=True, metavar="ARCH=THIN")
