@@ -93,6 +93,89 @@ This is the Intel AppKit build running on Apple Silicon, not a capture on histor
 
 </details>
 
+## Testing Matrix
+
+This is a summary of recorded evidence, not a support guarantee. See the
+[Compatibility Matrix](docs/compatibility/matrix.md) for exact configurations,
+test scope, and remaining gaps.
+
+<details>
+<summary>Show testing evidence by OS version and architecture</summary>
+
+**Legend:** 🟢 Native app on physical hardware · 🟠 App in an emulator ·
+🟣 App under Rosetta 2 · 🔵 Hosted CI tests only · 🟡 Build or static evidence only,
+launch unverified · ⚪ Documented candidate or fallback, launch unverified ·
+— Unsupported or outside the current project targets.
+
+Columns describe the **application architecture**, not necessarily the host CPU.
+**23** is MacInfo **0.6.3 (build 23)**; **26** is **0.7.2 (build 26)**.
+When a cell gives an OS patch followed by a build number, the evidence is only
+for that patch, not for the entire row.
+
+| Target OS | 68k | PPC | PPC64 | i386 | x86_64 | ARM64 |
+| --- | --- | --- | --- | --- | --- | --- |
+| System 1 | 🟠 1.0: 26; 1.0–1.1: 23 | — | — | — | — | — |
+| System 2 | 🟠 2.0: 23 | — | — | — | — | — |
+| System 3 | 🟠 3.0/3.2: 23 | — | — | — | — | — |
+| System 4 | 🟡 26 | — | — | — | — | — |
+| System Software 5 | 🟡 26 | — | — | — | — | — |
+| System 6 | 🟠 6.0.8: 23, 26 | — | — | — | — | — |
+| System 7 / Mac OS 7 | 🟠 7.0.1: 23, 26 | 🟡 26 (7.1.2+) | — | — | — | — |
+| Mac OS 8 | 🟡 26 (8.0–8.1) | 🟡 26 | — | — | — | — |
+| Mac OS 9 | ⚪ 68k emulation candidate | 🟡 26 | — | — | — | — |
+| Mac OS X 10.0 Cheetah | — | 🟡 26 (10.0.4) | — | — | — | — |
+| Mac OS X 10.1 Puma | — | 🟡 26 (10.1.5) | — | — | — | — |
+| Mac OS X 10.2 Jaguar | — | 🟡 26 (10.2.8) | — | — | — | — |
+| Mac OS X 10.3 Panther | — | 🟡 26 (10.3.9) | — | — | — | — |
+| Mac OS X 10.4 Tiger | — | 🟡 26 | — | 🟡 26 (10.4.4+) | — | — |
+| Mac OS X 10.5 Leopard | — | 🟡 26 | 🟡 26 | 🟡 26 | 🟡 26 | — |
+| Mac OS X 10.6 Snow Leopard | — | — | — | 🟡 26 | 🟡 26 | — |
+| Mac OS X 10.7 Lion | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| OS X 10.8 Mountain Lion | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| OS X 10.9 Mavericks | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| OS X 10.10 Yosemite | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| OS X 10.11 El Capitan | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| macOS 10.12 Sierra | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| macOS 10.13 High Sierra | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| macOS 10.14 Mojave | — | — | — | ⚪ Fallback | 🟡 26 | — |
+| macOS 10.15 Catalina | — | — | — | — | 🟡 26 | — |
+| macOS 11 Big Sur | — | — | — | — | 🟡 26 | 🟡 26 |
+| macOS 12 Monterey | — | — | — | — | 🟡 26 | 🟡 26 |
+| macOS 13 Ventura | — | — | — | — | 🟡 26 | 🟡 26 |
+| macOS 14 Sonoma | — | — | — | — | 🟡 26 | 🟡 26 |
+| macOS 15 Sequoia | — | — | — | — | 🔵 15.8.3: 26 | 🟡 26 |
+| macOS 26 Tahoe | — | — | — | — | 🔵 26.7.3: 26 | 🔵 26.7.3: 26 |
+| macOS 27 | — | — | — | — | 🟣 27.2.1: 26 | 🟢 27.2.1: 26; 🔵 27.0.1: 26 |
+
+**Evidence boundaries**
+
+- **Classic:** The [build 23 report](docs/phases/phase-6.3.md#historical-runtime)
+  records the Mini vMac launches and the System 1.x Clipboard caveat. The build
+  26 entries with 🟠 are the [captured sessions](#screenshots), not a repeat of
+  the full build 23 suite. The System 7.0.1 run used UK Disk Tools, not a full
+  System 7 installation. System Software 5 includes System 4.2/4.3.
+  System 4/5, Mac OS 8/9 and native Classic PPC lack verified runtime
+  configurations. The 68k Mac OS 9 candidate means 68k emulation on a PPC
+  host, not a Mac OS 9 system running on 68k hardware.
+- **Historical OS X:** [Build 26 static coverage](docs/phases/phase-7.2.md#completion-one-static-macinfoapp)
+  does not verify launch on retail Mac OS X 10.0–10.5. Standalone Darwin and
+  Cheetah startup probes do not count as Finder launches. On 10.7–10.14,
+  i386 is a [Snow Leopard dispatcher fallback](DOWNLOAD-GUIDE.md#3-mac-os-x-and-macos)
+  where a 32-bit process can run, not a dedicated target or a verified launch.
+- **Hosted CI:** The build 26 [Legacy Intel tests](https://github.com/Rarmash/MacInfo/actions/runs/49604569090)
+  on 15.8.3 exercised the provider, not the AppKit UI. The
+  [Big Sur profile tests](https://github.com/Rarmash/MacInfo/actions/runs/49602174216)
+  ran on 26.7.3, not Big Sur. The
+  [Modern XCTest run](https://github.com/Rarmash/MacInfo/actions/runs/49604569100)
+  was on 27.0.1 ARM64. These are host-test results, not launches on the
+  profiles’ minimum OS releases.
+- **Apple Silicon:** On 27.2.1 the [screenshots](#screenshots) show the standalone
+  Modern profile running natively and Legacy AppKit running under Rosetta 2.
+  That does not establish support for macOS 27 on Intel hardware or for Legacy
+  AppKit on its historical OS releases.
+
+</details>
+
 ## Build
 
 Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
