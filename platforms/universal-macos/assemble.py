@@ -176,6 +176,8 @@ def payload_info(bundle, profile, version, build):
             and info.get("CFBundlePackageType") == "APPL"
             and isinstance(ident, str) and ident and ident != OUTER_ID,
             f"unexpected native bundle metadata: {bundle}")
+    require(info.get("MacInfoBuildProfile", profile) == profile,
+            f"unexpected declared payload profile for {profile}: {bundle}")
     require(info.get("CFBundleShortVersionString") == version
             and info.get("CFBundleVersion") == build, f"unexpected payload version: {bundle}")
     types = mach_architectures(bundle / MAIN)
