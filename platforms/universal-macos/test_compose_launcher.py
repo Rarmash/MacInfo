@@ -14,9 +14,22 @@ def thin(arch, dynamic=True, record=None):
         path = name + b"\0"
         path = path.ljust((len(path) + 3) & ~3, b"\0")
         return words(14 if is_dyld else 12, offset + len(path), offset) + bytes(offset - 12) + path
+    base = 0x100000000 if wide else 0x1000
+    is_ppc = arch in ("ppc", "ppc64")
     if record is None:
-        record = words(5, 20, 1, 1, 0)
+        if is_ppc:
+            count = 76 if wide else 40
+            reg = struct.pack(endian + ("Q" if wide else "I"), base + 4)
+            record = words(5, 16 + 4 * count, 5 if wide else 1, count)
+            record += reg + bytes(4 * count - len(reg))
+        else:
+            record = words(5, 20, 1, 1, 0)
     commands = [record]
+    if is_ppc:
+        fmt = endian + ("II16sQQQQIIII" if wide else "II16sIIIIIIII")
+        commands.append(struct.pack(fmt, 0x19 if wide else 1,
+                                    struct.calcsize(fmt), b"__TEXT",
+                                    base, 0x1000, 0, 64, 7, 5, 0, 0))
     if dynamic:
         commands += [linked(b"/usr/lib/dyld", True), linked(b"/usr/lib/libSystem.B.dylib", False)]
     commands += [words(0x24, 16, 0x0a0500, 0)]
@@ -43,6 +56,13 @@ class Composer(unittest.TestCase):
                 record = struct.pack("<4I", 5, 16 + 4 * count, flavor, count) + bytes(4 * count)
                 self.assertEqual(inspect(thin("i386", record=record), "i386")["thread_states"],
                                  [{"flavor": f"0x{flavor:08x}", "word_count": count}])
+
+    def test_rejects_ppc64_wrong_endian_or_unmapped_entry(self):
+        for addr in [0x00000d6800000000, 0x100000003, 0x100000040]:
+            with self.subTest(addr=addr):
+                r = struct.pack(">IIIIQ", 5, 320, 5, 76, addr) + bytes(296)
+                with self.assertRaisesRegex(ValueError, "SRR0"):
+                    inspect(thin("ppc64", record=r), "ppc64")
 
     def test_incomplete_thread_state_is_rejected(self):
         for payload in [struct.pack("<3I", 1, 4, 0),

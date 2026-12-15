@@ -54,3 +54,19 @@ support, then attach reproducible evidence for each positive cell.
   build, unit, format, GUI/launch, functional and stability checks.
   Require a separate release decision; this checklist does not authorize
   shipping, signing or notarizing anything now.
+
+## Deferred Phase 7.2 historical dispatcher checks
+
+This is a Phase 8 backlog, not the start of Phase 8. Keep static build
+evidence in each row independently of execution status.
+
+| Target | Runtime status | Evidence still needed |
+| --- | --- | --- |
+| Leopard 10.5.0 (9A581) and 10.5.8, Intel i386 and x86_64 | **Blocked** | Authorized compatible host; exact launcher and payload hashes, kernel/CRT/dyld startup and Finder activation. |
+| Leopard 10.5.0 and 10.5.8, native PPC and PPC64 | **Blocked** | Authorized G4-class and G5-class hosts; separate 32-bit and 64-bit launches, actual payload and Finder checks. |
+| Tiger 10.4.4 Intel and Tiger PowerPC | **Blocked** | Matching legal boot environment; test original CRT/thread state and actual payload, not standalone Darwin. |
+| Cheetah, Puma, Jaguar, Panther native PPC | **Blocked** | Matching legal system/host, release-specific startup and actual payload; do not infer compatibility from Leopard or Darwin 8. |
+
+Each runtime row records Finder launch and activation, Dock identity and
+reopen, Apple events, About, real product functionality, and orderly
+quit. No row above was marked passed by cross-linking or modern CI.
