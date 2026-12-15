@@ -51,7 +51,7 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | Candidate OS | Build evidence | Runtime | Functional and UI |
 | --- | --- | --- | --- |
-| Mac OS 8.0–8.1 PPC | 32-bit PPC CFM/PEF, provisional 8.0 API floor | Untested | Untested |
+| Mac OS 8.0–8.1 PPC | 32-bit PPC CFM/PEF, provisional System 7.1.2 API floor | Untested | Untested |
 | Mac OS 8.5–8.6 PPC | Same CFM product | Untested | Untested |
 | Mac OS 9.0–9.2.2 PPC | Same CFM product | Untested | Untested |
 
@@ -70,7 +70,7 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | System and eligible architecture | Build evidence | Runtime |
 | --- | --- | --- |
-| System 7.0/7.0.1 and applicable System 7.1 variants, 68k | Traditional CODE 0/1 with provisional 7.0 API floor, 68000 instruction and no-FPU audit | Untested, including Macintosh Plus and 24-bit mode |
+| System 7.0/7.0.1 and applicable System 7.1 variants, 68k | Traditional CODE 0/1, 68000 instruction and no-FPU audit | Untested, including Macintosh Plus and 24-bit mode |
 | System 7.1.2, early Power Macintosh | CFM/PEF, InterfaceLib-only imports, generic PPC tuned for 601 | Untested |
 | System 7.5–7.5.5 on eligible 68k/PPC machines | Same Classic builds | Untested |
 | Mac OS 7.6/7.6.1 on eligible 32-bit-clean 68030+ and PPC machines | Same Classic builds | Untested |
@@ -81,14 +81,14 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | Profile | Build and format evidence | Historical runtime |
 | --- | --- | --- |
-| `classic-fat` | Debug and Release. Traditional 68000 CODE 0/1 and native PowerPC PEF, both exact against independent component audits. HFS round trip and reproducible ZIP. | Pending on both architectures. System 7.0/7.1.2 API floors remain provisional. |
+| `classic-fat` | Debug and Release. Traditional 68000 CODE 0/1 and native PowerPC PEF, both exact against independent component audits. HFS round trip and reproducible ZIP. | Pending on both architectures. System 6.0 68k and System 7.1.2 PPC API floors remain provisional. |
 
 ## System 6 candidates
 
 | Target | Build evidence | Historical runtime |
 | --- | --- | --- |
 | System 6.0–6.0.3 on 68k | Traditional 68000 CODE, guarded SysEnvirons and polling fallback. Provisional API floor. | Pending |
-| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM/Table checks, native WaitNextEvent when available. | Pending |
+| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM and trap-table checks, native WaitNextEvent when available. | Pending |
 | Classic Fat on System 6 | Exact 68k CODE and PPC PEF; verified transport forks. | Early Finder launch selection pending |
 
 [Phase 6.0 compatibility audit](../phases/phase-6.0.md)

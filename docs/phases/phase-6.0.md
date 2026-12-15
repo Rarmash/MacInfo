@@ -19,6 +19,19 @@ On 68k the event adapter calls WaitNextEvent only when its trap exists. Otherwis
 | Power | Portable hardware may have a Power Manager. A valid Gestalt attribute is shown when available. Power-source and battery measurements remain unavailable in this Classic implementation. |
 | Native UI | InitGraf, InitFonts, TextEdit initialization and basic QuickDraw, Window, Dialog, Menu and Control managers use documented pre-System 7 APIs. The List Manager package supplies LNew, drawing, selection, sizing and scrollbars. Resource Manager window/menu/dialog lookups and classic Scrap Manager TEXT operations also predate System 7. The window remains 488 × 278 on a 512 × 342 screen. Displayed rows and keyboard selection use the actual List Manager bounds after allocation. |
 
+The required List Manager selectors are LNew/LDispose, LAddRow/LDelRow,
+LSetCell, LSetSelect/LGetSelect, LSetDrawingMode, LClick, LUpdate,
+LActivate, LAutoScroll and LSize. They belong to the List Manager
+package documented with the 128 KiB-ROM generation. Application
+window creation, disposal, movement, sizing, selection and update
+tracking use the original Window Manager. The menu dispatch uses
+GetMenu, AppendResMenu, InsertMenu, DrawMenuBar, MenuSelect, MenuKey,
+GetMenuHandle, GetMenuItemText, HiliteMenu and OpenDeskAcc, with
+SystemClick for desk-accessory windows. GetNewDialog, ModalDialog and
+DisposeDialog provide About. QuickDraw uses standard port, text and
+rectangle operations. The linked runtime still references historical
+File Manager I/O calls. [Apple List Manager summary](https://macrewind.com/techpubs/mac-more-toolbox/summary-of-the-list-manager/) · [Inside Macintosh Volume IV](https://vintageapple.org/inside_o/pdf/Inside_Macintosh_Volume_IV_1986.pdf#page=8)
+
 Sources for the provider audit include [Apple Gestalt and SysEnvirons](https://vintageapple.org/inside_r/pdf/Operating_System_Utils_1994.pdf#page=49), [Apple Toolbox Essentials](https://macrewind.com/techpubs/mac-toolbox/macintosh-toolbox-essentials/), [Apple File Manager](https://developer.apple.com/library/archive/documentation/mac/pdf/Files/File_Manager.pdf), and [Apple Macintosh hardware guide](https://vintageapple.org/inside_o/pdf/Guide_to_Macintosh_Family_Hardware_2nd_Edition_1990.pdf#page=244).
 
 ## Before main
