@@ -228,3 +228,26 @@ i386 and x86_64 from the 10.5 SDK and correct CRT. The portable i386
 link requires the original SDK static GCC helper archive for
 `__udivdi3`; the x86_64 product does not. This checks native payloads,
 not just the dispatcher or diagnostic applications.
+
+### Additional supplied link inputs
+
+The Cheetah sysroot identifies itself as 10.0.4 build 4Q12 and has its
+original PPC CRT, libSystem, Cocoa and IOKit. The Puma 10.1.5 SDK has
+the original PPC CRT and link library. Exact per-OS toolchain and
+runtime requirements still apply; presence of these files is not a
+successful product link or a boot.
+
+The minimal Xcode 9.4.1 kit and SDK supplement have different archive
+roots. Place the minimal kit under `Xcode.app/Contents/Developer` and
+the supplement at the app's original relative paths. This makes the
+versioned SDK symlink resolve to its genuine `MacOSX.sdk` directory,
+with SDKSettings version 10.13 and the original `crt1.10.6.o`. The
+original version plist identifies 9.4.1 / 9F2000. Both strong private
+dependencies of ld, libtapi and libswiftDemangle, resolve in the
+toolchain's usr/lib; LTO is not part of this configuration.
+
+The historical script now validates this exact compiler layout rather
+than requiring modern Xcode's unused xcodebuild in a minimal kit.
+Running the original Intel Mach-O tools still requires a compatible
+macOS environment. No SDK or historical system libraries enter this
+repository or CI artifacts.
