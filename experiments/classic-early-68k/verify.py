@@ -61,8 +61,8 @@ def verify(binary, elf, product=False):
     if any(k in {b"DLOG", b"DITL", b"icl4", b"ics#", b"ics4", b"cfrg"}
            for k, _ in resources):
         raise ValueError("Unexpected later profile UI or CFM resource")
-    if len(resources[(b"ICN#", 128)]) != 256 or resources[(b"vers", 1)][:2] != b"\x00\x62":
-        raise ValueError("Incorrect monochrome icon or product version")
+    if len(resources[(b"ICN#", 128)]) != 256:
+        raise ValueError("Incorrect monochrome icon")
     size = resources[(b"SIZE", -1)]
     if len(size) != 10 or struct.unpack_from(">II", size, 2) != (65536, 49152):
         raise ValueError("Unexpected MultiFinder estimate; not a 128K launch guarantee")

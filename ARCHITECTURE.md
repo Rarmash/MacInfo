@@ -41,3 +41,24 @@ uses a single native QuickDraw window without List Manager. It avoids
 using a late-system capability test to infer original ROM functionality.
 The separate 400 KiB MFS artifact preserves both forks and Finder identity
 without changing HFS transport for the existing Classic profiles.
+
+
+## Classic consolidation boundaries
+
+The thin 68k and PPC applications share the native Toolbox inspector, row
+model, report schema and resources. They keep separate start/loader
+artifacts; Classic Fat combines their two executable formats and does not
+introduce a third runtime. The compact profile shares state vocabulary and
+the low-level data contract, not the resident table or List Manager UI.
+It refreshes only the current section and collects reports one section
+at a time. Importing the standard snapshot, later trap paths or List
+Manager into the original-ROM product would regress its design and is
+not required for consistent data. Profile-specific fields may differ:
+unavailable means no reliable reading, not-applicable means the field
+doesn't describe this configuration, and an API error is distinct from
+both. A successfully reported absence is a real observation.
+
+See [Phase 6.3](docs/phases/phase-6.3.md) for the measured limits,
+[Phase 7 packaging options](docs/compatibility/phase-7-packaging.md)
+for design only, and the [Phase 8 QA foundation](docs/compatibility/phase-8-qa.md)
+for evidence boundaries.

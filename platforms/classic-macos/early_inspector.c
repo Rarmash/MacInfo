@@ -119,7 +119,7 @@ static void collect(EarlySnapshot *s, unsigned section)
         early_add(s, "Battery status", Unavailable, 0, 0);
         break;
     default:
-        early_add(s, "Product", Available, 0, "MacInfo 0.6.2 (build 22)");
+        early_add(s, "Product", Available, 0, "MacInfo 0.6.3 (build 23)");
         early_add(s, "Profile", Available, 0, "Classic Early 68k");
         early_add(s, "License", Available, 0, "MIT, 2026 Rarmash");
         break;
@@ -197,7 +197,7 @@ static void copy_report(int diagnostic)
     char *bytes = (char *)NewPtr(EarlyReportBytes);
     if (!bytes) { SysBeep(1); return; }
     EarlyReport report = {bytes, 0, EarlyReportBytes, 0};
-    early_append(&report, "MacInfo 0.6.2\r");
+    early_append(&report, "MacInfo 0.6.3\r");
     early_append(&report, diagnostic ? "Early 68k diagnostic summary\r" : "Early 68k system summary\r");
     early_append(&report, "Sections read separately.\r");
     for (unsigned section = 0; section < SectionCount && !report.truncated; ++section) {

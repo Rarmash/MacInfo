@@ -70,7 +70,7 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | System and eligible architecture | Build evidence | Runtime |
 | --- | --- | --- |
-| System 7.0/7.0.1 and applicable System 7.1 variants, 68k | Traditional CODE 0/1, 68000 instruction and no-FPU audit | Untested, including Macintosh Plus and 24-bit mode |
+| System 7.0/7.0.1 and applicable System 7.1 variants, 68k | Traditional CODE 0/1, 68000 instruction and no-FPU audit | Macintosh Plus / 4 MiB / System 7.0.1 UK Disk Tools: 24-bit guest, standard 68k and Fat 68k slice exercised. Other System 7 configurations untested. |
 | System 7.1.2, early Power Macintosh | CFM/PEF, InterfaceLib-only imports, generic PPC tuned for 601 | Untested |
 | System 7.5–7.5.5 on eligible 68k/PPC machines | Same Classic builds | Untested |
 | Mac OS 7.6/7.6.1 on eligible 32-bit-clean 68030+ and PPC machines | Same Classic builds | Untested |
@@ -81,15 +81,15 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | Profile | Build and format evidence | Historical runtime |
 | --- | --- | --- |
-| `classic-fat` | Debug and Release. Traditional 68000 CODE 0/1 and native PowerPC PEF, both exact against independent component audits. HFS round trip and reproducible ZIP. | Pending on both architectures. System 3.0 68k (128 KiB ROM generation) and System 7.1.2 PPC API floors remain provisional. |
+| `classic-fat` | Debug and Release. Traditional 68000 CODE 0/1 and native PowerPC PEF, both exact against independent component audits. HFS round trip and reproducible ZIP. | Native 68k slice launched and exercised on 512Ke / 3.2 and Plus / 3.0, 6.0.8 and 7.0.1 UK Disk Tools in Mini vMac. Native PPC launch remains unverified. |
 
 ## System 6 candidates
 
 | Target | Build evidence | Historical runtime |
 | --- | --- | --- |
 | System 6.0–6.0.3 on 68k | Traditional 68000 CODE, guarded SysEnvirons and polling fallback. Provisional API floor. | Pending |
-| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM and trap-table checks, native WaitNextEvent when available. | 6.0.8: Plus / Mini vMac (launch, Overview, Quit); other releases pending |
-| Classic Fat on System 6 | Exact 68k CODE and PPC PEF; verified transport forks. | Early Finder launch selection pending |
+| System 6.0.4–6.0.8 on 68k | Guarded Gestalt, ROM and trap-table checks, native WaitNextEvent when available. | 6.0.8: Plus / Mini vMac (all sections, reports and Quit); separate MultiFinder functional replay on Plus 4 MiB. Other releases pending |
+| Classic Fat on System 6 | Exact 68k CODE and PPC PEF; verified transport forks. | Native 68k slice tested on listed Plus / Mini vMac target; PPC not exercised. |
 
 [Phase 6.0 compatibility audit](../phases/phase-6.0.md)
 
@@ -97,9 +97,9 @@ For the consolidation profiles and emulator evidence, see [Phase 4.4](../phases/
 
 | Target | Build evidence | Historical runtime |
 | --- | --- | --- |
-| System 3.0–3.2 and 4.0 on matching 128 KiB-ROM models | Traditional 68000 CODE, ROM/System fallback, original List Manager and Finder polling | 3.0 on Plus and 3.2 on 512Ke / Mini vMac (launch, Overview, Quit); other releases pending |
+| System 3.0–3.2 and 4.0 on matching 128 KiB-ROM models | Traditional 68000 CODE, ROM/System fallback, original List Manager and Finder polling | 3.0 on Plus and 3.2 on 512Ke / Mini vMac (all sections, reports and Quit); other releases pending |
 | System 4.1, 4.2 (Software 5.0), 4.3 (Software 5.1) | Guarded SysEnvirons and optional WaitNextEvent; both event paths on 68k | Pending |
-| Classic Fat on early Finder | Both components and fork-preserving package verified | Early Finder launch selection pending |
+| Classic Fat on early Finder | Both components and fork-preserving package verified | Native 68k slice tested on Plus / 3.0 and 512Ke / 3.2 in Mini vMac. |
 
 [Phase 6.1 compatibility audit](../phases/phase-6.1.md)
 
@@ -115,3 +115,12 @@ The new profile is separate from the thin System 3.0 and Fat products.
 See [Phase 6.2](../phases/phase-6.2.md) for the exact emulator matrix,
 feature checks, transport evidence and limitations. Physical hardware
 and floppy launch are not verified.
+
+
+## Phase 6.3 evidence and Phase 8 status
+
+See the [exact Phase 6.3 emulator rows](../phases/phase-6.3.md#historical-runtime)
+for per-configuration evidence and the [QA foundation](phase-8-qa.md) for
+separate Build, Static, Launch, Functional, Stability, Physical and
+Blocked/Untested statuses. A successful Classic build or transport check
+does not establish launch on a different Finder or CPU.

@@ -9,6 +9,11 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root, output = map(Path, sys.argv[1:3])
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(root / "experiments"))
+from classic_version import verify_binary
+
+version, build = verify_binary(output / "MacInfo.bin", root)
 profile, *components = sys.argv[3:]
 artifact = bytearray((output / "MacInfo.bin").read_bytes())
 # Set the Finder bundle flag for the BNDL resource and normalize timestamps.
@@ -18,10 +23,13 @@ struct.pack_into(">H", artifact, 124, binascii.crc_hqx(artifact[:124], 0))
 checksum = f"{hashlib.sha256(artifact).hexdigest()}  MacInfo.bin\n"
 dist = output.parent / "dist"
 dist.mkdir(exist_ok=True)
-stem = f"MacInfo-0.6.2-{profile}"
+stem = f"MacInfo-{version}-{profile}"
 archive = dist / f"{stem}.zip"
 early = profile == "classic-early-68k"
 install = Path(__file__).parent / ("INSTALL-early.txt" if early else "INSTALL.txt")
+install_text = install.read_text().replace("@PROFILE@", profile)
+if not install_text.startswith(f"MacInfo {version} (build {build}), {profile}\n"):
+    raise ValueError("Install guide version does not match the binary")
 with tempfile.TemporaryDirectory(dir=dist) as temporary:
     staging = Path(temporary)
     candidate = staging / archive.name
@@ -29,7 +37,7 @@ with tempfile.TemporaryDirectory(dir=dist) as temporary:
         for name, data in (
             ("MacInfo.bin", artifact),
             ("LICENSE", (root / "LICENSE").read_bytes()),
-            ("INSTALL.txt", install.read_text().replace("@PROFILE@", profile).encode()),
+            ("INSTALL.txt", install_text.encode()),
             ("SHA256.txt", checksum.encode()),
         ):
             info = ZipInfo(name)

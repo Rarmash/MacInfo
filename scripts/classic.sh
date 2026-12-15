@@ -49,6 +49,7 @@ audit_68k() {
     python3 "$probes/audit.py" "$retro_root/bin/$target" "$@"
 }
 verify() {
+    python3 "$root/experiments/classic_version.py" "$output/MacInfo.bin"
     python3 "$probes/verify.py" "$output/MacInfo.bin" "$output/MacInfo.$executable_extension" --product
     select_retro_tools
     if [ "$profile" = classic-68k ]; then
@@ -99,6 +100,7 @@ case "$operation" in
                 -o "$output/early-host-tests"
             "$output/early-host-tests"
             PYTHONDONTWRITEBYTECODE=1 python3 "$classic/test_mfs.py"
+            PYTHONDONTWRITEBYTECODE=1 python3 "$root/experiments/test_classic_version.py"
         fi
         configure "$probes" "$output/probes"
         for probe in $probe_names; do

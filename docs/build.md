@@ -300,3 +300,64 @@ Xcode and Apple SDKs are not required for this profile.
 The early ZIP, raw MacBinary, separate nonbootable 400 KiB MFS disk and
 verification output go to `build/classic-early-68k/dist`. See [the MFS
 transfer guide](compatibility/early-mfs.md) and [Phase 6.2](phases/phase-6.2.md).
+
+
+## Independently reproduce the four Classic Release profiles on Linux
+
+Use the x86-64 Linux toolchain described in [Phase 6.2](phases/phase-6.2.md#toolchain-and-environment)
+and the [Phase 6.3 verification record](phases/phase-6.3.md#reproducibility).
+Upstream Retro68 source is pinned to
+`64893d42abe4d4b0ea0285786616a12d38d62843`; its Multiversal gitlink is
+`c834df79f5c1174b52b9133f1d88a57bcd6ff299`. The startup relocator file
+used on 68k has SHA-256
+`4546ba8dd7ee6034455e7cbc9a2c43a58833c086d302db8b2d29034e780da449`.
+Get the Linux toolchain from the documented upstream OCI distribution
+and verify the pinned digest, or follow the pinned upstream source
+build. Do not mix in Apple Universal Interfaces or SDKs. Set
+`INTERFACES=multiversal` for the upstream container and do not supply
+`INTERFACESFILE`. A toolchain extracted from an OCI image can need
+host dynamic-library compatibility; working inside the matching image
+is the portable alternative. Confirm CMake, Git, Make, Python 3, host
+`cc`, `shasum` and the target tools are on PATH.
+
+From a committed checkout (worktrees need writable build outputs):
+
+```sh
+export MACINFO_RETRO68_ROOT=/absolute/path/to/Retro68-build/toolchain
+export MACINFO_RETRO68_68K_ROOT="$MACINFO_RETRO68_ROOT"
+export MACINFO_RETRO68_SOURCE=/absolute/path/to/pinned/Retro68
+export LC_ALL=C TZ=UTC
+git -C "$MACINFO_RETRO68_SOURCE" ls-tree HEAD multiversal
+shasum -a 256 "$MACINFO_RETRO68_SOURCE/libretro/relocate.c"
+git worktree add --detach ../classic-clean-a HEAD
+git worktree add --detach ../classic-clean-b HEAD
+for checkout in ../classic-clean-a ../classic-clean-b; do
+  (
+    cd "$checkout" || exit
+    ./scripts/build.sh classic-early-68k Release || exit
+    ./scripts/build.sh classic-fat Release || exit # also builds standard 68k and PPC
+    for p in classic-early-68k classic-68k classic-ppc classic-fat; do
+      for op in test verify package; do ./scripts/"$op".sh "$p" Release || exit; done
+    done
+  ) || exit
+done
+for p in classic-early-68k classic-68k classic-ppc classic-fat; do
+  for a in ../classic-clean-a/build/"$p"/dist/*.zip; do
+    cmp "$a" "../classic-clean-b/build/$p/dist/${a##*/}" || exit
+  done
+done
+for a in ../classic-clean-a/build/classic-early-68k/dist/*.bin          ../classic-clean-a/build/classic-early-68k/dist/*-400k.dsk; do
+  cmp "$a" "../classic-clean-b/build/classic-early-68k/dist/${a##*/}" || exit
+done
+```
+
+Record hashes of every final distribution artifact. Keep Python/zlib and the
+target tools fixed when comparing compressed ZIP bytes. The raw Rez 800 KiB
+HFS carrier writes current catalog/volume time; validate its volume geometry,
+type/creator and exact data/resource forks instead of requiring a stable disk
+hash. Mount a disposable copy with pinned hfsutils (`hmount`, `hls -l`,
+`hcopy -m ':MacInfo' extracted.bin`, `humount`) and compare forks with
+`read_macbinary` in `experiments/classic_resources.py`. Do not replace the
+normalized MacBinary in distribution archives with the hfsutils export:
+its header timestamps and flags can differ. None of these commands boots
+a guest. ROMs and startup disks are never build inputs or CI artifacts.

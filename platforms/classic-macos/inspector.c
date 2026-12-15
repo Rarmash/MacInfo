@@ -380,10 +380,12 @@ static void menu_choice(long result)
         fill_details();
     } else if (menu == FileMenu && item == 3) {
         done = 1;
+    } else if (menu == EditMenu && item == 1 && FrontWindow() != window) {
+        (void)SystemEdit(3); /* Desk Manager Copy selector, not this menu item index. */
     } else if (menu == EditMenu && item == 1 && selection < snapshot.count[section]) {
         const char *value = reading_value(snapshot_row(&snapshot, section, selection));
         copy(value, strlen(value));
-    } else if (menu == EditMenu && (item == 3 || item == 4)) {
+    } else if (menu == EditMenu && (item == 3 || item == 4) && FrontWindow() == window) {
         size_t length;
         Ptr report = allocate_summary(&snapshot, item == 4, &length, allocate_report);
         if (report) {
@@ -534,6 +536,10 @@ int main(void)
             if ((WindowPtr)event.message != window) break;
             SetPort(window);
             BeginUpdate(window);
+            /* DrawString does not erase the previous, possibly longer title. */
+            Rect header = window->portRect;
+            header.bottom = ListTop;
+            EraseRect(&header);
             MoveTo(LeftMargin, 17); DrawString("\pSections");
             Str255 title;
             pascal_text(title, section_names[section]);
@@ -544,6 +550,7 @@ int main(void)
             EndUpdate(window);
             break;
         case activateEvt:
+            if ((WindowPtr)event.message != window) break;
             LActivate(event.modifiers & activeFlag, navigation);
             LActivate(event.modifiers & activeFlag, details);
             break;
