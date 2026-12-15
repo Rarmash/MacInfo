@@ -80,9 +80,17 @@ static int executable_path(char out[PATH_MAX], const char *legacy_path)
 
 static int fail(const char *reason, const char *profile, int code)
 {
-    if (profile) fprintf(stderr, "MacInfo: %s (%s). Re-extract the original package.\n",
-                         reason, profile);
-    else fprintf(stderr, "MacInfo: %s.\n", reason);
+    /* The historical Apple GCC variadic stdio ABI can import $LDBLStub
+       symbols absent from some early libSystem builds. These are plain strings. */
+    fputs("MacInfo: ", stderr);
+    fputs(reason, stderr);
+    if (profile) {
+        fputs(" (", stderr);
+        fputs(profile, stderr);
+        fputs("). Re-extract the original package.\n", stderr);
+    } else {
+        fputs(".\n", stderr);
+    }
     return code;
 }
 
@@ -153,7 +161,9 @@ static int run(int argc, char **argv, const char *legacy_path)
     fclose(fp);
     if (!valid) return fail("invalid or incompatible Mach-O payload", profile, 65);
     if (argc == 2 && !strcmp(argv[1], "--macinfo-check")) {
-        printf("profile=%s\n", profile);
+        fputs("profile=", stdout);
+        fputs(profile, stdout);
+        fputs("\n", stdout);
         return 0;
     }
 #ifdef MI_WITH_LAUNCH_SERVICES
@@ -164,7 +174,14 @@ static int run(int argc, char **argv, const char *legacy_path)
 #endif
     argv[0] = path;
     execv(path, argv);
-    fprintf(stderr, "MacInfo: cannot launch %s: %s\n", profile, strerror(errno));
+    {
+        const int error = errno;
+        fputs("MacInfo: cannot launch ", stderr);
+        fputs(profile, stderr);
+        fputs(": ", stderr);
+        fputs(strerror(error), stderr);
+        fputs("\n", stderr);
+    }
     return 126;
 }
 
