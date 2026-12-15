@@ -47,7 +47,7 @@ resource 'SIZE' (-1) {
     onlyLocalHLEvents, notStationeryAware, dontUseTextEditServices,
     reserved, reserved, reserved, 64 * 1024, 48 * 1024
 };
-resource 'vers' (1) { 0x00, 0x62, release, 0x00, verUS, "0.6.2", "MacInfo 0.6.2 (22)" };
+resource 'vers' (1) { 0x00, 0x63, release, 0x00, verUS, "0.6.3", "MacInfo 0.6.3 (23)" };
 resource 'FREF' (128) { 'APPL', 0, "" };
 resource 'BNDL' (128) { 'McIn', 0, { 'ICN#', { 0, 128 }; 'FREF', { 0, 128 } } };
 data 'McIn' (0) { $"074D6163496E666F" };

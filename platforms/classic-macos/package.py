@@ -18,7 +18,7 @@ struct.pack_into(">H", artifact, 124, binascii.crc_hqx(artifact[:124], 0))
 checksum = f"{hashlib.sha256(artifact).hexdigest()}  MacInfo.bin\n"
 dist = output.parent / "dist"
 dist.mkdir(exist_ok=True)
-stem = f"MacInfo-0.6.2-{profile}"
+stem = f"MacInfo-0.6.3-{profile}"
 archive = dist / f"{stem}.zip"
 early = profile == "classic-early-68k"
 install = Path(__file__).parent / ("INSTALL-early.txt" if early else "INSTALL.txt")
