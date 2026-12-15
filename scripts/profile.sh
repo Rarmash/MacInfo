@@ -98,11 +98,14 @@ same_version() {
 
 select_lion_toolchain() {
     version_plist="$DEVELOPER_DIR/../version.plist"
+    [ -f "$version_plist" ] || fail "Missing Xcode 9.4.1 Contents/version.plist."
     xcode_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$version_plist")
     xcode_build=$(/usr/libexec/PlistBuddy -c 'Print :ProductBuildVersion' "$version_plist")
     [ "$xcode_version" = 9.4.1 ] && [ "$xcode_build" = 9F2000 ] ||
         fail "$profile requires Xcode 9.4.1 (9F2000)."
     sdk_path="$DEVELOPER_DIR/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.13.sdk"
+    [ -f "$sdk_path/SDKSettings.plist" ] && [ -d "$sdk_path/usr/include" ] ||
+        fail "Missing complete MacOSX10.13.sdk; keep the MacOSX.sdk target of the versioned symlink."
     sdk_version=$(/usr/libexec/PlistBuddy -c 'Print :Version' "$sdk_path/SDKSettings.plist")
     [ "$sdk_version" = 10.13 ] || fail "$profile requires the bundled SDK 10.13."
     toolchain="$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr"
@@ -110,6 +113,8 @@ select_lion_toolchain() {
     [ -x "$legacy_clang" ] && [ -x "$toolchain/bin/ld" ] &&
         [ -f "$toolchain/lib/arc/libarclite_macosx.a" ] ||
         fail "The original Clang, ld and libarclite must remain in the extracted Xcode."
+    [ -f "$toolchain/lib/libtapi.dylib" ] && [ -f "$toolchain/lib/libswiftDemangle.dylib" ] ||
+        fail "Original Xcode ld requires libtapi.dylib and libswiftDemangle.dylib in its adjacent usr/lib."
     clang_info=$("$legacy_clang" --version) || fail "Cannot run the original Intel Clang. On Apple Silicon this requires Rosetta."
     swift_info=none
 }
@@ -178,8 +183,8 @@ select_toolchain() {
     case "$selected" in
         *.app|*.app/) selected="${selected%/}/Contents/Developer" ;;
     esac
-    [ -x "$selected/usr/bin/xcodebuild" ] ||
-        fail "Profile '$profile' needs a full Xcode installation. Set DEVELOPER_DIR or pass --xcode PATH."
+    [ -d "$selected" ] ||
+        fail "Profile '$profile' needs an Xcode Developer directory. Set DEVELOPER_DIR or pass --xcode PATH."
     DEVELOPER_DIR=$(CDPATH= cd -- "$selected" && pwd -P)
     if [ "$historical" = yes ]; then
         leopard_sdk=${leopard_sdk:-}
@@ -197,6 +202,8 @@ select_toolchain() {
         fi
         return
     fi
+    [ -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ] ||
+        fail "Profile '$profile' needs a full Xcode installation. Set DEVELOPER_DIR or pass --xcode PATH."
     export DEVELOPER_DIR
     xcode_info=$(xcodebuild -version) || fail "Unable to run the selected Xcode."
     xcode_version=$(printf '%s\n' "$xcode_info" | awk '/^Xcode / {print $2}')
