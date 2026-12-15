@@ -1,10 +1,14 @@
 import struct
+import tempfile
 import unittest
+from pathlib import Path
 
-from compose_launcher import CPU, ORDER, compose, inspect
+from assemble import DISPATCHER_FLOORS, require_dispatcher_floors
+
+from compose_launcher import CPU, ORDER, compose, inspect, inspect_fat
 
 
-def thin(arch, dynamic=True, record=None):
+def thin(arch, dynamic=True, record=None, minimum=0x0a0500):
     cpu = CPU[arch]
     wide = bool(cpu & 0x01000000)
     endian = ">" if arch in ("ppc", "ppc64") else "<"
@@ -32,7 +36,8 @@ def thin(arch, dynamic=True, record=None):
                                     base, 0x1000, 0, 64, 7, 5, 0, 0))
     if dynamic:
         commands += [linked(b"/usr/lib/dyld", True), linked(b"/usr/lib/libSystem.B.dylib", False)]
-    commands += [words(0x24, 16, 0x0a0500, 0)]
+    if minimum is not None:
+        commands += [words(0x24, 16, minimum, 0)]
     h = words(0xfeedfacf if wide else 0xfeedface, cpu, 3, 2, len(commands),
               sum(map(len, commands)), 0)
     return h + (bytes(4) if wide else b"") + b"".join(commands)
@@ -72,6 +77,27 @@ class Composer(unittest.TestCase):
                 record = struct.pack("<2I", 5, 8 + len(payload)) + payload
                 with self.assertRaisesRegex(ValueError, "LC_UNIXTHREAD state"):
                     inspect(thin("i386", record=record), "i386")
+
+    def test_verify_each_fat_slice(self):
+        fat, _ = compose({a: thin(a) for a in ORDER})
+        self.assertEqual([x["architecture"] for x in inspect_fat(fat)], list(ORDER))
+        edited = bytearray(fat)
+        struct.pack_into(">I", edited, 12, 1)
+        with self.assertRaisesRegex(ValueError, "subtype mismatch"):
+            inspect_fat(edited)
+
+    def test_complete_rejects_late_dispatcher_floor(self):
+        def launcher(ppc_min):
+            floors = {"ppc": ppc_min, "ppc64": 0x0a0500, "i386": 0x0a0400,
+                      "x86_64": 0x0a0500, "arm64": 0x0b0000}
+            return compose({a: thin(a, minimum=floors[a]) for a in ORDER})[0]
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "dispatcher"
+            path.write_bytes(launcher(0x0a0500))
+            with self.assertRaisesRegex(ValueError, "encoded ppc dispatcher minimum"):
+                require_dispatcher_floors(path, DISPATCHER_FLOORS)
+            path.write_bytes(launcher(None))
+            require_dispatcher_floors(path, DISPATCHER_FLOORS)
 
     def test_diagnostic_and_wrong_arch_fail(self):
         with self.assertRaisesRegex(ValueError, "diagnostic stubs"):
