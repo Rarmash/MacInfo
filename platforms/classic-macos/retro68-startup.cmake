@@ -19,6 +19,16 @@ function(add_macinfo_relocator target)
         "            bss_displacement = (uint8_t*)rState->bssPtr - orig_sbss;"
         "            #endif\n            if (!rState->bssPtr) {\n                __asm__ volatile(\".short 0xA9F4\" ::: \"memory\");\n                __builtin_unreachable();\n            }\n            bss_displacement = (uint8_t*)rState->bssPtr - orig_sbss;"
         source "${source}")
+    if("${ARGV1}" STREQUAL "EARLY")
+        # Use the original allocation opcode with no later clear/system
+        # modifiers on the 64 KiB path. Volatile stores prevent a compiler
+        # from introducing a pre-relocation memset call.
+        string(REPLACE "THz zone = ApplicationZone();" "THz zone = is128KROM ? ApplicationZone() : NULL;" source "${source}")
+        string(REPLACE
+            "            if(!zone || base < (uint8_t*)zone)"
+            "            if (!is128KROM) {\n                rState->bssPtr = NewPtr(bss_size);\n                if (rState->bssPtr) {\n                    volatile uint8_t *clear = (volatile uint8_t*)rState->bssPtr;\n                    for (uint32_t i = 0; i < bss_size; ++i) clear[i] = 0;\n                }\n            } else if(!zone || base < (uint8_t*)zone)"
+            source "${source}")
+    endif()
     set(generated "${CMAKE_CURRENT_BINARY_DIR}/${target}-relocate.c")
     file(GENERATE OUTPUT "${generated}" CONTENT "${source}")
     set_source_files_properties("${generated}" PROPERTIES GENERATED TRUE COMPILE_DEFINITIONS NDEBUG)

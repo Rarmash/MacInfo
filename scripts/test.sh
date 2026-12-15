@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 case "${1:-}" in classic-fat) exec "$(dirname -- "$0")/classic-fat.sh" test "$@" ;; esac
-case "${1:-}" in classic-ppc|classic-68k) exec "$(dirname -- "$0")/classic.sh" test "$@" ;; esac
+case "${1:-}" in classic-ppc|classic-68k|classic-early-68k) exec "$(dirname -- "$0")/classic.sh" test "$@" ;; esac
 . "$(dirname -- "$0")/profile.sh"
 build_arguments Debug "$@"
 [ "$configuration" = Debug ] || fail "The shared XCTest scheme uses Debug."
