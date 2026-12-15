@@ -280,3 +280,95 @@ The outer PPC/i386 dispatcher floors in that candidate remain 10.5, so
 the presence of older payloads would not certify their launch. Neither
 this ZIP nor the Snow Leopard or Lion candidates have historical
 runtime verification. The existing per-profile build paths all remain.
+
+## Completion: one static MacInfo.app
+
+The unsigned build-26 prototype contains one FAT32 dispatcher and **all
+11 native product groups**. The stricter gate verifies every launcher
+slice, its CPU/subtype and startup command, exact payload CPU coverage,
+bundle versions, the external modern GUI bridge, and the declared
+dispatcher floors. It refuses to pass a later encoded floor off as an
+older one. The four Classic standalone products are not embedded and
+remain unchanged as distribution options.
+
+| Dispatcher CPU | Declared package floor | Encoded floor | Startup input |
+| --- | --- | --- | --- |
+| PPC | 10.0.4 | None (original ld) | Native Apple GCC/as/ld with exact 4Q12 CRT and libSystem |
+| PPC64 | 10.5 | 10.5.0 | Original Leopard SDK/CRT; repaired portable cross-link |
+| i386 | 10.4.4 | 10.4.0 | Exact Tiger 10.4u SDK/CRT; portable linker rounds the encoded patch component |
+| x86_64 | 10.5 | 10.5.0 | Original Leopard SDK/CRT; modern GUI uses separate bridge |
+| arm64 | 11.0 | 11.0.0 | Native hosted build; modern GUI uses separate bridge |
+
+The Tiger Intel selector explicitly refuses versions earlier than
+10.4.4. This candidate uses i386 thread flavor 1/count 16 as found in
+the actual Xcode 2.5 Intel tools and supplied 10.4u SDK. Earlier public
+Darwin 8.0.1 used a different layout; the previously observed
+modified-state lab binary is **not** this launcher. Exact retail
+10.4.4 runtime remains Blocked.
+
+| Payload | Actual executable slices | Executable bytes |
+| --- | --- | ---: |
+| Cheetah | PPC | 58,936 |
+| Puma | PPC | 48,884 |
+| Jaguar | PPC | 49,632 |
+| Panther | PPC | 53,520 |
+| Tiger | PPC + i386 | 123,644 |
+| Leopard | PPC + PPC64 + i386 + x86_64 | 270,748 |
+| Snow Leopard | i386 + x86_64 | 163,896 |
+| Lion | x86_64 | 117,056 |
+| Legacy Intel | x86_64 | 116,768 |
+| Big Sur | x86_64 + arm64 | 1,411,168 |
+| Modern | x86_64 + arm64 | 1,345,968 |
+
+### Remaining PPC build fixes
+
+The actual GUI payloads for all PowerPC eras were compiled with the
+pinned Linux-host GCC 16.1 frontend and exact older Apple headers, not
+substituted with probes. Cheetah and Puma use the existing early
+portability conditions; for this newer GCC-only lane
+`-D__FP__=1` prevents obsolete CarbonCore fp.h from redeclaring
+the same classifications as the SDK's own math.h. No headers were
+edited. Link matching static GCC runtime helpers and the original
+CRT/framework stubs per target; the final PPC applications do not
+depend on a private dynamically loaded GCC runtime. The legacy UI now
+decodes its few non-ASCII strings explicitly, preserving the original
+glyphs and avoiding the older GNU frontend's ASCII CFString flag.
+
+For Tiger and Panther, apply the existing
+[full XTools multiple-stub patch](../../experiments/tiger-startup/README.md)
+to the separately configured cctools-port source. The two context
+differences in its parser are the declaration and initializers of
+`_stubsSectionNum` and `_stubsMachOSection`: remove those two stale
+members and initializers while preserving the portable branch's
+other members (including `_ignoreMismatchPlatform`). Apply the rest
+of the patch unchanged, including fixup metadata and stub pass, and
+**clean-rebuild the whole ld64 tree**, not just the parser, after
+changing the Fixup layout. Mere acceptance of a second stub section
+is insufficient. On the final Tiger/Panther programs an independent
+read of all 89 PPC stubs confirmed the reconstructed addresses land
+on valid aligned entries in their actual lazy-pointer sections.
+The original-Apple-linker comparison for these GUI payloads did not
+produce usable applications in the Darwin control guest; do not
+conflate that with the successful portable proof.
+
+Older payloads were linked with build-debug paths omitted; the same
+was done in the Lion link for the arclite path. This does not rewrite
+CRT or final thread state. Uploaded product output includes no SDK,
+boot image, or tool binary.
+
+### Independent checks and boundaries
+
+Two complete ZIP assemblies matched byte for byte. Archive CRC,
+manifest, executable modes and the strict matrix gate passed; 21
+portable packaging tests and the C selector/Mach-O boundary tests
+passed. The delivered full static ZIP is **1,994,232 bytes**, SHA-256
+`b17ebadf81ce53c16948d0e384ad17461b26a1f476b8ef0e2d55dfc1d3a5a003`.
+The actual native hosted modern-only bridge test separately verified a
+visible activated window, reuse on reopen, graceful Quit, and ad-hoc
+signing round trip with unchanged child bytes. It is not a signature
+or launch result for the full five-slice distribution.
+
+All retail historical runtime and Finder rows remain as **Blocked**
+in the [Phase 8 backlog](../compatibility/phase-8-qa.md#deferred-phase-72-historical-dispatcher-checks).
+This closes the static build/packaging goal only; no merge, tag,
+GitHub Release, or Phase 8 testing is implied.
