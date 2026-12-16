@@ -1,35 +1,33 @@
 # MacInfo
 
-[![Latest release](https://img.shields.io/github/v/release/Rarmash/MacInfo?include_prereleases&label=Latest%20release&color=orange)](https://github.com/Rarmash/MacInfo/releases)
+**One utility. Every generation of Macintosh.**
+
+[![Latest release](https://img.shields.io/github/v/release/Rarmash/MacInfo?label=release&color=orange)](https://github.com/Rarmash/MacInfo/releases/latest)
 [![Architecture targets: 6](https://img.shields.io/badge/Architecture%20targets-6-blue)](docs/compatibility/matrix.md)
 [![Build profiles: 15](https://img.shields.io/badge/Build%20profiles-15-blue)](DOWNLOAD-GUIDE.md)
-
-[![Modern build](https://github.com/Rarmash/MacInfo/actions/workflows/modern.yml/badge.svg?branch=master)](https://github.com/Rarmash/MacInfo/actions/workflows/modern.yml)
-[![Big Sur build](https://github.com/Rarmash/MacInfo/actions/workflows/big-sur.yml/badge.svg?branch=master)](https://github.com/Rarmash/MacInfo/actions/workflows/big-sur.yml)
-
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MacInfo is a native, read-only system information utility for Macintosh, from the original 1984 Macintosh to Apple Silicon. One release brings together 15 build profiles and six processor architectures.
+MacInfo is a native, read-only system information utility for Macintosh, from
+the original 1984 Macintosh to Apple Silicon. One release brings together
+**15 build profiles**, **six processor architectures**, and **three native
+implementations**.
+
+## Key Features
+
+- Inspect the Mac in front of you: identify the model, processor, memory,
+  operating system, and other hardware details where the system exposes them.
+- Refresh the readings, copy individual values, or copy a plain-text summary
+  to the clipboard. Available sections and export options vary by build.
+- Use an interface native to the era: Classic Toolbox, AppKit, or SwiftUI.
 
 ## Download
 
-- **[Download MacInfo](https://rarmash.github.io/MacInfo/downloads.html#choose)**: choose a native build for your Macintosh by operating system and processor.
-- **[Standalone Modern Universal](https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-modern-universal.zip)**: the recommended Stable build for eligible modern Macs.
-- **[All MacInfo 1.0 downloads](https://github.com/Rarmash/MacInfo/releases/tag/v1.0.0)**: the same release includes all 15 standalone profiles, both Classic transfer disks and Historical Universal.
-- **[Previous Public Preview](https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2)**: archived 0.7.2 (build 26) downloads.
-- **[Download Guide](DOWNLOAD-GUIDE.md)**: choose the right file for your operating system and processor.
-- **[Compatibility Matrix](docs/compatibility/matrix.md)**: see what was built, what ran, and what remains untested.
-- **[Contributing](CONTRIBUTING.md)**: report a bug, improve the documentation, or share a hardware test.
-
-**Release Status:** MacInfo 1.0.0 (build 27) is one project release: Standalone Modern is Stable; other OS X/macOS standalone profiles are Preview; Classic and Historical Universal are Experimental.
-
-**Build Targets:** Standalone Modern targets ARM64 and x86_64 on macOS 12.0 and later where the OS supports that architecture. This is a technical target, not a verified OS range.
-
-**Runtime Evidence and Verified Configurations:** The exact build 27 Modern ZIP passed a first-launch and manual smoke check on one physical Apple M5 Pro Mac, natively on ARM64. [See the evidence and its limits](docs/compatibility/matrix.md#macinfo-100-release-evidence).
-
-**Known Limitations:** Modern is ad-hoc signed, without Developer ID or Apple notarization. See the [first-launch instructions](DOWNLOAD-GUIDE.md#5-install-and-launch). No new Monterey, native Intel or historical retail launch results are claimed for build 27.
-
-MacInfo uses three native implementations: Classic Macintosh Toolbox, AppKit and SwiftUI. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+**[Choose a build](https://rarmash.github.io/MacInfo/downloads.html#choose)** by
+operating system and processor. The
+[MacInfo 1.0.0 release](https://github.com/Rarmash/MacInfo/releases/tag/v1.0.0)
+includes the application ZIPs, Classic transfer disks, installation
+instructions, and SHA-256 checksums. See the [Download Guide](DOWNLOAD-GUIDE.md)
+if you are unsure which file to use.
 
 ## Screenshots
 
@@ -106,6 +104,25 @@ This is the Intel AppKit build running on Apple Silicon, not a capture on histor
 ![MacInfo Modern SwiftUI Memory section showing unified memory](docs/screenshots/modern-memory.png)
 
 </details>
+
+## Compatibility
+
+MacInfo targets 68k, PPC, PPC64, i386, x86_64, and ARM64. Choose the package
+for your system rather than assuming any one download runs on every Mac.
+
+| Package | Status | Intended use |
+| --- | --- | --- |
+| Standalone Modern Universal | Stable | Modern macOS on Intel or Apple Silicon; macOS 12.0 is a technical minimum. |
+| Other standalone OS X/macOS builds | Preview | A specific OS version and processor. |
+| Classic builds and transfer disks | Experimental | System Software and Classic Mac OS. |
+| Historical Universal | Experimental | An OS X/macOS dispatcher with 11 native payloads. It does not include Classic Mac OS. |
+
+Status is not a claim that every target was tested. The build 27 Standalone
+Modern ZIP passed a first-launch and smoke check on one native ARM64 Apple
+M5 Pro Mac. Modern is ad-hoc signed, without Developer ID or notarization.
+See the [first-launch instructions](DOWNLOAD-GUIDE.md#5-install-and-launch)
+and [Compatibility Matrix](docs/compatibility/matrix.md) for what was
+actually tested and what remains unverified.
 
 ## Testing Matrix
 
@@ -190,45 +207,42 @@ for that patch, not for the entire row.
 
 </details>
 
-## Help test MacInfo
+## Architecture
 
-Have a Macintosh you can test on? Reports from physical hardware are welcome, especially from older 68k, PowerPC, and Intel Macs. Use the [Download Guide](DOWNLOAD-GUIDE.md) to pick a build, then share what happened in a [Hardware Compatibility Report](https://github.com/Rarmash/MacInfo/issues/new?template=hardware-test.yml).
+- **Classic Toolbox (C):** native Classic builds for 68k and PowerPC,
+  including a compact build for original Macintoshes.
+- **AppKit (Objective-C):** standalone builds for historical Mac OS X and macOS.
+- **SwiftUI (Swift):** Standalone Modern and Big Sur builds.
 
-A failed launch is useful too. If MacInfo opens, check a few system values, refresh the data, and try exporting a report if those options are available. Screenshots are optional. Please leave serial numbers and other personal information out of public reports.
+See the [architecture guide](ARCHITECTURE.md) and
+[Historical Universal assembly guide](platforms/universal-macos/README.md)
+for design details.
 
-## Build
+## Help Test & Contributing
 
-Open `platforms/modern-macos/MacInfo.xcodeproj` and select the shared scheme, or use the [build profiles](docs/build.md).
+Have a real Macintosh to test on? A successful launch or a failure can help
+narrow the compatibility picture. Pick the matching build and use the
+[Hardware Compatibility Report](https://github.com/Rarmash/MacInfo/issues/new?template=hardware-test.yml).
+Include the Mac model, OS version, and MacInfo build; leave out serial numbers,
+private paths, and other personal data. See [Contributing](CONTRIBUTING.md) to
+report issues or propose changes.
+
+## Building from Source
+
+On macOS with the [required Xcode toolchain](docs/build.md), build and open the
+Modern profile from the repository root:
 
 ```sh
-./scripts/build.sh modern
-./scripts/test.sh modern
-./scripts/verify.sh modern
+./scripts/build.sh modern Release
 open build/modern/DerivedData/Build/Products/Release/MacInfo.app
 ```
 
-The Refresh button and ⌘R collect a new snapshot. Use the context menu to copy a reading, or ⇧⌘C to copy the system summary. Use **System Information → Copy Diagnostic Summary** for raw identifiers, hidden fields and error details. The Legacy Intel app places the same export commands under **Edit**. Reports can include mounted volume paths and other system details.
-
-See the [charter](CHARTER.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [data specification](docs/specification/system-information.md) and [Phase 3.3 results](docs/phases/phase-3.3.md).
-
-## Universal packaging prototype
-
-The Public Preview includes an experimental Universal app with five Mach-O
-launcher architectures and all 11 OS X/macOS profiles. The offline dispatcher
-chooses a payload by the executing CPU slice and operating system version.
-All 15 standalone profiles remain available, including four Classic profiles
-with fork-aware transfer options. Static verification does not establish
-historical runtime compatibility. See the [Phase 7.2 report](docs/phases/phase-7.2.md)
-and [assembly guide](platforms/universal-macos/README.md).
+The [build guide](docs/build.md) covers tests, packaging, and historical
+toolchains. See the [roadmap](ROADMAP.md) for project direction.
 
 ## License
 
-MacInfo code and project-owned resources are available under the [MIT License](LICENSE). Apple SDKs, system resources and tools retain their own terms. The [Tiger linker patch](experiments/tiger-startup/README.md) is under the Apple Public Source License 2.0.
-
-The `legacy-leopard` profile builds one AppKit bundle for i386, x86_64, ppc and ppc64 targeting Mac OS X 10.5. The `legacy-tiger` profile builds i386 and generic ppc with targets 10.4.4 and 10.4. Leopard and Tiger runtime validation is pending. See [Phase 4.1](docs/phases/phase-4.1.md).
-
-The `legacy-panther` and `legacy-jaguar` profiles build generic PowerPC apps with deployment targets 10.3.9 and 10.2.8. See the [Phase 4.2 report](docs/phases/phase-4.2.md).
-
-Phase 4.3 adds generic PowerPC builds for Puma 10.1.5 and Cheetah 10.0.4. [Phase 4.3](docs/phases/phase-4.3.md)
-
-See the [Mac OS X consolidation report](docs/phases/phase-4.4.md) for audited profiles and historical runtime evidence.
+MacInfo code and project-owned resources are available under the
+[MIT License](LICENSE). Apple SDKs, system resources, and tools retain their
+own terms. The [Tiger linker patch](experiments/tiger-startup/README.md) is
+under the Apple Public Source License 2.0.
