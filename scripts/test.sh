@@ -11,7 +11,7 @@ if [ "$legacy_profile" = yes ]; then
     build_legacy_tests
     exit
 fi
-xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
+profile_xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
     -configuration Debug -destination "platform=macOS,arch=$(uname -m)" \
     -derivedDataPath "$root/build/$profile/TestDerivedData" MACINFO_DEPLOYMENT_TARGET="$deployment" \
     'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO test

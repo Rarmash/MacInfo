@@ -13,7 +13,7 @@ if [ "$legacy_profile" = yes ]; then
     . "$root/scripts/legacy-intel.sh"
     build_legacy_app
 else
-    xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
+    profile_xcodebuild -project "$project" -scheme MacInfo -sdk macosx \
         -configuration "$configuration" -destination 'generic/platform=macOS' \
         -derivedDataPath "$derived" MACINFO_DEPLOYMENT_TARGET="$deployment" \
         'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
