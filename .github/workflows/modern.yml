@@ -2,6 +2,11 @@ name: Modern build
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_rc_zip:
+        description: Upload the RC ZIP to public-repo Actions for one day (owner approval required)
+        type: boolean
+        default: false
   push:
     branches: [master]
     paths:
@@ -88,15 +93,34 @@ jobs:
 
       - name: Package the Universal ZIP
         id: package
-        run: ./scripts/package.sh modern
+        run: |
+          ./scripts/package.sh modern
+          cat build/modern/dist/MacInfo-*-modern-universal-verification.txt | tee build/modern/reports/package.txt
+          version=$(sed -n 's/^version=//p' build/modern/reports/package.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Upload canonical Universal ZIP and checksum
+        # Do not publish 1.0 candidate bytes even if the source is built under another ref.
+        if: steps.package.outputs.version != '1.0.0' && github.ref != 'refs/heads/release-1.0-rc' && github.head_ref != 'release-1.0-rc'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: macinfo-modern-universal
           path: build/modern/dist/
           if-no-files-found: error
           retention-days: 10
+
+      - name: Upload only the approved RC package
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release-1.0-rc' && inputs.upload_rc_zip && steps.package.outputs.version == '1.0.0'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-modern-rc
+          path: |
+            build/modern/dist/MacInfo-*-modern-universal.zip
+            build/modern/dist/MacInfo-*-modern-universal-SHA256.txt
+            build/modern/dist/MacInfo-*-modern-universal-verification.txt
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Record step outcomes
         if: always()
