@@ -57,15 +57,6 @@ select_profile() {
     app="$derived/Build/Products/$configuration/MacInfo.app"
 }
 
-# The shared Xcode project defaults to Standalone Modern. Keep the
-# experimental Big Sur package on its own published version line.
-profile_xcodebuild() {
-    if [ "$profile" = big-sur ]; then
-        set -- "$@" MARKETING_VERSION=0.7.2 CURRENT_PROJECT_VERSION=26
-    fi
-    xcodebuild "$@"
-}
-
 build_arguments() {
     requested_profile=modern
     requested_configuration=$1
