@@ -166,3 +166,14 @@ These observations apply only to the listed model, OS, profile and app build. Bu
 | MacBook Pro (14-inch, M5 Pro, Mac17,9) | macOS 27.2.1 (26B131) | x86_64 | 0.7.2 (26) / `legacy-intel` | Rosetta 2 | Mac17,9, M5 Pro, 24 GB, translated execution | Published AppKit UI capture under Rosetta 2; not historical Intel OS testing. | [Record](https://github.com/Rarmash/MacInfo/blob/master/docs/screenshots/legacy-overview.png) |
 | Macintosh 128K | System 1.0 | 68k | 0.6.3 (23) / `classic-early-68k` | Known issue (emulator) | Mini vMac, write-protected startup disk | Finder can lose long Clipboard exports after Quit. Use a writable copy of the startup disk. The app can remain on a separate transfer disk. | [Record](https://github.com/Rarmash/MacInfo/blob/master/docs/compatibility/early-mfs.md) |
 | Macintosh 512K | System 1.1 | 68k | 0.6.3 (23) / `classic-early-68k` | Known issue (emulator) | Mini vMac, write-protected startup disk | Finder can lose long Clipboard exports after Quit. Use a writable copy of the startup disk. The app can remain on a separate transfer disk. | [Record](https://github.com/Rarmash/MacInfo/blob/master/docs/compatibility/early-mfs.md) |
+
+## MacInfo 0.7.2 Modern functional runs
+
+Two operator-reported QA Toolkit runs used the same [standalone Modern archive](https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-modern-universal.zip), MacInfo 0.7.2 (build 26), on a 14-inch MacBook Pro (Mac17,9, Apple M5 Pro, 24 GB RAM) running macOS 27.2.1 (26B131). These checks did not exercise the experimental all-in-one dispatcher.
+
+| Execution | Build | Static | Launch | Functional | Stability | Physical |
+| --- | --- | --- | --- | --- | --- | --- |
+| Native ARM64 | Untested | Passed | Passed | Passed for the workflows listed below | Untested | Passed on this Apple Silicon Mac only |
+| x86_64 via Rosetta 2 | Untested | Passed | Passed | Passed within the reported translated run | Untested | Not applicable to this translated execution |
+
+In the native run, CPU and RAM readings were checked against `system_profiler` and `sysctl`. The operator also checked the interface, refresh, copying values, both summaries, and quitting. The Rosetta 2 result is for the Modern profile, not Legacy AppKit; it does not verify launch on Intel hardware or an older macOS release. Both runs are partially tested, not a full compatibility or stability pass. This section does not start Phase 8.
