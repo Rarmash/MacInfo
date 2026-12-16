@@ -1,9 +1,10 @@
 # Phase 8 QA foundation
 
-Phase 6.3 defines the checklist but does not start Phase 8. MacInfo 1.0
-requires positive evidence for each claimed configuration and an explicit
-status for each unclaimed one. Do not fold different Finder builds,
-models, boot modes or architecture slices into a single pass.
+Phase 8 remains planned, not started. This checklist describes comprehensive
+validation, not a prerequisite for the Standalone Modern 1.0 release. See the
+[separate Modern release gate](../../ROADMAP.md#standalone-modern-10).
+Do not fold different Finder builds, models, boot modes or architecture
+slices into a single pass.
 
 ## Status per exact configuration
 
@@ -40,7 +41,7 @@ The [compatibility matrix](matrix.md) retains the historical and current
 source evidence. In Phase 8, expand each row family before claiming
 support, then attach reproducible evidence for each positive cell.
 
-## 1.0 gate
+## Evidence gates for widening support
 
 - No known release blocker in a claimed configuration: wrong machine/OS
   data, startup crash, data loss, broken archive or incorrect executable

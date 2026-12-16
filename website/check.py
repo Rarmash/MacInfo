@@ -83,7 +83,15 @@ def main():
         for i in range(len(data[1]))
     ]
     assert downloads.options["choose-arch"] == ["", *build.ARCH]
-    assert {"main-packages", "choose", "advanced-downloads", "install"} <= downloads.ids
+    assert {"standalone-modern", "main-packages", "choose", "advanced-downloads", "install"} <= downloads.ids
+    download_html = (out / "downloads.html").read_text(encoding="utf-8")
+    assert download_html.index('id="standalone-modern"') < download_html.index('id="main-packages"')
+    assert all(f"<strong>{label}:</strong>" in download_html for label in
+               ("Release Status", "Build Targets", "Runtime Evidence"))
+    assert "The 1.0 RC is not a public download." in download_html
+    assert "/releases/download/v1." not in download_html
+    assert download_html.index(refs["modern"]) < download_html.index(refs["universal"])
+    assert "downloads.html#standalone-modern" in pages["index.html"].links
     standalone_keys = {
         key for _, data in [classic, modern] for row in data for cell in row
         for _, _, key in build.LINK.findall(cell)

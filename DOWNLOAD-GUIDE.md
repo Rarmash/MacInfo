@@ -4,9 +4,11 @@
 
 Choose a build using your operating system version and processor architecture. You do not need Xcode, a compiler or an SDK to run the prebuilt application.
 
-[Release page][release] · [Installation instructions][install] · [Checksums][checksums] · [Compatibility evidence][matrix]
+[Download Standalone Modern][modern] · [Experimental packages and other profiles][release] · [Installation instructions][install] · [Checksums][checksums] · [Compatibility evidence][matrix]
 
-> This is an experimental pre-release. The tables describe intended build targets, not a guarantee of runtime compatibility. For the most predictable starting point, choose the standalone build for your OS rather than the experimental all-in-one package.
+- **Release Status:** The primary download is Standalone Modern. The 1.0 RC is under review and is not a public download. All links in the profile tables still point to the published 0.7.2 (26) Public Preview; Compact MFS, Classic Fat and Historical Universal remain experimental.
+- **Build Targets:** Standalone Modern targets ARM64 and x86_64 on macOS 12.0 and later. This does not claim Monterey or native Intel validation. The profile tables show technical targets only.
+- **Runtime Evidence:** See the [build 26 Modern runs](docs/compatibility/matrix.md#macinfo-072-modern-functional-runs) for the exact OS/build, execution environment and test scope. Do not treat those results as a first-launch check of the RC.
 
 ## 1. Find your Mac's operating system and processor
 
@@ -68,7 +70,7 @@ Examples:
 - Intel Mac running macOS 10.15.7 → [Legacy Intel][intel].
 - Apple Silicon Mac running macOS 11 → [Big Sur][big]; running macOS 12 or later → [Modern][modern].
 
-## 4. Optional: one application for OS X/macOS
+## 4. Experimental: Historical Universal for OS X/macOS
 
 [Download the experimental Universal ZIP (1.90 MiB)][universal]. It contains five Mach-O dispatcher architectures and all 11 OS X/macOS profiles. The offline dispatcher selects an embedded app according to the executing CPU slice and OS version. It does **not** contain the Classic applications or run on System 1–9.
 
@@ -77,6 +79,8 @@ The full Universal package passed static architecture and packaging checks, but 
 ## 5. Install and launch
 
 **OS X/macOS:** Extract the downloaded ZIP with a compatible archive utility, preserving the `.app` bundle and executable permissions. Open MacInfo.app from Finder. If the OS blocks an unsigned or untrusted app, review the security message and the project's instructions before proceeding; do not disable system-wide security protections.
+
+**Modern first launch:** Download the ZIP from the official release (or use the exact archive delivered privately for RC testing), compare its SHA-256 with the matching manifest, extract it using Finder, and open MacInfo.app from Finder. The ad-hoc signature is not Developer ID signing or notarization. If macOS only warns that the developer cannot be verified or that Apple cannot check the app, and you trust the source and verified the download, follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445) for this app. If macOS reports damage or malware, or your security policy provides no approval option, stop and report the exact message. Do not remove quarantine or disable Gatekeeper.
 
 **Classic Mac OS:** A `.dsk` file is a transfer disk, not a boot disk. Boot your own compatible System/Finder disk, mount the MFS or HFS transfer image as a second disk, and open MacInfo in Finder. On System 1.0, insert the MFS transfer image after Finder appears. If using a ZIP instead, extract the MacBinary (`.bin`) file and decode it using a MacBinary-capable utility that preserves both forks and Finder metadata (`APPL/McIn`). Do not just change the `.bin` filename extension or transfer only the data fork. Physical floppy writing requires suitable hardware and software and has not been validated.
 

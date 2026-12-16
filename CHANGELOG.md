@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 (build 27; unpublished Standalone Modern RC)
+
+- Update Standalone Modern bundle version and build, including the values shown by the existing About panel and report headers. No changes to data collection, refresh, copying or reports other than version metadata.
+- Make Standalone Modern the primary download path. Keep historical packages experimental and published 0.7.2 assets unchanged.
+- Separate the release channel, technical build targets and version-specific runtime evidence.
+
 ## 0.7.0 (build 24; candidate)
 
 - Add an offline native dispatcher prototype with explicit OS/CPU routing and a local deterministic package verifier.

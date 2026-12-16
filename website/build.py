@@ -213,25 +213,33 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
         + "</optgroup>" for title, ident, data in
         [("Classic", "classic", classic), ("Mac OS X / macOS", "macos", modern)])
     arch_options = "".join(f'<option value="{a}">{label}</option>' for a, label in zip(ARCH, ARCH_DESCRIPTIONS))
-    return f"""{intro("Get MacInfo", "Download MacInfo", "Three packages cover the main Macintosh eras. If you’re unsure which to use, check your OS and processor below.")}
+    return f"""{intro("Get MacInfo", "Download MacInfo", "Start with Standalone Modern on current macOS. Historic packages and individual profiles are available below.")}
+<section class="section" aria-labelledby="standalone-modern">
+  <article class="card"><p class="eyebrow">Primary download · Standalone</p><h2 id="standalone-modern">Standalone Modern</h2>
+  <p class="actions">{btn(f"Download Standalone Modern ({tag})", refs["modern"], True)}</p>
+  <p><strong>Release Status:</strong> The public download is {e(tag)} (build {e(build)}), {e(label)}. The 1.0 RC is not a public download.</p>
+  <p><strong>Build Targets:</strong> ARM64 and x86_64; macOS 12.0 minimum. Monterey and native Intel are technical targets, not verified support claims.</p>
+  <p><strong>Runtime Evidence:</strong> The public build was tested on macOS 27.2.1 on Apple Silicon, natively and via Rosetta 2. That does not verify the RC or other configurations. <a href="compatibility.html">See the evidence</a>.</p>
+  <p><a href="{repo_url("DOWNLOAD-GUIDE.md#5-install-and-launch")}">First launch and Gatekeeper</a> · <a href="#install">Verify your download</a></p></article>
+</section>
 <aside class="notice" id="release-summary" data-guide-tag="{e(tag)}">
   <p class="eyebrow">Latest published release</p>
   <p><strong id="release-version">{e(latest_tag)}</strong> · <span id="release-state">{e(latest_state)}{latest_date_html}</span></p>
   <p><a id="release-link" href="{e(latest_url)}">Full release notes</a></p>
-  <p id="release-snapshot" class="muted" aria-live="polite">The packages below are from the Download Guide for {e(tag)} (build {e(build)}).</p>
+  <p id="release-snapshot" class="muted" aria-live="polite">The links on this page are pinned to {e(tag)} (build {e(build)}).</p>
 </aside>
 <section class="section" aria-labelledby="main-packages">
-<div class="heading-row"><h2 id="main-packages">Main packages</h2><a href="#choose">Need help choosing?</a></div>
+<div class="heading-row"><h2 id="main-packages">Experimental downloads · {e(tag)}</h2><a href="#choose">Need help choosing?</a></div>
 <div class="feature-grid download-grid">
-  <article class="card"><p class="eyebrow">OS X / macOS · Experimental</p><h3>MacInfo Universal</h3>
+  <article class="card"><p class="eyebrow">OS X / macOS · Experimental</p><h3>MacInfo Historical Universal</h3>
   <p>One unsigned app with five loader architectures and 11 native OS X/macOS builds. Packaging was checked, but historical Finder launch is not confirmed. It does not run on Classic Mac OS.</p>
   <p class="actions">{btn("Download Universal ZIP", refs["universal"], True)}</p>
   <p class="muted">For a more predictable starting point, <a href="#choose">choose a standalone build</a>.</p></article>
-  <article class="card"><p class="eyebrow">Classic Mac OS · 68k / PowerPC</p><h3>MacInfo Classic Fat</h3>
+  <article class="card"><p class="eyebrow">Classic Mac OS · 68k / PowerPC · Experimental</p><h3>MacInfo Classic Fat</h3>
   <p>One Classic application for compatible later 68k and PowerPC Macs. Use the 800 KiB transfer image only on systems that can mount HFS. PowerPC requires compatible CFM.</p>
   <p class="actions">{btn("Download Classic Fat HFS", refs["hfs"], True)}</p>
   <p class="muted"><a href="{e(refs["fat"])}">Classic Fat ZIP</a> (MacBinary)</p></article>
-  <article class="card"><p class="eyebrow">Original Macintosh · 68k</p><h3>MacInfo Compact</h3>
+  <article class="card"><p class="eyebrow">Original Macintosh · 68k · Experimental</p><h3>MacInfo Compact</h3>
   <p>For early System Software on the Macintosh 128K and 512K. Use the 400 KiB MFS transfer image, or decode the MacBinary archive with both forks intact.</p>
   <p class="actions">{btn("Download Compact MFS", refs["mfs"], True)}</p>
   <p class="muted"><a href="{e(refs["compact"])}">Compact ZIP</a> (MacBinary)</p></article>
@@ -239,7 +247,7 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
 <p class="muted">The disk images are transfer disks, not boot disks. <a href="#install">Installation and checksums</a> · <a href="compatibility.html">Compatibility evidence</a></p>
 </section>
 <section class="section" id="choose"><h2>Choose a build</h2>
-<p>Find the exact OS in About This Mac or About This Macintosh. Use the Mac’s processor architecture, not the architecture of a translated process. A build match does not mean MacInfo was tested on your Mac.</p>
+<p>Find the exact OS in About This Mac or About This Macintosh. Use the Mac’s processor architecture, not the architecture of a translated process. The chooser suggests a published {e(tag)} build by its technical target, not by verified support.</p>
 <form id="build-chooser" class="chooser" hidden>
 <label>Operating system / hardware<select id="choose-os" required><option value="">Choose an OS or range</option>{options}</select></label>
 <label>Processor architecture<select id="choose-arch" required><option value="">Choose an architecture</option>{arch_options}</select></label>
@@ -249,7 +257,7 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
 <p><a href="{repo_url("DOWNLOAD-GUIDE.md")}">Read the complete Download Guide</a> · <a href="compatibility.html">Check the evidence</a></p>
 </section>
 <section class="section" id="advanced-downloads"><h2>Advanced Downloads</h2>
-<p>Find all 15 standalone profiles by OS and architecture. Use this list if you need a specific build or the Universal package does not launch.</p>
+<p>Find all 15 standalone profiles from {e(tag)} by OS and architecture. Use this list if you need a specific build or Historical Universal does not launch.</p>
 <details><summary>Show standalone profiles</summary>
 {download_table("System Software and Classic Mac OS", "classic", classic, refs)}
 {download_table("Mac OS X, OS X and macOS", "macos", modern, refs)}
@@ -373,8 +381,8 @@ def home(shots, count, profile_count, impl_count):
 <div class="hero-copy"><p class="eyebrow"><span class="preview-dot"></span> Public Preview · Open source</p>
 <h1>One utility.<br>Every generation<br class="hero-break"> of Macintosh.</h1>
 <p class="lede">MacInfo is a native, open-source utility for inspecting hardware and system information, from the original Macintosh to Apple Silicon.</p>
-<p class="actions">{btn("Download MacInfo", "downloads.html", True)}{btn("View on GitHub", GH)}</p>
-<p class="muted">An experimental preview. Historical reach is a target, not a claim that every Mac has been tested. <a href="compatibility.html">See the evidence.</a></p>
+<p class="actions">{btn("Download Standalone Modern", "downloads.html#standalone-modern", True)}{btn("View on GitHub", GH)}</p>
+<p class="muted">Standalone Modern is the path to 1.0. Historical packages remain experimental; the target range is not a list of tested Macs. <a href="compatibility.html">See the evidence.</a></p>
 </div><div class="hero-visual">
 <div class="hero-modern">{fig(story[-1][2], True, False)}</div>
 <div class="hero-classic">{fig(story[0][2], True, False)}</div>
@@ -423,10 +431,10 @@ def roadmap(refs):
         ("05", "Original Macintosh", "A Compact build for the first generation, with its own transfer disk.", repo_url("docs/phases/phase-6.2.md")),
         ("06", "Universal packaging", "One experimental OS X/macOS app, with Classic packages kept separate.", repo_url("docs/phases/phase-7.2.md")),
         ("07", "Public Preview", "Published builds and an invitation to report real-world results.", refs["release"]),
-        ("Next", "Phase 8 · Comprehensive validation", "Planned, not started. Verify individual configurations before making compatibility claims.", repo_url("docs/compatibility/phase-8-qa.md")),
-        ("Goal", "MacInfo 1.0", "A release gated by compatibility evidence, not by a promised date.", repo_url("ROADMAP.md#phase-8--macinfo-10-release-validation")),
+        ("Next", "Standalone Modern 1.0", "Validate the exact archive and first Finder launch on the claimed configuration. Historical packages stay experimental.", repo_url("ROADMAP.md#standalone-modern-10")),
+        ("1.x", "Broader compatibility evidence", "Grow coverage with community reports. Comprehensive Phase 8 remains planned, not started, and is not required for Modern 1.0.", repo_url("docs/compatibility/phase-8-qa.md")),
     ]
-    return intro("From first launch to 1.0", "Roadmap", "MacInfo has grown backwards through Macintosh history. Comprehensive validation comes before a stable release.") + '<ol class="timeline">' + "".join(
+    return intro("From first launch to 1.0", "Roadmap", "Standalone Modern is the first stable release target. Historical validation continues separately.") + '<ol class="timeline">' + "".join(
         f'<li><span>{e(n)}</span><div><h2><a href="{e(url)}">{e(title)}</a></h2><p>{e(copy)}</p></div></li>'
         for n,title,copy,url in stages) + f'</ol><p><a href="{repo_url("ROADMAP.md")}">Full project roadmap</a></p>'
 
