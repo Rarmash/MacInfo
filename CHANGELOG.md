@@ -1,10 +1,11 @@
 # Changelog
 
-## 1.0.0 (build 27; unpublished Standalone Modern RC)
+## 1.0.0 (build 27)
 
-- Update Standalone Modern bundle version and build, including the values shown by the existing About panel and report headers. No changes to data collection, refresh, copying or reports other than version metadata.
-- Make Standalone Modern the primary download path. Keep historical packages experimental and published 0.7.2 assets unchanged.
-- Separate the release channel, technical build targets and version-specific runtime evidence.
+- Distribute all 15 standalone profiles, both Classic transfer disks and Historical Universal in one project release.
+- Standalone Modern is Stable; the other OS X/macOS profiles are Preview; Classic and Historical Universal are Experimental.
+- Preserve the exact checked Standalone Modern ZIP and document its build and first-launch evidence. Update version/build metadata across the package set without adding features.
+- Keep runtime evidence versioned and distinguish technical targets from verified configurations. Publish asset checksums and provenance with the release.
 
 ## 0.7.0 (build 24; candidate)
 

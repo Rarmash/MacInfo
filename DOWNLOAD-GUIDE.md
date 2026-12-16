@@ -1,14 +1,15 @@
 # MacInfo — Download guide
 
-**Version 0.7.2 (build 26) · Public Preview**
+**Version 1.0.0 (build 27) · Project release**
 
 Choose a build using your operating system version and processor architecture. You do not need Xcode, a compiler or an SDK to run the prebuilt application.
 
-[Download Standalone Modern][modern] · [Experimental packages and other profiles][release] · [Installation instructions][install] · [Checksums][checksums] · [Compatibility evidence][matrix]
+[Download Standalone Modern][modern] · [All 1.0 packages][release] · [Previous Public Preview][preview] · [Artifact manifest][manifest] · [Installation instructions][install] · [Checksums][checksums] · [Compatibility evidence][matrix]
 
-- **Release Status:** The primary download is Standalone Modern. The 1.0 RC is under review and is not a public download. All links in the profile tables still point to the published 0.7.2 (26) Public Preview; Compact MFS, Classic Fat and Historical Universal remain experimental.
-- **Build Targets:** Standalone Modern targets ARM64 and x86_64 on macOS 12.0 and later. This does not claim Monterey or native Intel validation. The profile tables show technical targets only.
-- **Runtime Evidence:** See the [build 26 Modern runs](docs/compatibility/matrix.md#macinfo-072-modern-functional-runs) for the exact OS/build, execution environment and test scope. Do not treat those results as a first-launch check of the RC.
+- **Release Status:** Standalone Modern is **Stable**. Other OS X/macOS standalone profiles are **Preview**. All Classic profiles, Classic transfer disks and Historical Universal are **Experimental**. These packages share one release and version, not one maturity level.
+- **Build Targets:** Use the tables to select a package by OS and CPU. A match is not a runtime guarantee.
+- **Runtime Evidence and Verified Configurations:** The exact build 27 Standalone Modern ZIP passed a first-launch and manual smoke check on one physical M5 Pro Mac with native ARM64. See the [build-specific evidence](docs/compatibility/matrix.md#macinfo-100-release-evidence) before assuming a broader configuration was tested.
+- **Known Limitations:** Monterey and native Intel remain targets for Modern, not verified configurations. Modern is ad-hoc signed and not notarized. Historical Universal is an unsigned wrapper and historical Finder dispatch is not verified for build 27. The separate Standalone Modern Universal ZIP does not contain this wrapper.
 
 ## 1. Find your Mac's operating system and processor
 
@@ -94,30 +95,32 @@ The full historical runtime validation is planned for [Phase 8][qa]. If your Mac
 
 MacInfo is distributed under the [MIT license][license] for its own code and resources. No Apple operating systems, ROMs or SDKs are included.
 
-[release]: https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2
-[install]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/INSTALL.txt
-[checksums]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/SHA256SUMS.txt
-[license]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/LICENSE
+[release]: https://github.com/Rarmash/MacInfo/releases/tag/v1.0.0
+[preview]: https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2
+[manifest]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/RELEASE-MANIFEST.json
+[install]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/INSTALL.txt
+[checksums]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/SHA256SUMS.txt
+[license]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/LICENSE
 [matrix]: https://github.com/Rarmash/MacInfo/blob/v0.7.2/docs/compatibility/matrix.md
 [classic-tests]: https://github.com/Rarmash/MacInfo/blob/v0.7.2/docs/phases/phase-6.3.md#historical-runtime
 [early]: https://github.com/Rarmash/MacInfo/blob/v0.7.2/docs/compatibility/early-mfs.md
 [qa]: https://github.com/Rarmash/MacInfo/blob/v0.7.2/docs/compatibility/phase-8-qa.md
 [issues]: https://github.com/Rarmash/MacInfo/issues/new
-[mfs]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-classic-early-68k-400k.dsk
-[compact]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-classic-early-68k.zip
-[hfs]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-classic-fat-800k.dsk
-[68k]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-classic-68k.zip
-[ppc]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-classic-ppc.zip
-[fat]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-classic-fat.zip
-[cheetah]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-cheetah.zip
-[puma]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-puma.zip
-[jaguar]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-jaguar.zip
-[panther]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-panther.zip
-[tiger]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-tiger.zip
-[leopard]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-leopard.zip
-[snow]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-snow-leopard.zip
-[lion]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-lion.zip
-[intel]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-legacy-intel.zip
-[big]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-big-sur.zip
-[modern]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-modern-universal.zip
-[universal]: https://github.com/Rarmash/MacInfo/releases/download/v0.7.2/MacInfo-0.7.2-build26-universal.zip
+[mfs]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-classic-early-68k-400k.dsk
+[compact]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-classic-early-68k.zip
+[hfs]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-classic-fat-800k.dsk
+[68k]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-classic-68k.zip
+[ppc]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-classic-ppc.zip
+[fat]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-classic-fat.zip
+[cheetah]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-cheetah.zip
+[puma]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-puma.zip
+[jaguar]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-jaguar.zip
+[panther]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-panther.zip
+[tiger]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-tiger.zip
+[leopard]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-leopard.zip
+[snow]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-snow-leopard.zip
+[lion]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-lion.zip
+[intel]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-legacy-intel.zip
+[big]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-big-sur.zip
+[modern]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-modern-universal.zip
+[universal]: https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-build27-universal.zip

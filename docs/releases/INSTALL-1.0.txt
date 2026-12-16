@@ -1,0 +1,55 @@
+MacInfo 1.0.0 (build 27) — Installation and transfer
+==================================================
+Download only from https://github.com/Rarmash/MacInfo/releases/tag/v1.0.0.
+Find your OS and CPU and choose a package using DOWNLOAD-GUIDE.md.
+Standalone Modern is Stable; other OS X/macOS standalone profiles are
+Preview; Classic packages and Historical Universal are Experimental.
+Use SHA256SUMS.txt to check the downloaded file. On a modern Mac:
+    shasum -a 256 MacInfo-1.0.0-modern-universal.zip
+Match the full digest against the manifest. A checksum is not a publisher
+signature. RELEASE-MANIFEST.json lists artifact origins, targets and checks.
+
+Standalone Modern Universal — modern macOS
+------------------------------------------
+Choose the standalone ZIP first on eligible modern macOS configurations.
+It contains ARM64 and x86_64, with a technical floor of macOS 12.0. This
+does not establish native Intel or Monterey runtime support. Build 27
+passed a manual smoke and first-launch check on one physical Apple M5 Pro
+Mac, natively on ARM64. Extract the ZIP and open MacInfo.app from Finder.
+
+The Modern app has an ad-hoc signature, not Developer ID or notarization.
+If macOS warns that the developer could not be verified and you trust
+the verified download, use Apple's per-app approval path in System
+Settings > Privacy & Security > Open Anyway when available. Do not remove
+quarantine or disable system-wide protections. If macOS reports damage
+or malware, or organization policy forbids approval, stop. Apple guide:
+https://support.apple.com/en-us/102445
+
+Other OS X/macOS packages
+------------------------
+Use the standalone package matching your OS and processor first. Extract
+the complete app bundle and preserve its executable permissions.
+Historical Universal contains 11 OS X/macOS profiles and five dispatcher
+architectures, not the Classic applications. The outer wrapper is unsigned
+and historical Finder launch is not confirmed for build 27. Use an
+individual profile if it does not open or select the expected app.
+
+Classic packages
+----------------
+Use Compact MFS (400 KiB) for the original Macintosh targets, or Classic
+Fat HFS (800 KiB) for eligible later 68k or PowerPC with compatible CFM.
+These are transfer images, not boot disks. Start a lawful compatible OS
+of your own, then mount the transfer image as a second disk. On System
+1.0, insert the MFS disk after Finder appears. For long Clipboard summaries
+on System 1.0/1.1, use a writable working copy of the startup disk.
+The application can stay on its separate transfer disk.
+
+If transferring a ZIP, extract and decode MacInfo.bin with a MacBinary
+utility that preserves both forks and Finder metadata (APPL/McIn).
+Do not simply rename the .bin or copy only its data fork. Physical floppy
+writing requires suitable equipment and is not verified for build 27.
+
+See the Compatibility Matrix for versioned observations and limitations.
+Older tests, emulation, CI and Rosetta do not prove native runtime on a
+different physical Mac or OS. No Apple ROMs, operating systems, SDKs or
+compilers are included. MacInfo code and resources are licensed under MIT.

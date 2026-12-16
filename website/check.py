@@ -88,16 +88,19 @@ def main():
     assert download_html.index('id="standalone-modern"') < download_html.index('id="main-packages"')
     assert all(f"<strong>{label}:</strong>" in download_html for label in
                ("Release Status", "Build Targets", "Runtime Evidence"))
-    assert "The 1.0 RC is not a public download." in download_html
-    assert "/releases/download/v1." not in download_html
+    assert "Standalone Modern is Stable" in download_html
+    assert "packages are Preview" in download_html or "profiles are Preview" in download_html
+    assert "/releases/download/v0.7.2/" not in download_html
     assert download_html.index(refs["modern"]) < download_html.index(refs["universal"])
+    assert all(f'data-package-status="{status}"' in download_html for status in ("Stable", "Preview", "Experimental"))
     assert "downloads.html#standalone-modern" in pages["index.html"].links
     standalone_keys = {
         key for _, data in [classic, modern] for row in data for cell in row
         for _, _, key in build.LINK.findall(cell)
     } - {"mfs", "hfs"}
     assert len(standalone_keys) == 15
-    asset_keys = standalone_keys | {"universal", "mfs", "hfs", "install", "checksums", "license"}
+    asset_keys = standalone_keys | {"universal", "mfs", "hfs", "install", "checksums", "license", "manifest"}
+    assert len(asset_keys) == 22
     assert {refs[key] for key in asset_keys} <= set(downloads.links)
     assert build.repo_url("DOWNLOAD-GUIDE.md") in downloads.links
     assert build.repo_url("docs/compatibility/matrix.md") in pages["compatibility.html"].links

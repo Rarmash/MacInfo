@@ -146,7 +146,7 @@ def guide_data(guide):
     version, build, label = meta.groups()
     tag = refs["release"].removeprefix(GH + "/releases/tag/")
     require(tag == f"v{version}", "Guide version and release tag disagree")
-    for key in ["universal", "install", "checksums", "license", "compact", "fat", "68k", "ppc", "mfs", "hfs"]:
+    for key in ["universal", "install", "checksums", "license", "compact", "fat", "68k", "ppc", "mfs", "hfs", "manifest"]:
         require(refs[key].startswith(f"{GH}/releases/download/{tag}/"), f"Unexpected download target: {key}")
     require(len({key for row in classic + modern for cell in row for _, _, key in LINK.findall(cell)}
                 - {"mfs", "hfs"}) >= 1, "Profile references missing")
@@ -186,8 +186,12 @@ def download_table(heading, identifier, data, refs):
     cells = "".join(f'<th scope="col">{e(title)}</th>' for title in header)
     output = [f'<div class="table-wrap" tabindex="0" role="region" aria-label="{heading}"><table><caption>{heading}</caption><thead><tr>{cells}</tr></thead><tbody>']
     for i, row in enumerate(rows):
-        cols = "".join(f'<td data-arch="{e(header[j])}">{inline(value, refs)}</td>'
-                       for j, value in enumerate(row[1:], start=1))
+        cols = ""
+        for j, value in enumerate(row[1:], start=1):
+            keys = {key for _, _, key in LINK.findall(value)}
+            status = ("Experimental" if identifier == "classic" else
+                      "Stable" if "modern" in keys else "Preview") if keys else ""
+            cols += f'<td data-arch="{e(header[j])}" data-package-status="{status}">{inline(value, refs)}</td>'
         output.append(f'<tr id="{identifier}-{i}"><th scope="row">{e(row[0])}</th>{cols}</tr>')
     return "".join(output) + "</tbody></table></div>"
 
@@ -215,11 +219,12 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
     arch_options = "".join(f'<option value="{a}">{label}</option>' for a, label in zip(ARCH, ARCH_DESCRIPTIONS))
     return f"""{intro("Get MacInfo", "Download MacInfo", "Start with Standalone Modern on current macOS. Historic packages and individual profiles are available below.")}
 <section class="section" aria-labelledby="standalone-modern">
-  <article class="card"><p class="eyebrow">Primary download · Standalone</p><h2 id="standalone-modern">Standalone Modern</h2>
+  <article class="card"><p class="eyebrow">Stable · standalone</p><h2 id="standalone-modern">Standalone Modern</h2>
   <p class="actions">{btn(f"Download Standalone Modern ({tag})", refs["modern"], True)}</p>
-  <p><strong>Release Status:</strong> The public download is {e(tag)} (build {e(build)}), {e(label)}. The 1.0 RC is not a public download.</p>
+  <p><strong>Release Status:</strong> Standalone Modern is Stable in MacInfo {e(tag)} (build {e(build)}). The other OS X/macOS standalone profiles are Preview. Classic and Historical Universal are Experimental.</p>
   <p><strong>Build Targets:</strong> ARM64 and x86_64; macOS 12.0 minimum. Monterey and native Intel are technical targets, not verified support claims.</p>
-  <p><strong>Runtime Evidence:</strong> The public build was tested on macOS 27.2.1 on Apple Silicon, natively and via Rosetta 2. That does not verify the RC or other configurations. <a href="compatibility.html">See the evidence</a>.</p>
+  <p><strong>Runtime Evidence:</strong> The build 27 Standalone Modern ZIP passed a first-launch and manual smoke check on one physical Apple M5 Pro Mac, natively on ARM64. <a href="compatibility.html">See the evidence</a>.</p>
+  <p><strong>Known Limitations:</strong> The app is ad-hoc signed, without Developer ID or Apple notarization. Monterey and native Intel remain unverified.</p>
   <p><a href="{repo_url("DOWNLOAD-GUIDE.md#5-install-and-launch")}">First launch and Gatekeeper</a> · <a href="#install">Verify your download</a></p></article>
 </section>
 <aside class="notice" id="release-summary" data-guide-tag="{e(tag)}">
@@ -233,7 +238,7 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
 <div class="feature-grid download-grid">
   <article class="card"><p class="eyebrow">OS X / macOS · Experimental</p><h3>MacInfo Historical Universal</h3>
   <p>One unsigned app with five loader architectures and 11 native OS X/macOS builds. Packaging was checked, but historical Finder launch is not confirmed. It does not run on Classic Mac OS.</p>
-  <p class="actions">{btn("Download Universal ZIP", refs["universal"], True)}</p>
+  <p class="actions">{btn("Download Historical Universal ZIP", refs["universal"], True)}</p>
   <p class="muted">For a more predictable starting point, <a href="#choose">choose a standalone build</a>.</p></article>
   <article class="card"><p class="eyebrow">Classic Mac OS · 68k / PowerPC · Experimental</p><h3>MacInfo Classic Fat</h3>
   <p>One Classic application for compatible later 68k and PowerPC Macs. Use the 800 KiB transfer image only on systems that can mount HFS. PowerPC requires compatible CFM.</p>
@@ -257,7 +262,7 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
 <p><a href="{repo_url("DOWNLOAD-GUIDE.md")}">Read the complete Download Guide</a> · <a href="compatibility.html">Check the evidence</a></p>
 </section>
 <section class="section" id="advanced-downloads"><h2>Advanced Downloads</h2>
-<p>Find all 15 standalone profiles from {e(tag)} by OS and architecture. Use this list if you need a specific build or Historical Universal does not launch.</p>
+<p>Find all 15 standalone profiles from {e(tag)} by OS and architecture. Standalone Modern is Stable; other OS X/macOS profiles are Preview; Classic profiles are Experimental. The chooser matches technical targets, not verified configurations.</p>
 <details><summary>Show standalone profiles</summary>
 {download_table("System Software and Classic Mac OS", "classic", classic, refs)}
 {download_table("Mac OS X, OS X and macOS", "macos", modern, refs)}
@@ -267,7 +272,7 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
 <section class="section feature-grid" id="install">
  <article class="card"><h2>Install &amp; transfer</h2><p>On OS X/macOS, extract the ZIP without losing app permissions and open the app in Finder. For Classic, mount a transfer image as a second disk after booting, or decode the MacBinary archive with both forks and Finder metadata intact.</p>
  <p>For long Clipboard exports on System 1.0 or 1.1, use a writable copy of the startup disk. Do not disable system-wide security protections to open a download.</p><a href="{e(refs["install"])}">Full installation instructions (TXT)</a></article>
- <article class="card"><h2>Verify your download</h2><p>Compare the downloaded file with its SHA-256 entry. A checksum checks integrity; it is not a publisher signature.</p><p><a href="{e(refs["checksums"])}">SHA256SUMS.txt</a> · <a href="{e(refs["license"])}">MIT License</a></p></article>
+ <article class="card"><h2>Verify your download</h2><p>Compare the downloaded file with its SHA-256 entry. A checksum checks integrity; it is not a publisher signature.</p><p><a href="{e(refs["checksums"])}">SHA256SUMS.txt</a> · <a href="{e(refs["license"])}">MIT License</a> · <a href="{e(refs["manifest"])}">Artifact manifest</a></p></article>
 </section>"""
 
 
@@ -378,11 +383,11 @@ def home(shots, count, profile_count, impl_count):
     ]
     cards = "".join(f'<article class="card"><p class="eyebrow">{e(era)}</p><h3>{e(label)}</h3>{fig(s)}</article>' for era,label,s in story)
     return f"""<section class="hero">
-<div class="hero-copy"><p class="eyebrow"><span class="preview-dot"></span> Public Preview · Open source</p>
+<div class="hero-copy"><p class="eyebrow"><span class="preview-dot"></span> MacInfo 1.0 · Open source</p>
 <h1>One utility.<br>Every generation<br class="hero-break"> of Macintosh.</h1>
 <p class="lede">MacInfo is a native, open-source utility for inspecting hardware and system information, from the original Macintosh to Apple Silicon.</p>
 <p class="actions">{btn("Download Standalone Modern", "downloads.html#standalone-modern", True)}{btn("View on GitHub", GH)}</p>
-<p class="muted">Standalone Modern is the path to 1.0. Historical packages remain experimental; the target range is not a list of tested Macs. <a href="compatibility.html">See the evidence.</a></p>
+<p class="muted">One release includes Stable Modern and the Preview and Experimental packages. Technical targets are not a list of tested Macs. <a href="compatibility.html">See the evidence.</a></p>
 </div><div class="hero-visual">
 <div class="hero-modern">{fig(story[-1][2], True, False)}</div>
 <div class="hero-classic">{fig(story[0][2], True, False)}</div>
@@ -430,11 +435,11 @@ def roadmap(refs):
         ("04", "Classic Mac OS", "Toolbox profiles for 68k and PowerPC.", repo_url("docs/phases/phase-5.3.md")),
         ("05", "Original Macintosh", "A Compact build for the first generation, with its own transfer disk.", repo_url("docs/phases/phase-6.2.md")),
         ("06", "Universal packaging", "One experimental OS X/macOS app, with Classic packages kept separate.", repo_url("docs/phases/phase-7.2.md")),
-        ("07", "Public Preview", "Published builds and an invitation to report real-world results.", refs["release"]),
-        ("Next", "Standalone Modern 1.0", "Validate the exact archive and first Finder launch on the claimed configuration. Historical packages stay experimental.", repo_url("ROADMAP.md#standalone-modern-10")),
-        ("1.x", "Broader compatibility evidence", "Grow coverage with community reports. Comprehensive Phase 8 remains planned, not started, and is not required for Modern 1.0.", repo_url("docs/compatibility/phase-8-qa.md")),
+        ("07", "Public Preview", "Published builds and an invitation to report real-world results.", refs["preview"]),
+        ("1.0", "Unified project release", "Standalone Modern is Stable; Preview and Experimental packages are available in the same release.", repo_url("ROADMAP.md#macinfo-10")),
+        ("1.x", "Broader compatibility evidence", "Grow coverage with community reports. Comprehensive Phase 8 remains planned, not started, and is not required for MacInfo 1.0.", repo_url("docs/compatibility/phase-8-qa.md")),
     ]
-    return intro("From first launch to 1.0", "Roadmap", "Standalone Modern is the first stable release target. Historical validation continues separately.") + '<ol class="timeline">' + "".join(
+    return intro("From first launch to 1.0", "Roadmap", "MacInfo 1.0 includes all profiles. Historical validation continues separately from the release.") + '<ol class="timeline">' + "".join(
         f'<li><span>{e(n)}</span><div><h2><a href="{e(url)}">{e(title)}</a></h2><p>{e(copy)}</p></div></li>'
         for n,title,copy,url in stages) + f'</ol><p><a href="{repo_url("ROADMAP.md")}">Full project roadmap</a></p>'
 
@@ -475,6 +480,7 @@ def main():
     detailed = text_file("docs/compatibility/matrix.md")
     require(qa_results.render_matrix(detailed, accepted_runs) == detailed,
             "Accepted QA Markdown is stale; run python3 website/qa_results.py render.")
+    matrix = f"""<aside class="notice"><p><strong>Verified Configurations:</strong> Build 27 Standalone Modern passed a first-launch and manual smoke test on one physical Apple M5 Pro Mac (native ARM64). Archived evidence is version-specific; the table below is not a claim that every Mac or OS pictured has been tested with build 27. <a href="{repo_url("docs/compatibility/matrix.md#macinfo-100-release-evidence")}">Read the full evidence and limits.</a></p></aside>""" + matrix
     matrix += qa_results.html_section(accepted_runs)
     profile_count = len({key for rows in (classic[1], modern[1]) for row in rows for cell in row
                          for _, _, key in LINK.findall(cell)} - {"mfs", "hfs"})

@@ -36,11 +36,11 @@ Phase 7 depends on testing historical launchers and OS-specific loader and signa
 
 The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Phase 6.2 is covered in its [phase record](docs/phases/phase-6.2.md). See [Phase 6.3](docs/phases/phase-6.3.md) for Classic consolidation and [Phase 7 packaging options](docs/compatibility/phase-7-packaging.md) for the preliminary design. The Phase 7.0 prototype and final distribution options are documented separately. Shipping, any release and Phase 8 remain separate decisions.
 
-## Standalone Modern 1.0
+## MacInfo 1.0
 
 - Ship Standalone Modern after verifying the exact archive, first Finder launch under Gatekeeper and a short manual smoke test on the configuration claimed. Reuse earlier functional results as evidence for unchanged code, not as direct results for a new build.
 - Keep the technical macOS 12 minimum and ARM64/x86_64 slices. Monterey and native Intel remain targets until supported by separate runtime evidence; do not hold a narrower Apple Silicon release on those checks.
-- Keep all 15 profiles and all published 0.7.2 assets. Compact MFS, Classic Fat and Historical Universal remain experimental. A stable Modern release does not promote those packages.
+- Ship all 15 standalone profiles and the historical packages together. Standalone Modern is Stable; the other OS X/macOS profiles are Preview; Classic and Historical Universal are Experimental. Keep the published 0.7.2 assets intact.
 
 ## Compatibility work in 1.x
 
