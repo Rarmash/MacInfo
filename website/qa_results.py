@@ -6,6 +6,7 @@ import html
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -49,7 +50,12 @@ CLASSIC_MODELS = frozenset((
 RUN_ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}")
 SHA = re.compile(r"[a-f0-9]{64}")
 TAG = re.compile(r"v[0-9]+(?:\.[0-9]+){1,3}(?:-(?:alpha|beta|rc|preview|dev)[.-]?[0-9]{0,8})?")
-OS = re.compile(r"(?:macOS |Mac OS X |Mac OS |System )?[0-9]{1,2}(?:\.[0-9]{1,3}){0,3}(?: \([0-9]{1,3}[A-Z][0-9]{1,6}[a-z]?\))?")
+OS = re.compile(r"(?:(macOS|Mac OS X|OS X|Mac OS|System Software|System) )?([0-9]{1,2}(?:\.[0-9]{1,3}){0,3})(?: \([0-9]{1,3}[A-Z][0-9]{1,6}[a-z]?\))?")
+ARCHES = frozenset(a for values in PROFILE_ARCHES.values() for a in values)
+# Exact family IDs only; do not infer CPU from a model identifier pattern.
+MODERN_APPLE_SILICON_MODELS = frozenset(("Mac17,9", "Macmini9,1", "Mac14,8"))
+MODERN_INTEL_MODELS = frozenset(("MacPro7,1", "Macmini8,1", "MacBookPro16,1", "MacBookPro16,4"))
+PPC_MODELS = frozenset(n for n in CLASSIC_MODELS if n.startswith(("Power Mac", "Power Macintosh")))
 MODEL = re.compile(r"(?:Mac(?:Book(?:Air|Pro)?|mini|Pro|Studio)?|iMac(?:Pro)?|PowerMac|PowerBook|iBook|Xserve)[1-9][0-9]?,[1-9][0-9]{0,2}")
 MAX_REPORT = 2 * 1024**2
 MAX_RUNS = 2_000
@@ -67,7 +73,9 @@ def bytes_read(path, limit):
     # Resolve the absolute parent without normalizing away a symlink.
     path = Path(path).absolute()
     require(path.resolve() == path and path.is_file(), "Expected an ordinary file without symlinks.")
-    with path.open("rb") as stream:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), "Expected an ordinary file.")
         raw = stream.read(limit + 1)
     require(len(raw) <= limit, "Input exceeds the size limit.")
     return raw
@@ -84,7 +92,9 @@ def json_read(path, limit):
     raw = bytes_read(path, limit)
     try:
         return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=pairs, parse_constant=invalid_constant)
-    except (UnicodeError, json.JSONDecodeError, RecursionError):
+    except QAError:
+        raise
+    except (ValueError, RecursionError):
         raise QAError("Malformed UTF-8 JSON.") from None
 
 def exact_keys(value, keys):
@@ -114,8 +124,18 @@ def artifact_profiles(filename, tag, build):
 def trust(data):
     entries = json_read(data / "releases.json", 128 * 1024)
     scenarios = json_read(data / "scenarios.json", 128 * 1024)
-    require(isinstance(scenarios, list) and all(isinstance(s, str) and re.fullmatch(r"[a-z0-9_./-]{1,80}", s)
-                                             for s in scenarios), "Invalid trusted scenario list.")
+    require(isinstance(scenarios, dict) and bool(scenarios), "Invalid trusted scenario policy.")
+    for key, rule in scenarios.items():
+        require(re.fullmatch(r"[a-z0-9_./-]{1,80}", key) and key != "custom" and
+                exact_keys(rule, ("providers", "arch", "profiles", "os_versions", "models")) and
+                isinstance(rule["arch"], str) and rule["arch"] in ARCHES and
+                all(isinstance(rule[x], list) and all(isinstance(v, str) for v in rule[x])
+                    for x in ("providers", "profiles", "os_versions", "models")) and
+                bool(rule["providers"]) and set(rule["providers"]) <= PROVIDERS.keys() and
+                bool(rule["profiles"]) and set(rule["profiles"]) <= PROFILES and
+                all(re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,3}(?:\.\*)?", v) for v in rule["os_versions"]) and
+                all(MODEL.fullmatch(v) or v in CLASSIC_MODELS for v in rule["models"]),
+                "Invalid trusted scenario policy.")
     require(isinstance(entries, dict) and bool(entries), "No trusted release manifests.")
     releases = {}
     for tag, meta in entries.items():
@@ -135,7 +155,71 @@ def trust(data):
             files[asset] = sha
         require(bool(files), "Empty trusted checksum manifest.")
         releases[tag] = (meta, files)
-    return releases, frozenset((*scenarios, "custom"))
+    return releases, scenarios
+
+def version_matches(observed, permitted):
+    if permitted.endswith(".*"):
+        prefix = permitted[:-2]
+        return observed == prefix or observed.startswith(prefix + ".")
+    def version_tuple(value):
+        return tuple(int(part) for part in (value + ".0.0.0").split(".")[:4])
+    return version_tuple(observed) == version_tuple(permitted)
+
+def consistent_configuration(row, scenarios):
+    rule = scenarios.get(row["scenario"])
+    provider, arch = row["provider"], row["execution_arch"]
+    model = row["hardware_model"]
+    profile = row["profile"]
+    observed_payload = row["selected_payload"]
+
+    if rule:
+        require(provider in rule["providers"] and profile in rule["profiles"] and
+                (not arch or arch == rule["arch"]) and
+                (not model or not rule["models"] or model in rule["models"]),
+                "Provider, profile, execution architecture, or model contradicts the selected scenario.")
+    # An unexpected Universal route can be useful failure evidence, but is
+    # never accepted as a positive/partial result. No payload is inferred.
+    if observed_payload and observed_payload != profile:
+        require(row["functional_status"] == "failed" and row["outcome"] == "failed",
+                "An unexpected selected payload must be recorded as a functional failure.")
+    # The Rosetta provider constrains the process without inventing a missing
+    # public execution_arch field.
+    effective_arch = arch or ("x86_64" if provider == "translated" else rule["arch"] if rule else "")
+    require(not effective_arch or effective_arch in PROFILE_ARCHES[observed_payload or profile],
+            "Effective execution architecture cannot load this payload.")
+    if model in CLASSIC_MODELS:
+        if model in PPC_MODELS:
+            possible = ("PPC", "PPC64") if model == "Power Mac G5" else ("PPC",)
+        else:
+            possible = ("68k",)
+        require(provider in ("physical", "emulator") and
+                (not effective_arch or effective_arch in possible) and
+                bool(set(possible).intersection(PROFILE_ARCHES[observed_payload or profile])),
+                "The reported classic machine cannot match this execution environment.")
+    if model in MODERN_APPLE_SILICON_MODELS:
+        possible = ("x86_64",) if provider == "translated" else ("ARM64",)
+        require(provider in ("physical", "translated") and
+                (not effective_arch or effective_arch in possible) and
+                bool(set(possible).intersection(PROFILE_ARCHES[observed_payload or profile])),
+                "The reported Apple Silicon hardware does not match this execution environment.")
+        require(row["scenario"] != "m1-big-sur" or model == "Macmini9,1",
+                "The known hardware model cannot be used for the M1 scenario.")
+    if model in MODERN_INTEL_MODELS:
+        possible = ("i386", "x86_64")
+        require(provider != "translated" and (not effective_arch or effective_arch in possible) and
+                bool(set(possible).intersection(PROFILE_ARCHES[observed_payload or profile])),
+                "The reported Intel hardware does not match this execution environment.")
+
+    if row["os"]:
+        brand, version = OS.fullmatch(row["os"]).groups()
+        classic = profile.startswith("classic-")
+        require((classic and int(version.split(".")[0]) < 10 and brand in (None, "Mac OS", "System", "System Software"))
+                or (not classic and int(version.split(".")[0]) >= 10 and brand in (None, "macOS", "Mac OS X", "OS X")),
+                "OS family contradicts the reported product profile.")
+        require(not rule or not rule["os_versions"] or
+                any(version_matches(version, v) for v in rule["os_versions"]),
+                "OS version does not match the selected scenario.")
+
 
 def validate(row, release_map, scenarios):
     require(exact_keys(row, FIELDS), "Run schema requires exactly the allowlisted public fields.")
@@ -156,7 +240,7 @@ def validate(row, release_map, scenarios):
     profiles = artifact_profiles(row["artifact"], tag, meta["build"])
     require(row["profile"] in profiles and (not row["selected_payload"] or row["selected_payload"] in profiles),
             "Profile or selected payload is not in this published artifact.")
-    require(row["scenario"] in scenarios and row["provider"] in PROVIDERS and
+    require((row["scenario"] in scenarios or row["scenario"] == "custom") and row["provider"] in PROVIDERS and
             (not row["execution_arch"] or row["execution_arch"] in
              PROFILE_ARCHES[row["selected_payload"] or row["profile"]]) and
             (row["provider"] != "translated" or row["execution_arch"] in ("x86_64", "")) and
@@ -177,6 +261,7 @@ def validate(row, release_map, scenarios):
             (("partially_tested",) if "passed" in applicable else ("untested", "partially_tested")) if "untested" in applicable else \
             ("passed",) if "passed" in applicable else ("na",)
         require(state in expected, "Overall status contradicts the supplied check statuses.")
+    consistent_configuration(row, scenarios)
     return row
 
 def records(document, expected_schema, trusted, limit):
@@ -228,9 +313,9 @@ def atomic(path, content):
         with os.fdopen(fd, "wb") as stream:
             stream.write(content)
             stream.flush()
-            os.fsync(stream.fileno())
             if path.exists():
                 os.fchmod(stream.fileno(), path.stat().st_mode & 0o777)
+            os.fsync(stream.fileno())
         os.replace(filename, path)
     finally:
         Path(filename).unlink(missing_ok=True)

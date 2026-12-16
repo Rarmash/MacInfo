@@ -1,5 +1,9 @@
 """Importer regressions. Use synthetic operator observations, never real evidence."""
+import errno
 import json
+import select
+import subprocess
+import sys
 import shutil
 import tempfile
 import unittest
@@ -162,8 +166,10 @@ class ImportTests(unittest.TestCase):
                         {"launch_status": "untested", "selected_payload": "modern"}):
             with self.subTest(changes=changes), self.assertRaises(qa.QAError):
                 qa.plan(self.give({**self.one, **changes}), self.data)
-        virt = {**self.two, "provider": "virtual", "execution_arch": "ARM64"}
-        emu = {**self.two, "provider": "emulator"}
+        virt = {**self.two, "scenario": "arm-vm-27", "provider": "virtual",
+                "execution_arch": "ARM64", "hardware_model": ""}
+        emu = {**self.two, "scenario": "intel-26-family", "provider": "emulator",
+               "os": "26.1", "hardware_model": ""}
         for row in (self.one, self.two, virt, emu):
             self.assertEqual(qa.plan(self.give(row), self.data)[2], [row])
         blocked = {**self.two, "static_status": "blocked", "outcome": "blocked"}
@@ -177,6 +183,174 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         # A successfully resumed run uses the same ID; it can now be approved.
         self.assertEqual(qa.apply(self.give(self.two), [qa.token(self.two)], self.data), 1)
+
+
+    def _classic(self):
+        return {**self.one, "scenario": "compact-128k-1.0", "provider": "emulator",
+                "profile": "classic-early-68k", "selected_payload": "classic-early-68k",
+                "hardware_model": "Macintosh 128K", "execution_arch": "68k", "os": "System 1.0",
+                "physical_status": "na", "artifact": "MacInfo-0.7.2-classic-early-68k-400k.dsk",
+                "artifact_sha256": "adbbc66deb553e908ed8692af1d99daeb76097e53787d4abb8d0bbca20ea7fb0"}
+
+    def test_scenario_model_arch_provider_and_profile_consistency(self):
+        classic = self._classic()
+        variants = [
+            (self.one, {"scenario": "m5-rosetta-27"}),
+            (self.one, {"scenario": "arm-vm-27"}),
+            (self.one, {"scenario": "compact-128k-1.0"}),
+            (self.one, {"execution_arch": "x86_64"}),
+            (self.one, {"hardware_model": "MacBookPro16,1"}),
+            (self.one, {"os": "26.9.9"}),
+            (self.two, {"execution_arch": "ARM64"}),
+            (self.two, {"scenario": "intel-26-family"}),
+            (self.one, {"scenario": "custom", "execution_arch": "x86_64"}),
+            (self.one, {"scenario": "custom", "hardware_model": "Power Mac G5"}),
+            (self.one, {"scenario": "custom", "hardware_model": "MacPro7,1"}),
+            (self.two, {"scenario": "custom", "hardware_model": "Macmini8,1"}),
+            (classic, {"hardware_model": "Macintosh 512K"}),
+            (classic, {"os": "System 2.0"}),
+            (classic, {"os": "macOS 1.0"}),
+            (classic, {"scenario": "custom", "os": "Mac OS X 10.1"}),
+            (classic, {"provider": "virtual"}),
+            (classic, {"hardware_model": "Mac17,9"}),
+            (classic, {"scenario": "custom", "provider": "translated",
+                       "execution_arch": "", "hardware_model": ""}),
+        ]
+        for row, changes in variants:
+            with self.subTest(changes=changes), self.assertRaises(qa.QAError):
+                qa.plan(self.give({**row, **changes}), self.data)
+        unknown = {**self.two, "hardware_model": "", "execution_arch": "", "os": "", "selected_payload": ""}
+        for row in (self.one, self.two, classic, unknown):
+            self.assertEqual(qa.plan(self.give(row), self.data)[2], [row])
+        intel = {**self.two, "scenario": "intel-26-family", "os": "26.1",
+                 "hardware_model": "MacPro7,1", "provider": "emulator"}
+        self.assertEqual(qa.plan(self.give(intel), self.data)[2], [intel])
+        intel.update(provider="physical", physical_status="untested")
+        self.assertEqual(qa.plan(self.give(intel), self.data)[2], [intel])
+
+    def test_payload_mismatch_and_g5_vs_g4(self):
+        universal = {**self.two, "artifact": "MacInfo-0.7.2-build26-universal.zip",
+                     "artifact_sha256": "b17ebadf81ce53c16948d0e384ad17461b26a1f476b8ef0e2d55dfc1d3a5a003"}
+        self.assertEqual(qa.plan(self.give(universal), self.data)[2], [universal])
+        misrouted = {**universal, "selected_payload": "legacy-intel"}
+        with self.assertRaisesRegex(qa.QAError, "unexpected selected payload"):
+            qa.plan(self.give(misrouted), self.data)
+        failed = {**misrouted, "functional_status": "failed", "outcome": "failed"}
+        self.assertEqual(qa.plan(self.give(failed), self.data)[2], [failed])
+        wrong_arch = {**failed, "scenario": "arm-vm-27", "provider": "virtual",
+                      "hardware_model": "", "execution_arch": ""}
+        with self.assertRaisesRegex(qa.QAError, "Effective execution architecture"):
+            qa.plan(self.give(wrong_arch), self.data)
+        leopard = {**universal, "scenario": "ppc64-10.5.8-external", "provider": "physical",
+                   "profile": "legacy-leopard", "selected_payload": "legacy-leopard",
+                   "os": "Mac OS X 10.5.8", "hardware_model": "Power Mac G5",
+                   "execution_arch": "PPC64", "physical_status": "passed"}
+        self.assertEqual(qa.plan(self.give(leopard), self.data)[2], [leopard])
+        for arch in ("PPC64", ""):
+            with self.assertRaisesRegex(qa.QAError, "classic machine"):
+                qa.plan(self.give({**leopard, "hardware_model": "Power Mac G4", "execution_arch": arch}), self.data)
+
+    def test_malformed_partial_report_and_ledger_fail_closed(self):
+        qa.apply(self.give(self.one), [qa.token(self.one)], self.data)
+        before = self.snapshot()
+        good = json.dumps(self.two).encode()
+        # A partial valid prefix never results in partial acceptance.
+        prefix = b'{"schema":2,"runs":[' + good + b','
+        bad_reports = [
+            prefix + b'{"run":',
+            prefix + b'{"x":"\xff"}]}',
+            prefix + b'{"x":' + b"9" * 10_000 + b"}]}",
+            prefix + b'{"x":NaN}]}',
+            prefix + b"null]}",
+            prefix + b'{"run":"malformed"}]}',
+        ]
+        for payload in bad_reports:
+            self.report.write_bytes(payload)
+            with self.assertRaises(qa.QAError):
+                qa.apply(self.report, [qa.token(self.two)], self.data)
+            self.assertEqual(self.snapshot(), before)
+            self.assertEqual(self.report.read_bytes(), payload)
+        damaged = before[0][:-7]
+        self.path.write_bytes(damaged)
+        before_damage = self.snapshot()
+        with self.assertRaises(qa.QAError):
+            qa.apply(self.give(self.two), [qa.token(self.two)], self.data)
+        self.assertEqual(self.snapshot(), before_damage)
+
+    def test_atomic_write_failures_preserve_committed_ledger(self):
+        qa.apply(self.give(self.one), [qa.token(self.one)], self.data)
+        before = self.snapshot()
+        p = self.give(self.two)
+        for stage, number in (("fsync", errno.ENOSPC), ("replace", errno.EACCES)):
+            with self.subTest(stage=stage), patch.object(qa.os, stage, side_effect=OSError(number, "injected")):
+                with self.assertRaises(OSError):
+                    qa.apply(p, [qa.token(self.two)], self.data)
+            self.assertEqual(before, self.snapshot())
+            self.assertEqual(qa.accepted(self.data), [self.one])
+            self.assertEqual(list(self.data.glob(".qa-*")), [])
+        self.assertEqual(qa.apply(p, [qa.token(self.two)], self.data), 1)
+        self.assertEqual(qa.accepted(self.data), [self.one, self.two])
+
+    def _apply_processes(self, votes):
+        script = """
+import sys, time
+from pathlib import Path
+import qa_results as qa
+real_plan = qa.plan
+def delayed_plan(*args):
+    proposed = real_plan(*args)
+    time.sleep(0.2)  # Make concurrent read-before-write visible without the lock.
+    return proposed
+qa.plan = delayed_plan
+print("ready", flush=True)
+if sys.stdin.read(1) != "x":
+    raise SystemExit(4)
+try:
+    print(qa.apply(Path(sys.argv[1]), [sys.argv[2]], Path(sys.argv[3])))
+except qa.QAError as exc:
+    print(exc, file=sys.stderr)
+    raise SystemExit(2)
+"""
+        procs = []
+        try:
+            for path, row in votes:
+                procs.append(subprocess.Popen(
+                    [sys.executable, "-B", "-c", script, str(path), qa.token(row), str(self.data)],
+                    cwd=Path(qa.__file__).parent, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE, text=True))
+            for p in procs:
+                self.assertTrue(select.select([p.stdout], [], [], 5)[0], "worker did not become ready")
+                self.assertEqual(p.stdout.readline().strip(), "ready")
+            for p in procs:
+                p.stdin.write("x")
+                p.stdin.close()
+                p.stdin = None
+            results = []
+            for p in procs:
+                out, err = p.communicate(timeout=10)
+                results.append((p.returncode, out.strip(), err.strip()))
+            return results
+        finally:
+            for p in procs:
+                if p.poll() is None:
+                    p.kill()
+                p.communicate(timeout=5)
+
+    def test_independent_processes_append_and_duplicate_without_loss(self):
+        p = self.give(self.one, self.two)
+        results = self._apply_processes([(p, self.one), (p, self.two), (p, self.one)])
+        self.assertCountEqual(results, [(0, "1", ""), (0, "1", ""), (0, "0", "")])
+        self.assertCountEqual(qa.accepted(self.data), [self.one, self.two])
+
+    def test_independent_processes_conflicting_same_id(self):
+        p = self.give(self.one)
+        changed = {**self.one, "os": "27.3.1 (26C512)"}
+        q = self.root / "different.json"
+        q.write_text(json.dumps({"schema": 2, "runs": [changed]}))
+        results = self._apply_processes([(p, self.one), (q, changed)])
+        self.assertCountEqual([status for status, _, _ in results], [0, 2])
+        self.assertTrue(any("Conflicting run ID" in err for _, _, err in results))
+        self.assertTrue(qa.accepted(self.data) in ([self.one], [changed]))
 
     def test_markdown_and_html_same_rows_and_boundaries(self):
         original = "Historical content\n\n" + qa.BEGIN + "\nold\n" + qa.END + "\n\nAfter\n"

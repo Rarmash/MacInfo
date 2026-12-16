@@ -27,7 +27,8 @@ download recommendations and statuses are not changed by intake.
 
    Repeat the option for each approved row. Approval binds the run ID and the
    canonical public contents, not the file name or JSON formatting. The ledger
-   is rechecked under a lock, and accepted rows are appended atomically. Applying
+   is rechecked under a cross-process lock, and accepted rows are appended atomically.
+A malformed input or pre-replacement write failure does not alter the previous ledger. Applying
    identical approvals twice leaves the ledger byte-for-byte unchanged. No
    upload, commit or push takes place.
 4. Regenerate and review both outputs:
@@ -60,6 +61,22 @@ ambiguous: open the original journal in Toolkit 1.1 and re-export it. The
 importer will not infer missing data or rewrite the local journal. Schema
 upgrades are explicit and unknown versions are rejected.
 
+Scenario rules are pinned from the Toolkit 1.1 test plan. They check the
+expected provider, selected test profile, execution architecture, recorded OS
+version, and exact model where the scenario names one. The hardware model is
+the machine or guest in which the software runs, not an emulator's host. Blank
+optional fields remain unknown. The custom scenario does not imply a plan
+match and still has to pass the artifact and cross-field checks. It is not
+checked against a named OS floor; this lets off-target failures remain
+reportable without implying support. A small set of
+known hardware families is cross-checked without generalizing from naming
+patterns; see Apple's [Mac mini](https://support.apple.com/en-us/102852),
+[Mac Pro](https://support.apple.com/en-us/102887) and
+[MacBook Pro](https://support.apple.com/en-us/108052) identification tables.
+A wrong Universal payload can be recorded when the observed payload is
+possible on that architecture and the run explicitly records a functional
+failure. It cannot be accepted as evidence of a successful route.
+
 Only documented fields and their structured formats can enter the ledger.
 Free-form notes, personal identifiers, private paths, raw evidence and private
 exports are rejected, not silently copied. Model identifiers name a hardware
@@ -74,7 +91,8 @@ The v0.7.2 checksum list is a verbatim copy of the published
 The trust index pins the checksum file's own SHA-256, the release build number
 and peeled tag commit. Add future releases only after separately obtaining and
 verifying the checksum list from the official tagged Release and reviewing the
-new pin in Git. Never trust a checksum manifest supplied by the report. Keep
+new pin in Git. Offline validation checks the mirror against the trusted pin,
+not GitHub at import time. Never trust a checksum manifest supplied by the report. Keep
 prior release pins so historical records remain verifiable. New profile naming
 conventions or Toolkit scenarios need an explicit policy update. Local candidate
 builds without an official release manifest are not accepted by this importer.
