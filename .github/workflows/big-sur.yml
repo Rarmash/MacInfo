@@ -2,6 +2,11 @@ name: Big Sur build
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_rc_zip:
+        description: Upload the RC ZIP to public-repo Actions for one day (owner approval required)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -84,16 +89,33 @@ jobs:
       - name: Package the canonical ARM-runner archive
         id: package
         if: matrix.arch == 'arm64'
-        run: ./scripts/package.sh big-sur
+        run: |
+          ./scripts/package.sh big-sur
+          cat build/big-sur/dist/MacInfo-*-big-sur-universal-verification.txt | tee build/big-sur/reports/package.txt
+          version=$(sed -n 's/^version=//p' build/big-sur/reports/package.txt)
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Upload canonical Universal ZIP and checksum
-        if: matrix.arch == 'arm64'
+        if: matrix.arch == 'arm64' && steps.package.outputs.version != '1.0.0' && github.ref != 'refs/heads/release-1.0-rc' && github.head_ref != 'release-1.0-rc'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: macinfo-big-sur-universal-arm64-runner
           path: build/big-sur/dist/
           if-no-files-found: error
           retention-days: 10
+
+      - name: Upload only the approved big-sur RC package
+        if: matrix.arch == 'arm64' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release-1.0-rc' && inputs.upload_rc_zip && steps.package.outputs.version == '1.0.0'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-big-sur-rc
+          path: |
+            build/big-sur/dist/MacInfo-*-big-sur-universal.zip
+            build/big-sur/dist/MacInfo-*-big-sur-universal-SHA256.txt
+            build/big-sur/dist/MacInfo-*-big-sur-universal-verification.txt
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Record step outcomes
         if: always()

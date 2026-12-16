@@ -2,6 +2,11 @@ name: Legacy Intel build
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_rc_zip:
+        description: Upload the RC ZIP to public-repo Actions for one day (owner approval required)
+        type: boolean
+        default: false
   push:
     branches: [master]
     paths:
@@ -92,15 +97,33 @@ jobs:
 
       - name: Package the x86-64 ZIP
         id: package
-        run: ./scripts/package.sh legacy-intel
+        run: |
+          ./scripts/package.sh legacy-intel
+          cat build/legacy-intel/dist/MacInfo-*-legacy-intel-x86_64-verification.txt | tee build/legacy-intel/reports/package.txt
+          version=$(sed -n 's/^version=//p' build/legacy-intel/reports/package.txt)
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Upload canonical Universal ZIP and checksum
+        if: steps.package.outputs.version != '1.0.0' && github.ref != 'refs/heads/release-1.0-rc' && github.head_ref != 'release-1.0-rc'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: macinfo-legacy-intel-x86_64
           path: build/legacy-intel/dist/
           if-no-files-found: error
           retention-days: 10
+
+      - name: Upload only the approved legacy-intel RC package
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release-1.0-rc' && inputs.upload_rc_zip && steps.package.outputs.version == '1.0.0'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macinfo-legacy-intel-rc
+          path: |
+            build/legacy-intel/dist/MacInfo-*-legacy-intel-x86_64.zip
+            build/legacy-intel/dist/MacInfo-*-legacy-intel-x86_64-SHA256.txt
+            build/legacy-intel/dist/MacInfo-*-legacy-intel-x86_64-verification.txt
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Record step outcomes
         if: always()

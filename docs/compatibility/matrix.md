@@ -1,5 +1,12 @@
 # Compatibility matrix
 
+## MacInfo 1.0.0 release evidence
+
+- **Release Status:** One MacInfo 1.0.0 release (build 27); Standalone Modern is Stable; the other OS X/macOS standalone profiles are Preview; Classic and Historical Universal are Experimental.
+- **Build Targets:** See the [Download Guide](../../DOWNLOAD-GUIDE.md) and release manifest for architecture and deployment floors. A deployment floor does not imply a verified configuration.
+- **Runtime Evidence and Verified Configurations:** The [owner-reported build 27 smoke test](modern-1.0-rc.md#owner-reported-result--2026-12-16) passed on one physical Apple M5 Pro Mac (native ARM64), including first Finder launch after per-app Gatekeeper approval with quarantine intact before launch. The build 26 functional runs and historical runs below remain evidence only for their original versions and configurations. CI, emulation and translated execution do not establish native use on matching physical targets.
+- **Known Limitations:** Developer ID and Apple notarization are absent. Monterey, native Intel desktop use, Rosetta on build 27, a full stability run and retail historical dispatch are not verified for this release. Historical packages retain their documented media and OS constraints.
+
 Evidence includes the MacInfo 0.3.2 build 9 [Snow Leopard profile](../phases/phase-3.2.md) and prior profile checks. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. Legacy Intel uses Xcode 16.4 and SDK 15.5 with a minimum macOS 10.13. The separate Lion profile uses Xcode 9.4.1 and SDK 10.13 with minimum 10.7. Phase 3.1 build findings are tracked in the [Phase 3.1 report](../phases/phase-3.1.md).
 
 | OS and hardware | Architecture | Build | Runtime | Functionality | Interface |

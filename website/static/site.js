@@ -53,7 +53,7 @@
         classic ? `For ${row.cells[0].textContent}: ` :
           lookup !== arch ? `Use Tiger’s ${lookup} build on this hardware: ` : "The guide recommends: "));
       for (const node of cell.childNodes) result.append(node.cloneNode(true));
-      result.append(document.createTextNode(". Confirm the stated OS and hardware requirements before downloading."));
+      result.append(document.createTextNode(` · ${cell.dataset.packageStatus}. This is a build target, not a verified configuration.`));
     });
   }
 

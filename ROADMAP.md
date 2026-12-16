@@ -30,15 +30,20 @@
 | 6.2 | Compact candidate for System 1–2 and the original 64 KiB ROM. Separate MFS transfer and historical runtime evidence. |
 | 6.3 | Consolidate Classic evidence and fixes, preserve all four profiles, and prepare Phase 7 design and Phase 8 QA foundation. |
 | 7.0 | Universal packaging prototype, offline selection, Classic co-existence experiments and signature boundaries. [Evidence and decision](docs/phases/phase-7.0.md). |
-| 8 | Full compatibility and release validation across every supported Macintosh generation and OS version before MacInfo 1.0. |
+| 8 | Comprehensive compatibility validation across Macintosh generations and OS versions. Planned, not started; this is not a prerequisite for Standalone Modern 1.0. |
 
 Phase 7 depends on testing historical launchers and OS-specific loader and signature rules. UTM, QEMU, Retro68 and original Apple toolchains are candidates for the later phases.
 
 The [Phase 5.3 research](docs/phases/phase-5.3.md#early-macintosh-research) proposes 6.0 for System 6, 6.1 for System Software 3–5, 6.2 for System 1–2 and 6.3 for consolidation. Phase 6.2 is covered in its [phase record](docs/phases/phase-6.2.md). See [Phase 6.3](docs/phases/phase-6.3.md) for Classic consolidation and [Phase 7 packaging options](docs/compatibility/phase-7-packaging.md) for the preliminary design. The Phase 7.0 prototype and final distribution options are documented separately. Shipping, any release and Phase 8 remain separate decisions.
 
-## Phase 8 · MacInfo 1.0 release validation
+## MacInfo 1.0
 
-- Turn the compatibility matrix into a release checklist. Cover every supported Macintosh generation, architecture, OS version and application profile, from original 68k/System 1 targets and Classic PowerPC through early Mac OS X, Intel macOS and modern Apple Silicon.
-- Separate repeatable build/packaging checks from launch and functionality checks. Use lawful ROMs and boot media. Record the machine, OS/Finder build, configuration, artifact checksum and whether the evidence came from hardware, emulation or CI. Use real hardware for behaviors emulation cannot establish, such as physical media and device-specific reporting.
-- Check installation or transfer, Finder/loader, startup, native UI and input, readings and unavailable states, reports/clipboard, memory under repeated use and clean exit. Verify media forks, executable slices, signing and notarization where applicable.
-- Gate 1.0 on test evidence for the compatibility claims. Fix release-blocking defects or explicitly narrow any claim that remains unverified. See the [QA foundation](docs/compatibility/phase-8-qa.md) for status definitions and the 1.0 gate. Phase 8 is planned, not started.
+- Ship Standalone Modern after verifying the exact archive, first Finder launch under Gatekeeper and a short manual smoke test on the configuration claimed. Reuse earlier functional results as evidence for unchanged code, not as direct results for a new build.
+- Keep the technical macOS 12 minimum and ARM64/x86_64 slices. Monterey and native Intel remain targets until supported by separate runtime evidence; do not hold a narrower Apple Silicon release on those checks.
+- Ship all 15 standalone profiles and the historical packages together. Standalone Modern is Stable; the other OS X/macOS profiles are Preview; Classic and Historical Universal are Experimental. Keep the published 0.7.2 assets intact.
+
+## Compatibility work in 1.x
+
+- Expand Modern coverage with exact-archive Monterey and native Intel runs when suitable machines are available. Track installation and Gatekeeper issues separately from app defects.
+- Collect positive and negative [hardware reports](https://github.com/Rarmash/MacInfo/issues/new?template=hardware-test.yml) for original Compact systems, native Classic PowerPC and older OS X on PPC/PPC64 and early Intel. Review each submission before accepting it as evidence. Record the package, build, SHA-256, machine, OS/Finder build, mode of execution and test scope. Do not publish private identifiers or distribute ROMs or installers.
+- Preserve the [Phase 8 QA foundation](docs/compatibility/phase-8-qa.md) and strengthen claims configuration by configuration. Keep QA Automation on hold until a separate decision.

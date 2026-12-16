@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 (build 27)
+
+- Distribute all 15 standalone profiles, both Classic transfer disks and Historical Universal in one project release.
+- Standalone Modern is Stable; the other OS X/macOS profiles are Preview; Classic and Historical Universal are Experimental.
+- Preserve the exact checked Standalone Modern ZIP and document its build and first-launch evidence. Update version/build metadata across the package set without adding features.
+- Keep runtime evidence versioned and distinguish technical targets from verified configurations. Publish asset checksums and provenance with the release.
+
 ## 0.7.0 (build 24; candidate)
 
 - Add an offline native dispatcher prototype with explicit OS/CPU routing and a local deterministic package verifier.

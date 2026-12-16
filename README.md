@@ -12,12 +12,22 @@
 ## Download
 
 - **[Official website](https://rarmash.github.io/MacInfo/)**: explore downloads, compatibility evidence and screenshots.
-- **[Latest Public Preview](https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2)**: MacInfo 0.7.2 (build 26), an experimental pre-release.
+- **[Download Standalone Modern](https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-modern-universal.zip)**: the Stable package for modern macOS.
+- **[All MacInfo 1.0 downloads](https://github.com/Rarmash/MacInfo/releases/tag/v1.0.0)**: the same release includes all 15 standalone profiles, both Classic transfer disks and Historical Universal.
+- **[Previous Public Preview](https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2)**: archived 0.7.2 (build 26) downloads.
 - **[Download Guide](DOWNLOAD-GUIDE.md)**: choose the right file for your operating system and processor.
 - **[Compatibility Matrix](docs/compatibility/matrix.md)**: see what was built, what ran, and what remains untested.
 - **[Contributing](CONTRIBUTING.md)**: report a bug, improve the documentation, or share a hardware test.
 
-MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. MacInfo 0.7.2 (build 26) has three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+**Release Status:** MacInfo 1.0.0 (build 27) is one project release: Standalone Modern is Stable; other OS X/macOS standalone profiles are Preview; Classic and Historical Universal are Experimental.
+
+**Build Targets:** Standalone Modern targets ARM64 and x86_64 on macOS 12.0 and later where the OS supports that architecture. This is a technical target, not a verified OS range.
+
+**Runtime Evidence and Verified Configurations:** The exact build 27 Modern ZIP passed a first-launch and manual smoke check on one physical Apple M5 Pro Mac, natively on ARM64. [See the evidence and its limits](docs/compatibility/matrix.md#macinfo-100-release-evidence).
+
+**Known Limitations:** Modern is ad-hoc signed, without Developer ID or Apple notarization. See the [first-launch instructions](DOWNLOAD-GUIDE.md#5-install-and-launch). No new Monterey, native Intel or historical retail launch results are claimed for build 27.
+
+MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. The project keeps all 15 build profiles and three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
 ## Screenshots
 

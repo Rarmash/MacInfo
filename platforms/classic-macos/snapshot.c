@@ -195,8 +195,8 @@ size_t summary(const Snapshot *snapshot, int diagnostics, char *output, size_t c
     size_t used = 0;
     if (output)
         output[0] = 0;
-    append(output, capacity, &used, diagnostics ? "MacInfo Diagnostic Summary - 0.7.2 (26)\r" :
-                                                 "MacInfo System Summary - 0.7.2 (26)\r");
+    append(output, capacity, &used, diagnostics ? "MacInfo Diagnostic Summary - 1.0.0 (27)\r" :
+                                                 "MacInfo System Summary - 1.0.0 (27)\r");
     for (unsigned section = 0; section < SectionCount; ++section) {
         append(output, capacity, &used, "\r");
         append(output, capacity, &used, section_names[section]);
