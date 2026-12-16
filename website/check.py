@@ -83,17 +83,15 @@ def main():
         for i in range(len(data[1]))
     ]
     assert downloads.options["choose-arch"] == ["", *build.ARCH]
-    assert {"standalone-modern", "main-packages", "choose", "advanced-downloads", "install"} <= downloads.ids
+    assert {"standalone-modern", "historical-macos", "classic-macintosh", "historical-universal",
+            "main-packages", "choose", "all-builds", "classic-builds", "macos-builds", "install"} <= downloads.ids
     download_html = (out / "downloads.html").read_text(encoding="utf-8")
-    assert download_html.index('id="standalone-modern"') < download_html.index('id="main-packages"')
-    assert all(f"<strong>{label}:</strong>" in download_html for label in
-               ("Release Status", "Build Targets", "Runtime Evidence"))
-    assert "Standalone Modern is Stable" in download_html
-    assert "packages are Preview" in download_html or "profiles are Preview" in download_html
+    assert download_html.index('id="choose"') < download_html.index('id="main-packages"') < download_html.index('id="all-builds"')
+    assert "<details" not in download_html[download_html.index('id="all-builds"'):download_html.index('id="install"')]
+    assert 'Classic Mac OS is not included.' in download_html
     assert "/releases/download/v0.7.2/" not in download_html
-    assert download_html.index(refs["modern"]) < download_html.index(refs["universal"])
     assert all(f'data-package-status="{status}"' in download_html for status in ("Stable", "Preview", "Experimental"))
-    assert "downloads.html#standalone-modern" in pages["index.html"].links
+    assert "downloads.html#choose" in pages["index.html"].links
     standalone_keys = {
         key for _, data in [classic, modern] for row in data for cell in row
         for _, _, key in build.LINK.findall(cell)

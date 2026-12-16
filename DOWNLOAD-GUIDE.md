@@ -2,9 +2,9 @@
 
 **Version 1.0.0 (build 27) · Project release**
 
-Choose a build using your operating system version and processor architecture. You do not need Xcode, a compiler or an SDK to run the prebuilt application.
+MacInfo has native builds for Classic Macintosh, historical OS X and modern macOS in one release. Choose the one that matches your operating system version and processor architecture. You do not need Xcode, a compiler or an SDK to run the prebuilt application.
 
-[Download Standalone Modern][modern] · [All 1.0 packages][release] · [Previous Public Preview][preview] · [Artifact manifest][manifest] · [Installation instructions][install] · [Checksums][checksums] · [Compatibility evidence][matrix]
+[Choose a build on the website](https://rarmash.github.io/MacInfo/downloads.html#choose) · [All 1.0 packages][release] · [Standalone Modern Universal][modern] · [Previous Public Preview][preview] · [Artifact manifest][manifest] · [Installation instructions][install] · [Checksums][checksums] · [Compatibility evidence][matrix]
 
 - **Release Status:** Standalone Modern is **Stable**. Other OS X/macOS standalone profiles are **Preview**. All Classic profiles, Classic transfer disks and Historical Universal are **Experimental**. These packages share one release and version, not one maturity level.
 - **Build Targets:** Use the tables to select a package by OS and CPU. A match is not a runtime guarantee.

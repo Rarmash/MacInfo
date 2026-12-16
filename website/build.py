@@ -217,63 +217,58 @@ def downloads(guide, refs, classic, modern, version, latest, guide_release, cach
         + "</optgroup>" for title, ident, data in
         [("Classic", "classic", classic), ("Mac OS X / macOS", "macos", modern)])
     arch_options = "".join(f'<option value="{a}">{label}</option>' for a, label in zip(ARCH, ARCH_DESCRIPTIONS))
-    return f"""{intro("Get MacInfo", "Download MacInfo", "Start with Standalone Modern on current macOS. Historic packages and individual profiles are available below.")}
-<section class="section" aria-labelledby="standalone-modern">
-  <article class="card"><p class="eyebrow">Stable · standalone</p><h2 id="standalone-modern">Standalone Modern</h2>
-  <p class="actions">{btn(f"Download Standalone Modern ({tag})", refs["modern"], True)}</p>
-  <p><strong>Release Status:</strong> Standalone Modern is Stable in MacInfo {e(tag)} (build {e(build)}). The other OS X/macOS standalone profiles are Preview. Classic and Historical Universal are Experimental.</p>
-  <p><strong>Build Targets:</strong> ARM64 and x86_64; macOS 12.0 minimum. Monterey and native Intel are technical targets, not verified support claims.</p>
-  <p><strong>Runtime Evidence:</strong> The build 27 Standalone Modern ZIP passed a first-launch and manual smoke check on one physical Apple M5 Pro Mac, natively on ARM64. <a href="compatibility.html">See the evidence</a>.</p>
-  <p><strong>Known Limitations:</strong> The app is ad-hoc signed, without Developer ID or Apple notarization. Monterey and native Intel remain unverified.</p>
-  <p><a href="{repo_url("DOWNLOAD-GUIDE.md#5-install-and-launch")}">First launch and Gatekeeper</a> · <a href="#install">Verify your download</a></p></article>
-</section>
-<aside class="notice" id="release-summary" data-guide-tag="{e(tag)}">
-  <p class="eyebrow">Latest published release</p>
-  <p><strong id="release-version">{e(latest_tag)}</strong> · <span id="release-state">{e(latest_state)}{latest_date_html}</span></p>
-  <p><a id="release-link" href="{e(latest_url)}">Full release notes</a></p>
-  <p id="release-snapshot" class="muted" aria-live="polite">The links on this page are pinned to {e(tag)} (build {e(build)}).</p>
-</aside>
-<section class="section" aria-labelledby="main-packages">
-<div class="heading-row"><h2 id="main-packages">Experimental downloads · {e(tag)}</h2><a href="#choose">Need help choosing?</a></div>
-<div class="feature-grid download-grid">
-  <article class="card"><p class="eyebrow">OS X / macOS · Experimental</p><h3>MacInfo Historical Universal</h3>
-  <p>One unsigned app with five loader architectures and 11 native OS X/macOS builds. Packaging was checked, but historical Finder launch is not confirmed. It does not run on Classic Mac OS.</p>
-  <p class="actions">{btn("Download Historical Universal ZIP", refs["universal"], True)}</p>
-  <p class="muted">For a more predictable starting point, <a href="#choose">choose a standalone build</a>.</p></article>
-  <article class="card"><p class="eyebrow">Classic Mac OS · 68k / PowerPC · Experimental</p><h3>MacInfo Classic Fat</h3>
-  <p>One Classic application for compatible later 68k and PowerPC Macs. Use the 800 KiB transfer image only on systems that can mount HFS. PowerPC requires compatible CFM.</p>
-  <p class="actions">{btn("Download Classic Fat HFS", refs["hfs"], True)}</p>
-  <p class="muted"><a href="{e(refs["fat"])}">Classic Fat ZIP</a> (MacBinary)</p></article>
-  <article class="card"><p class="eyebrow">Original Macintosh · 68k · Experimental</p><h3>MacInfo Compact</h3>
-  <p>For early System Software on the Macintosh 128K and 512K. Use the 400 KiB MFS transfer image, or decode the MacBinary archive with both forks intact.</p>
-  <p class="actions">{btn("Download Compact MFS", refs["mfs"], True)}</p>
-  <p class="muted"><a href="{e(refs["compact"])}">Compact ZIP</a> (MacBinary)</p></article>
-</div>
-<p class="muted">The disk images are transfer disks, not boot disks. <a href="#install">Installation and checksums</a> · <a href="compatibility.html">Compatibility evidence</a></p>
-</section>
+    return f"""{intro("MacInfo " + tag.removeprefix("v"), "Download MacInfo", "Choose the native build for your Macintosh. Start with its operating system and processor, whether it’s an original Macintosh, a Power Mac, an Intel Mac or Apple Silicon.")}
 <section class="section" id="choose"><h2>Choose a build</h2>
-<p>Find the exact OS in About This Mac or About This Macintosh. Use the Mac’s processor architecture, not the architecture of a translated process. The chooser suggests a published {e(tag)} build by its technical target, not by verified support.</p>
+<p>Find the exact OS in About This Mac or About This Macintosh. Use the Mac’s processor architecture, not the architecture of a translated process.</p>
 <form id="build-chooser" class="chooser" hidden>
 <label>Operating system / hardware<select id="choose-os" required><option value="">Choose an OS or range</option>{options}</select></label>
 <label>Processor architecture<select id="choose-arch" required><option value="">Choose an architecture</option>{arch_options}</select></label>
 <button class="button primary" type="submit">Find build</button>
 <p id="choose-result" class="chooser-result" aria-live="polite"></p>
 </form>
-<p><a href="{repo_url("DOWNLOAD-GUIDE.md")}">Read the complete Download Guide</a> · <a href="compatibility.html">Check the evidence</a></p>
+<p><a href="#all-builds">Browse all 15 builds</a> · <a href="{repo_url("DOWNLOAD-GUIDE.md")}">Download Guide</a> · <a href="compatibility.html">Compatibility evidence</a></p>
 </section>
-<section class="section" id="advanced-downloads"><h2>Advanced Downloads</h2>
-<p>Find all 15 standalone profiles from {e(tag)} by OS and architecture. Standalone Modern is Stable; other OS X/macOS profiles are Preview; Classic profiles are Experimental. The chooser matches technical targets, not verified configurations.</p>
-<details><summary>Show standalone profiles</summary>
+<section class="section" aria-labelledby="main-packages">
+<div class="heading-row"><h2 id="main-packages">Find your Macintosh</h2><a href="#install">Installation and checksums</a></div>
+<div class="feature-grid download-grid">
+  <article class="card" aria-labelledby="standalone-modern"><p class="eyebrow">Stable</p><h3 id="standalone-modern">Modern macOS</h3>
+  <p>Standalone Modern Universal is the recommended build for eligible Intel and Apple Silicon Macs. Its technical target is macOS 12.0 and later.</p>
+  <p class="actions">{btn("Download Standalone Modern ZIP", refs["modern"])}</p>
+  <p class="muted"><a href="{repo_url("DOWNLOAD-GUIDE.md#5-install-and-launch")}">First launch and Gatekeeper</a></p></article>
+  <article class="card" aria-labelledby="historical-macos"><p class="eyebrow">Preview</p><h3 id="historical-macos">Historical Mac OS X / macOS</h3>
+  <p>Choose an individual native build from Mac OS X 10.0.4 Cheetah through macOS 11 Big Sur. Match the exact OS version and PowerPC, Intel or Apple Silicon architecture in the table.</p>
+  <p class="actions">{btn("Browse OS X and macOS builds", "#macos-builds")}</p></article>
+  <article class="card" aria-labelledby="classic-macintosh"><p class="eyebrow">Experimental</p><h3 id="classic-macintosh">Classic Macintosh</h3>
+  <p>System Software and Classic Mac OS builds for 68k and PowerPC. Choose Compact for original Macintosh targets, Classic Fat for eligible later machines, or a single-architecture build.</p>
+  <p class="actions">{btn("Compact MFS", refs["mfs"])}{btn("Classic Fat HFS", refs["hfs"])}</p>
+  <p class="muted"><a href="{e(refs["compact"])}">Compact MacBinary ZIP</a> · <a href="{e(refs["fat"])}">Classic Fat MacBinary ZIP</a> · <a href="#classic-builds">All Classic builds</a></p></article>
+  <article class="card" aria-labelledby="historical-universal"><p class="eyebrow">Experimental</p><h3 id="historical-universal">Historical Universal</h3>
+  <p>An unsigned OS X/macOS wrapper with five loader architectures and 11 native applications inside. Classic Mac OS is not included. Individual builds are the more predictable choice on historical systems.</p>
+  <p class="actions">{btn("Download Historical Universal ZIP", refs["universal"])}</p></article>
+</div>
+<p class="muted">These labels describe the packages, not every configuration they target. The build 27 Standalone Modern ZIP passed a first-launch and smoke check on one native ARM64 M5 Pro Mac. <a href="compatibility.html">See what was actually tested.</a></p>
+</section>
+<section class="section" id="all-builds"><h2 id="advanced-downloads">All Builds</h2>
+<p>All 15 standalone profiles in MacInfo {e(tag)} (build {e(build)}). The tables are always visible and work without JavaScript. Match your system and architecture, then follow a direct download link.</p>
+<section id="classic-builds" aria-labelledby="classic-table-heading"><h3 id="classic-table-heading">Classic Macintosh · Experimental</h3>
 {download_table("System Software and Classic Mac OS", "classic", classic, refs)}
+</section>
+<section id="macos-builds" aria-labelledby="macos-table-heading"><h3 id="macos-table-heading">Mac OS X / macOS · Stable or Preview</h3>
 {download_table("Mac OS X, OS X and macOS", "macos", modern, refs)}
 <p class="muted">{inline(section(guide, "3. Mac OS X and macOS").split("**32-bit Intel fallback:**", 1)[1].split("Examples:", 1)[0].strip(), refs)}</p>
-</details>
+</section>
 </section>
 <section class="section feature-grid" id="install">
  <article class="card"><h2>Install &amp; transfer</h2><p>On OS X/macOS, extract the ZIP without losing app permissions and open the app in Finder. For Classic, mount a transfer image as a second disk after booting, or decode the MacBinary archive with both forks and Finder metadata intact.</p>
- <p>For long Clipboard exports on System 1.0 or 1.1, use a writable copy of the startup disk. Do not disable system-wide security protections to open a download.</p><a href="{e(refs["install"])}">Full installation instructions (TXT)</a></article>
+ <p>The disk images are transfer disks, not boot disks. For long Clipboard exports on System 1.0 or 1.1, use a writable copy of the startup disk. Do not disable system-wide security protections to open a download.</p><a href="{e(refs["install"])}">Full installation instructions (TXT)</a></article>
  <article class="card"><h2>Verify your download</h2><p>Compare the downloaded file with its SHA-256 entry. A checksum checks integrity; it is not a publisher signature.</p><p><a href="{e(refs["checksums"])}">SHA256SUMS.txt</a> · <a href="{e(refs["license"])}">MIT License</a> · <a href="{e(refs["manifest"])}">Artifact manifest</a></p></article>
-</section>"""
+</section>
+<aside class="notice" id="release-summary" data-guide-tag="{e(tag)}">
+  <p class="eyebrow">Latest published release</p>
+  <p><strong id="release-version">{e(latest_tag)}</strong> · <span id="release-state">{e(latest_state)}{latest_date_html}</span></p>
+  <p><a id="release-link" href="{e(latest_url)}">Full release notes</a></p>
+  <p id="release-snapshot" class="muted" aria-live="polite">The links above are pinned to {e(tag)} (build {e(build)}).</p>
+</aside>"""
 
 
 def render_matrix(readme):
@@ -385,9 +380,9 @@ def home(shots, count, profile_count, impl_count):
     return f"""<section class="hero">
 <div class="hero-copy"><p class="eyebrow"><span class="preview-dot"></span> MacInfo 1.0 · Open source</p>
 <h1>One utility.<br>Every generation<br class="hero-break"> of Macintosh.</h1>
-<p class="lede">MacInfo is a native, open-source utility for inspecting hardware and system information, from the original Macintosh to Apple Silicon.</p>
-<p class="actions">{btn("Download Standalone Modern", "downloads.html#standalone-modern", True)}{btn("View on GitHub", GH)}</p>
-<p class="muted">One release includes Stable Modern and the Preview and Experimental packages. Technical targets are not a list of tested Macs. <a href="compatibility.html">See the evidence.</a></p>
+<p class="lede">MacInfo is a native, open-source system information utility, from the original 1984 Macintosh to Apple Silicon.</p>
+<p class="actions">{btn("Download MacInfo", "downloads.html#choose", True)}{btn("View on GitHub", GH)}</p>
+<p class="muted">Classic Toolbox, AppKit and SwiftUI, in one release. <a href="compatibility.html">See compatibility evidence.</a></p>
 </div><div class="hero-visual">
 <div class="hero-modern">{fig(story[-1][2], True, False)}</div>
 <div class="hero-classic">{fig(story[0][2], True, False)}</div>

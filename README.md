@@ -9,10 +9,12 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+MacInfo is a native, read-only system information utility for Macintosh, from the original 1984 Macintosh to Apple Silicon. One release brings together 15 build profiles and six processor architectures.
+
 ## Download
 
-- **[Official website](https://rarmash.github.io/MacInfo/)**: explore downloads, compatibility evidence and screenshots.
-- **[Download Standalone Modern](https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-modern-universal.zip)**: the Stable package for modern macOS.
+- **[Download MacInfo](https://rarmash.github.io/MacInfo/downloads.html#choose)**: choose a native build for your Macintosh by operating system and processor.
+- **[Standalone Modern Universal](https://github.com/Rarmash/MacInfo/releases/download/v1.0.0/MacInfo-1.0.0-modern-universal.zip)**: the recommended Stable build for eligible modern Macs.
 - **[All MacInfo 1.0 downloads](https://github.com/Rarmash/MacInfo/releases/tag/v1.0.0)**: the same release includes all 15 standalone profiles, both Classic transfer disks and Historical Universal.
 - **[Previous Public Preview](https://github.com/Rarmash/MacInfo/releases/tag/v0.7.2)**: archived 0.7.2 (build 26) downloads.
 - **[Download Guide](DOWNLOAD-GUIDE.md)**: choose the right file for your operating system and processor.
@@ -27,7 +29,7 @@
 
 **Known Limitations:** Modern is ad-hoc signed, without Developer ID or Apple notarization. See the [first-launch instructions](DOWNLOAD-GUIDE.md#5-install-and-launch). No new Monterey, native Intel or historical retail launch results are claimed for build 27.
 
-MacInfo is a native read-only hardware and operating system inspector for Macintosh computers. The project keeps all 15 build profiles and three native implementations. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
+MacInfo uses three native implementations: Classic Macintosh Toolbox, AppKit and SwiftUI. Classic Motorola 68k and PowerPC share C and Macintosh Toolbox code, with provisional floors of System 3.0 (128 KiB ROM generation) and 7.1.2 respectively. The Classic Fat profile packages both executable formats for Finder. The compact `classic-early-68k` candidate targets original 64 KiB ROM systems and uses a separate 400 KiB MFS transfer disk. [Classic build and runtime evidence](docs/phases/phase-6.3.md). SwiftUI serves the `modern` (macOS 12.0) and `big-sur` (macOS 11.0) profiles. The Objective-C AppKit implementation targets Intel macOS 10.13–10.15 through `legacy-intel`. The `legacy-lion` profile builds an Intel app with minimum OS X 10.7. The `legacy-snow-leopard` profile builds one Intel Universal bundle (i386 and x86_64) with a 10.6 minimum. Historical launch coverage varies by profile. See the [compatibility matrix](docs/compatibility/matrix.md) for verified configurations.
 
 ## Screenshots
 

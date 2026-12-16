@@ -29,7 +29,7 @@
   }
 
   const chooser = get("build-chooser");
-  if (chooser) {
+  if (chooser && typeof document.createElement("p").replaceChildren === "function" && typeof Array.from === "function") {
     chooser.hidden = false;
     chooser.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -46,7 +46,7 @@
         : [...row.cells].find((item) => item.dataset.arch === lookup);
       result.replaceChildren();
       if (!cell || !cell.querySelector("a")) {
-        result.textContent = "The Download Guide lists no dedicated build for this combination. See the Download Guide or Advanced Downloads below.";
+        result.textContent = "The Download Guide lists no dedicated build for this combination. See the Download Guide or All Builds below.";
         return;
       }
       result.append(document.createTextNode(
@@ -87,7 +87,7 @@
         (item.prerelease ? "Pre-release" : "Release") + " · "), date);
       get("release-link").href = item.html_url;
       if (item.tag_name !== release.dataset.guideTag) {
-        get("release-snapshot").textContent = `The latest tag differs from the checked Download Guide. Links below still refer to ${release.dataset.guideTag}; see the latest release notes for this new tag’s assets.`;
+        get("release-snapshot").textContent = `The latest tag differs from the checked Download Guide. The download links still refer to ${release.dataset.guideTag}; see the latest release notes for this new tag’s assets.`;
       }
     }).catch(() => { /* Keep the complete static fallback. */ })
       .finally(() => clearTimeout(timeout));
