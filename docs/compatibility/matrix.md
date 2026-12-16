@@ -4,7 +4,7 @@
 
 - **Release Status:** Unpublished RC, 1.0.0 (build 27). Classic Compact MFS, Classic Fat and Historical Universal remain experimental.
 - **Build Targets:** macOS 12.0 minimum; native ARM64 and x86_64 slices. Monterey and native Intel desktop use are technical targets, not verified support claims.
-- **Runtime Evidence:** The [build 26 functional runs](#macinfo-072-modern-functional-runs) are evidence for the unchanged Modern code. The exact build 27 archive still needs the [first-launch and manual smoke check](modern-1.0-rc.md) on the target Mac. Neither the build 26 Rosetta 2 result nor CI counts as that check. No RC runtime results are recorded here.
+- **Runtime Evidence:** The [build 26 functional runs](#macinfo-072-modern-functional-runs) are evidence for the unchanged Modern code. The [owner-reported build 27 smoke test](modern-1.0-rc.md#owner-reported-result--2026-12-16) passed on one physical Apple M5 Pro Mac (native ARM64), including first Finder launch after per-app Gatekeeper approval with quarantine intact before launch. Neither the build 26 Rosetta 2 result nor CI substitutes for this check. No broader RC runtime coverage is claimed.
 
 Evidence includes the MacInfo 0.3.2 build 9 [Snow Leopard profile](../phases/phase-3.2.md) and prior profile checks. The modern profile uses Xcode 27.2 and SDK 27.2. The Big Sur profile uses Xcode 26.6 and SDK 26.5. Legacy Intel uses Xcode 16.4 and SDK 15.5 with a minimum macOS 10.13. The separate Lion profile uses Xcode 9.4.1 and SDK 10.13 with minimum 10.7. Phase 3.1 build findings are tracked in the [Phase 3.1 report](../phases/phase-3.1.md).
 

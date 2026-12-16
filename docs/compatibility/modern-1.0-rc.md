@@ -38,3 +38,25 @@ not share whole system reports, serial numbers or private paths. A download
 that does not retain quarantine cannot establish the first-launch Gatekeeper
 path. An RC smoke pass does not promote Monterey, native Intel, other Macs,
 Rosetta or any historical package.
+
+## Owner-reported result · 2026-12-16
+
+- **Package:** Standalone Modern 1.0.0 (build 27),
+  `MacInfo-1.0.0-modern-universal.zip`, SHA-256
+  `22533d7431ee8dce70004c8427d2ae42b3bbbb2370b7a0dbdde1746a898cd12d`.
+  [Build source](https://github.com/Rarmash/MacInfo/commit/c67c2b50d5ddb62eb46a562ee9c25b210b92a063)
+  and [Actions run 49694546267](https://github.com/Rarmash/MacInfo/actions/runs/49694546267).
+- **Environment:** Physical MacBook Pro (Apple M5 Pro), native ARM64.
+  The RC report did not separately restate the macOS version/build.
+- **First launch:** The owner downloaded the tested ZIP from Actions via
+  Safari and confirmed `com.apple.quarantine` before launch. Gatekeeper
+  displayed the expected warning about missing Apple verification.
+  First launch succeeded after the per-app approval in System Settings,
+  without disabling protection or manually removing quarantine.
+- **Manual smoke:** All items in the shortened checklist passed, including
+  About/version, main readings, Refresh, system summary copy, Quit and
+  reopening. No regressions were reported.
+- **Scope:** This confirms the manual smoke and the first-launch approval
+  path on the reported Mac. It does not confirm notarization, a full
+  stability run, Monterey, native Intel, Rosetta on build 27, or any
+  historical package. Build 26 evidence remains separate.
