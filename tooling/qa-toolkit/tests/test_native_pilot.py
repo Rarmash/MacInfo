@@ -1,4 +1,6 @@
 """Fake process lifecycle and static package checks; never launch MacInfo."""
+import ctypes
+import errno
 import json
 import os
 import shutil
@@ -13,6 +15,7 @@ from unittest.mock import patch
 
 from toolkit import __main__ as ui
 from toolkit.journal import Journal, axes
+from toolkit.darwin_arch import Probe, ProcArchInfo, live_architecture
 from toolkit.pilot import (
     ARM64, ARTIFACT, BRIDGE, IDENTIFIER, Instance, NativeBackend, PilotError, Recorder,
     Target, automate, describe_artifact, stage,
@@ -72,6 +75,9 @@ class FakeBackend:
             self.records.append(replace(p, pid=p.pid + 20))
         if self.fault == "foreign-also":
             self.records.append(self.external)
+    def live_cpu(self, process):
+        return Probe()
+
     def request_quit(self, process, timeout):
         assert timeout > 0
         self.quit_calls.append(process)
@@ -82,7 +88,7 @@ class FakeBackend:
         if self.fault == "pid-reused":
             self.records = [replace(process, started=process.started + 12)]
             return True
-        self.records = [p for p in self.records if p != process]
+        self.records = [p for p in self.records if p.identity != process.identity]
         self.clock.advance(0.01)
         return True
 
@@ -142,6 +148,74 @@ class LifecycleTests(unittest.TestCase):
             self.assertEqual((r["status"], r["completed_cycles"]), (status, 0))
             self.assertEqual(len(api.quit_calls), 1)  # Graceful cleanup of the proven owned instance only.
 
+    def test_cold_appkit_recovers_without_changing_identity(self):
+        class ColdBackend(FakeBackend):
+            def launch(self, target, timeout):
+                super().launch(target, timeout)
+                self.count = 0
+            def snapshot(self, timeout):
+                return list(self.records)
+            def live_cpu(self, process):
+                self.count += 1
+                if self.count == 2:
+                    self.records = [replace(process, cpu=ARM64, cpu_bridge="boxed-int")]
+                return Probe()
+        clock = Clock()
+        api = ColdBackend(clock, "unknown-arch")
+        events = []
+        result = automate(api, TEST_TARGET, lambda action, **kw: events.append((action, kw)),
+                          monotonic=clock.now, wall=clock.wall, sleep=clock.advance)
+        self.assertEqual((result["status"], result["completed_cycles"]), ("passed", 3))
+        self.assertEqual({p.cpu for p in api.quit_calls}, {0})
+        self.assertEqual([x[1]["appkit_cpu_type"] for x in events if x[0]=="architecture_probe"],
+                         [0, ARM64] * 3)
+        self.assertEqual({x[1]["architecture_source"] for x in events if x[0]=="cycle_passed"}, {"appkit"})
+
+    def test_independent_live_fallback_and_disagreement(self):
+        for initial, fallback, expected in (
+            ("unknown-arch", ARM64, ("passed", "", 3)),
+            ("unknown-arch", X86_64, ("failed", "wrong_process_architecture", 0)),
+            (None, X86_64, ("blocked", "conflicting_process_architecture", 0)),
+        ):
+            with self.subTest(initial=initial,fallback=fallback):
+                clock=Clock()
+                api=FakeBackend(clock,initial)
+                api.live_cpu=lambda _p:Probe(fallback,"observed")
+                events=[]
+                result=automate(api,TEST_TARGET,lambda action,**data:events.append((action,data)),
+                                monotonic=clock.now,wall=clock.wall,sleep=clock.advance)
+                self.assertEqual((result["status"],result["reason"],result["completed_cycles"]),expected)
+                if expected[0]=="passed":
+                    self.assertEqual({e[1]["architecture_source"] for e in events if e[0]=="cycle_passed"},{"libproc"})
+
+    def test_missing_arch_is_bounded_and_no_optimistic_pass(self):
+        clock=Clock()
+        api=FakeBackend(clock,"unknown-arch")
+        events=[]
+        result=automate(api,TEST_TARGET,lambda action,**data:events.append((action,data)),
+                        monotonic=clock.now,wall=clock.wall,sleep=clock.advance)
+        self.assertEqual((result["status"],result["reason"]),("blocked","process_architecture_unavailable"))
+        count=sum(action=="architecture_probe" for action,_ in events)
+        self.assertLessEqual(count,8)
+        self.assertGreater(count,1)
+        self.assertLess(result["elapsed_seconds"],4)
+        self.assertEqual(result["completed_cycles"],0)
+
+    def test_pid_reuse_or_conflicting_executable_during_probe_does_not_quit(self):
+        for replace_pid in (True,False):
+            clock=Clock()
+            api=FakeBackend(clock,"unknown-arch")
+            def probe(p):
+                if replace_pid:
+                    api.records=[replace(p,started=p.started+2,cpu=ARM64)]
+                    return Probe(ARM64,"observed")
+                return Probe(status="pid_path_mismatch")
+            api.live_cpu=probe
+            r=automate(api,TEST_TARGET,lambda _action, **_kw: None,
+                       monotonic=clock.now,wall=clock.wall,sleep=clock.advance)
+            self.assertEqual((r["status"],r["reason"]),("blocked","identity_changed_during_architecture_probe"))
+            self.assertEqual(api.quit_calls,[])
+
     def test_completion_requires_owned_pid_disappears_after_request(self):
         for fault, reason in (("declined", "graceful_quit_declined_or_identity_changed"),
                               ("quit-timeout", "quit_timeout"),
@@ -168,6 +242,31 @@ class LifecycleTests(unittest.TestCase):
         with patch.object(b,"bridge",return_value={"requested":1}):
             self.assertFalse(b.request_quit(Instance(1,1.0,TEST_TARGET.bundle,TEST_TARGET.executable,
                                                     IDENTIFIER,ARM64),1))
+
+class LibprocTests(unittest.TestCase):
+    def test_abi_and_exact_live_path(self):
+        exe=TEST_TARGET.executable
+        class Library:
+            paths=iter([exe,exe])
+            def proc_pidpath(self,pid,buffer,size):
+                assert pid==123 and size==4096
+                value=os.fsencode(next(self.paths))
+                buffer.value=value
+                return len(value)
+            def proc_pidinfo(self,pid,flavor,arg,buffer,size):
+                assert (pid,flavor,arg,size)==(123,19,0,8)
+                ctypes.cast(buffer,ctypes.POINTER(ProcArchInfo)).contents.cpu=ARM64
+                return 8
+        self.assertEqual(live_architecture(123,exe,Library),Probe(ARM64,"observed"))
+        lib=Library()
+        lib.paths=iter([exe,"/different/MacInfo"])
+        self.assertEqual(live_architecture(123,exe,lambda:lib).status,"pid_path_mismatch")
+        lib.paths=iter([exe])
+        def short(*_):
+            ctypes.set_errno(errno.EPERM)
+            return 0
+        lib.proc_pidinfo=short
+        self.assertEqual(live_architecture(123,exe,lambda:lib),Probe(status="arch_info_unavailable",errno=errno.EPERM))
 
 class ToolIntegration(unittest.TestCase):
     def test_pilot_report_preserves_public_schema_and_manual_untested(self):
@@ -269,13 +368,13 @@ function objcPath(path) {
   return {isNil: () => false, URLByStandardizingPath: {path}};
 }
 let calls = [];
-function app(pid, started, path) {
+function app(pid, started, path, cpu) {
   return {bundleIdentifier: 'org.macinfo.MacInfo', processIdentifier: pid,
           launchDate: {isNil: () => false,timeIntervalSince1970:started},
           bundleURL: objcPath(path), executableURL:objcPath(path+'/Contents/MacOS/MacInfo'),
-          executableArchitecture:16777228, get terminate(){calls.push(pid);return true;}};
+          executableArchitecture:cpu, get terminate(){calls.push(pid);return true;}};
 }
-let objects=[app(101, 100, '/Users/person/MacInfo.app'), app(200, 200, t)];
+let objects=[app(101, 100, '/Users/person/MacInfo.app',16777228), app(200, 200, t,0)];
 let context={ObjC:{import(){},unwrap(x){return x;}}, $:{NSWorkspace:{sharedWorkspace:{
  runningApplications:{count:objects.length,objectAtIndex(i){return objects[i];}}
 }}}};
@@ -284,6 +383,14 @@ vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),context);
 let call=(...args)=>JSON.parse(context.run(args));
 let rows=call('list','org.macinfo.MacInfo');
 let owned=rows[1];
+if(owned.cpu!==0 || owned.cpu_bridge!=='number-unknown') process.exit(5);
+objects[1].executableArchitecture={intValue:16777228};
+let hot=call('list','org.macinfo.MacInfo')[1];
+if(hot.cpu!==16777228 || hot.cpu_bridge!=='boxed-int') process.exit(6);
+objects[1].executableArchitecture=null;
+let missing=call('list','org.macinfo.MacInfo')[1];
+if(missing.cpu!==0 || missing.cpu_bridge!=='missing') process.exit(7);
+objects[1].executableArchitecture=16777228;
 if(call('quit','org.macinfo.MacInfo',JSON.stringify({...owned,started:199})).requested) process.exit(1);
 if(call('quit','org.macinfo.MacInfo',JSON.stringify({...owned,pid:101})).requested) process.exit(2);
 if(!call('quit','org.macinfo.MacInfo',JSON.stringify(owned)).requested) process.exit(3);

@@ -355,8 +355,18 @@ def native_pilot(root,journal,cases,release,mode):
         print(f"Автоматические циклы: {result['completed_cycles']}/3 · {result['status']}")
         print(f"Длительность: {recorder.data['automatic_duration_ms']/1000:.2f} с; "
               f"ручных действий в циклах: {result['manual_actions_during_automation']}.")
+        sources=sorted({x["architecture_source"] for x in recorder.data["observations"]
+                        if x["action"]=="architecture_confirmed"})
+        if sources:
+            print("Источники архитектуры живого процесса:",", ".join(sources))
         if result["reason"]:
             print("Причина:",result["reason"],"Неизвестный или чужой процесс не завершался.")
+            probes=[x for x in recorder.data["observations"] if x["action"]=="architecture_probe"]
+            if probes:
+                last=probes[-1]
+                print("Последняя проверка архитектуры:",
+                      f"AppKit {last['appkit_bridge']} ({last['appkit_cpu_type']}), "
+                      f"libproc {last['libproc_status']} ({last['libproc_cpu_type']}, errno={last['libproc_errno']}).")
             print("Если тестовая копия осталась открыта, проверь её по показанному пути и закрой вручную.")
         print("Процесс не доказывает готовность окна. Ручные проверки можно продолжить через пункт 5.")
         return {"passed":0,"failed":1,"blocked":2,"interrupted":130}[result["status"]]
@@ -371,7 +381,7 @@ def interactive(root,cases,release):
         if run["state"]=="active":
             journal.pause(run)
     while True:
-        print("\nMacInfo QA Toolkit 1.1 + Native Pilot · офлайн · релиз v0.7.2 (build 26)")
+        print("\nMacInfo QA Toolkit 1.1 + Native Pilot r2 · офлайн · релиз v0.7.2 (build 26)")
         try:
             action=menu_item([("doctor","Готовность компьютера"),("assets","Проверить файлы релиза"),
                                ("media","Инвентарь ROM и гостевых носителей"),("new","Новый пошаговый прогон"),

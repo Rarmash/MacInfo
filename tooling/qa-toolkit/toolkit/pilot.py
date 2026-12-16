@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .asset_verify import validate_zip
+from .darwin_arch import Probe, live_architecture
 from .journal import file_hash, write_json
 
 ARTIFACT = "MacInfo-0.7.2-modern-universal.zip"
@@ -24,6 +25,8 @@ ARM64 = 0x0100000C
 BRIDGE = Path(__file__).with_name("native_appkit.js")
 DEFAULT_TIMEOUT = 15.0
 CYCLES = 3
+ARCH_PROBE_SECONDS = 3.0
+ARCH_PROBES = 8
 
 class PilotError(Exception):
     def __init__(self, reason, status="blocked"):
@@ -47,6 +50,11 @@ class Instance:
     executable: str
     identifier: str
     cpu: int
+    cpu_bridge: str = "not-recorded"
+
+    @property
+    def identity(self):
+        return (self.pid, self.started, self.bundle, self.executable, self.identifier)
 
     def matches(self, target):
         return (self.pid > 0 and self.started is not None and math.isfinite(self.started) and
@@ -57,6 +65,7 @@ class Backend(Protocol):
     def snapshot(self, timeout: float) -> list[Instance]: ...
     def launch(self, target: Target, timeout: float) -> None: ...
     def request_quit(self, process: Instance, timeout: float) -> bool: ...
+    def live_cpu(self, process: Instance) -> Probe: ...
 
 def command(argv, timeout, purpose):
     try:
@@ -92,7 +101,10 @@ class NativeBackend:
                 (row["started"] is not None and
                  (type(row["started"]) not in (int, float) or not math.isfinite(row["started"]))) or
                 any(not isinstance(row[k], str) for k in ("bundle", "executable", "identifier")) or
-                row["identifier"] != IDENTIFIER or type(row["cpu"]) is not int):
+                row["identifier"] != IDENTIFIER or type(row["cpu"]) is not int or
+                not 0 <= row["cpu"] <= 0x7fffffff or row["cpu_bridge"] not in (
+                    "unavailable", "number", "number-unknown", "missing", "boxed-number",
+                    "boxed-unknown", "boxed-int", "unrecognized")):
                 raise PilotError("invalid_process_identity")
             rows.append(Instance(**row))
             seen.add(row["pid"])
@@ -111,6 +123,9 @@ class NativeBackend:
         except OSError as e:
             raise PilotError("staged_executable_unavailable") from e
         command(["/usr/bin/open", "-n", target.bundle], timeout, "launch")
+
+    def live_cpu(self, process):
+        return live_architecture(process.pid, process.executable)
 
     def request_quit(self, process, timeout):
         result = self.bridge("quit", timeout, json.dumps(asdict(process), allow_nan=False))
@@ -165,6 +180,48 @@ def automate(backend: Backend, target: Target, observe, *, timeout=DEFAULT_TIMEO
         if stop():
             raise PilotError("operator_interrupted", "interrupted")
 
+    def confirmed_cpu(process, cycle, launch_deadline):
+        # AppKit may not have a CPU type yet. Never use host properties or ZIP
+        # slices as a replacement. The earliest snapshot is part of the evidence.
+        deadline = min(launch_deadline, monotonic() + ARCH_PROBE_SECONDS)
+        current = process
+        appkit_seen = {current.cpu} if current.cpu > 0 else set()
+        for attempt in range(1, ARCH_PROBES + 1):
+            check_stop()
+            if not remaining(deadline):
+                break
+            proc = backend.live_cpu(current)
+            check_stop()
+            budget = remaining(deadline)
+            if not budget:
+                break
+            rows = backend.snapshot(budget)
+            if monotonic() >= deadline:
+                break
+            matches = [p for p in rows if p.pid == process.pid]
+            if len(matches) != 1 or matches[0].identity != process.identity:
+                raise PilotError("identity_changed_during_architecture_probe")
+            current = matches[0]
+            if current.cpu > 0:
+                appkit_seen.add(current.cpu)
+            observe("architecture_probe", cycle=cycle, attempt=attempt, pid=current.pid,
+                    appkit_cpu_type=current.cpu, appkit_bridge=current.cpu_bridge,
+                    libproc_cpu_type=proc.cpu, libproc_status=proc.status, libproc_errno=proc.errno)
+            if proc.status == "pid_path_mismatch":
+                raise PilotError("identity_changed_during_architecture_probe")
+            values = appkit_seen | ({proc.cpu} if proc.cpu > 0 else set())
+            if len(values) > 1:
+                raise PilotError("conflicting_process_architecture")
+            if values:
+                cpu = next(iter(values))
+                source = ("appkit+libproc" if appkit_seen and proc.cpu > 0 else
+                          "libproc" if proc.cpu > 0 else "appkit")
+                observe("architecture_confirmed", cycle=cycle, pid=current.pid,
+                        cpu_type=cpu, architecture_source=source)
+                return cpu, source
+            sleep(min(0.20, max(deadline - monotonic(), 0)))
+        raise PilotError("process_architecture_unavailable")
+
     def quiet_exit(process, *, cancellable, limit):
         deadline = monotonic() + limit
         while budget := remaining(deadline):
@@ -176,7 +233,7 @@ def automate(backend: Backend, target: Target, observe, *, timeout=DEFAULT_TIMEO
             same_pid = [p for p in rows if p.pid == process.pid]
             if not same_pid:
                 return
-            if same_pid != [process]:
+            if len(same_pid) != 1 or same_pid[0].identity != process.identity:
                 raise PilotError("identity_changed")
             sleep(min(0.15, max(deadline - monotonic(), 0)))
         raise PilotError("quit_timeout", "failed")
@@ -201,29 +258,29 @@ def automate(backend: Backend, target: Target, observe, *, timeout=DEFAULT_TIMEO
                 rows = backend.snapshot(budget)
                 if monotonic() >= deadline:
                     break
-                candidates = [p for p in rows if p.matches(target) and p not in history and
+                candidates = [p for p in rows if p.matches(target) and p.identity not in history and
                               p.started >= request_time - 0.1]
                 if len(candidates) > 1:
                     raise PilotError("ambiguous_instance")
                 if candidates:
                     owned = candidates[0]
-                    history.add(owned)
+                    history.add(owned.identity)
                     break
                 sleep(min(0.15, max(deadline - monotonic(), 0)))
             if owned is None:
                 raise PilotError("launch_timeout")
             observe("identity_observed", cycle=index, pid=owned.pid, launch_time=owned.started,
-                    executable=owned.executable, bundle=owned.bundle, cpu_type=owned.cpu)
-            if owned.cpu <= 0:
-                raise PilotError("process_architecture_unavailable")
-            if owned.cpu != target.cpu:
+                    executable=owned.executable, bundle=owned.bundle, cpu_type=owned.cpu,
+                    appkit_bridge=owned.cpu_bridge)
+            observed_cpu, arch_source = confirmed_cpu(owned, index, deadline)
+            if observed_cpu != target.cpu:
                 raise PilotError("wrong_process_architecture", "failed")
             check_stop()
             if not backend.request_quit(owned, min(timeout, 4.0)):
                 raise PilotError("graceful_quit_declined_or_identity_changed", "failed")
             observe("quit_requested", cycle=index, pid=owned.pid)
             quiet_exit(owned, cancellable=True, limit=timeout)
-            observe("cycle_passed", cycle=index, pid=owned.pid, architecture="ARM64",
+            observe("cycle_passed", cycle=index, pid=owned.pid, architecture="ARM64", architecture_source=arch_source,
                     exit_evidence="normal_quit_request_accepted_process_no_longer_listed")
             owned = None
             successful += 1
@@ -244,12 +301,15 @@ def automate(backend: Backend, target: Target, observe, *, timeout=DEFAULT_TIMEO
 
         note("automation_stopped", source="operator" if status == "interrupted" else "automatic",
              status=status, reason=reason)
-        if owned is not None:
+        if owned is not None and reason == "identity_changed_during_architecture_probe":
+            note("cleanup_not_proven", pid=owned.pid)
+        elif owned is not None:
             # At most one bounded cleanup request. Recheck full identity in the
             # bridge too. On any ambiguity, do not signal or force-quit anything.
             try:
                 current = [p for p in backend.snapshot(min(3.0, timeout)) if p.pid == owned.pid]
-                if current == [owned] and backend.request_quit(owned, min(3.0, timeout)):
+                if (len(current) == 1 and current[0].identity == owned.identity and
+                    backend.request_quit(owned, min(3.0, timeout))):
                     quiet_exit(owned, cancellable=False, limit=min(3.0, timeout))
                     note("owned_cleanup_observed", pid=owned.pid)
                 elif current:
