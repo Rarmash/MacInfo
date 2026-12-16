@@ -1,0 +1,1638 @@
+{
+  "compact-128k-1.0": {
+    "label": "Macintosh 128K · System 1.0",
+    "items": [
+      {
+        "id": "rom-128k-512k-64k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-128k-1-0",
+        "kind": "boot",
+        "label": "64 KiB 28BA61CE; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "compact-128k-1.1": {
+    "label": "Macintosh 128K · System 1.1",
+    "items": [
+      {
+        "id": "rom-128k-512k-64k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-128k-1-1",
+        "kind": "boot",
+        "label": "64 KiB 28BA61CE; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "compact-128k-2.0": {
+    "label": "Macintosh 128K · System 2.0",
+    "items": [
+      {
+        "id": "rom-128k-512k-64k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-128k-2-0",
+        "kind": "boot",
+        "label": "64 KiB 28BA61CE; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "compact-512k-1.1": {
+    "label": "Macintosh 512K · System 1.1",
+    "items": [
+      {
+        "id": "rom-128k-512k-64k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-512k-1-1",
+        "kind": "boot",
+        "label": "64 KiB 28BA61CE; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "compact-512k-2.0": {
+    "label": "Macintosh 512K · System 2.0",
+    "items": [
+      {
+        "id": "rom-128k-512k-64k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-512k-2-0",
+        "kind": "boot",
+        "label": "64 KiB 28BA61CE; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "compact-512ke-3.2": {
+    "label": "Macintosh 512Ke · System 3.2",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-512ke-3-2",
+        "kind": "boot",
+        "label": "128 KiB 4D1F8172; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "compact-plus-3.0": {
+    "label": "Macintosh Plus · System 3.0",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-plus-3-0",
+        "kind": "boot",
+        "label": "128 KiB 4D1F8172; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "compact-plus-6.0.8": {
+    "label": "Macintosh Plus · System 6.0.8",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-compact-plus-6-0-8",
+        "kind": "boot",
+        "label": "128 KiB 4D1F8172; matching System/Finder startup image",
+        "required": true
+      }
+    ]
+  },
+  "later68k-512ke-3.2": {
+    "label": "Macintosh 512Ke · System 3.2",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-512ke-3-2",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-3.0": {
+    "label": "Macintosh Plus · System 3.0",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-3-0",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-6.0.8": {
+    "label": "Macintosh Plus · System 6.0.8",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-6-0-8",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-6.0.8-multifinder": {
+    "label": "Macintosh Plus · System 6.0.8 multifinder",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-6-0-8",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-7.0.1-disk-tools": {
+    "label": "Macintosh Plus · System 7.0.1 disk tools",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-7-0-1-disk-tools",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-7.0.1-full": {
+    "label": "Macintosh Plus · System 7.0.1 full",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-7-0-1-full",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-7.1": {
+    "label": "Macintosh Plus · System 7.1",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-7-1",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-7.5.5": {
+    "label": "Macintosh Plus · System 7.5.5",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-7-5-5",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-4.1": {
+    "label": "Macintosh Plus · System 4.1",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-4-1",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-4.2-ss5.0": {
+    "label": "Macintosh Plus · System 4.2 ss5.0",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-4-2-ss5-0",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-plus-4.3-ss5.1": {
+    "label": "Macintosh Plus · System 4.3 ss5.1",
+    "items": [
+      {
+        "id": "rom-plus-512ke-128k",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-plus-4-3-ss5-1",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "later68k-se-6.0.8": {
+    "label": "Macintosh SE · System 6.0.8",
+    "items": [
+      {
+        "id": "rom-se",
+        "kind": "rom",
+        "label": "Подходящий оригинальный ROM для выбранной модели. Уточнить ревизию.",
+        "required": true
+      },
+      {
+        "id": "boot-later68k-se-6-0-8",
+        "kind": "boot",
+        "label": "Model-specific later ROM and compatible System/Finder or full installation",
+        "required": true
+      }
+    ]
+  },
+  "color-basilisk-6.0.8": {
+    "label": "Mac II-class virtual 68020/030/040 as appropriate · System 6.0.8",
+    "items": [
+      {
+        "id": "rom-basilisk-32bit-clean",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-basilisk-6-0-8",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-basilisk-7.1": {
+    "label": "Mac II-class virtual 68020/030/040 as appropriate · System 7.1",
+    "items": [
+      {
+        "id": "rom-basilisk-32bit-clean",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-basilisk-7-1",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-basilisk-7.5.5": {
+    "label": "Mac II-class virtual 68020/030/040 as appropriate · System 7.5.5",
+    "items": [
+      {
+        "id": "rom-basilisk-32bit-clean",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-basilisk-7-5-5",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-basilisk-7.6.1": {
+    "label": "Mac II-class virtual 68020/030/040 as appropriate · System 7.6.1",
+    "items": [
+      {
+        "id": "rom-basilisk-32bit-clean",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-basilisk-7-6-1",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-basilisk-8.0": {
+    "label": "Mac II-class virtual 68020/030/040 as appropriate · Mac OS 8.0",
+    "items": [
+      {
+        "id": "rom-basilisk-32bit-clean",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-basilisk-8-0",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-basilisk-8.1": {
+    "label": "Mac II-class virtual 68020/030/040 as appropriate · Mac OS 8.1",
+    "items": [
+      {
+        "id": "rom-basilisk-32bit-clean",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-basilisk-8-1",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-utm/qemu-7.1": {
+    "label": "Quadra 800 virtual 68040 · System 7.1",
+    "items": [
+      {
+        "id": "rom-quadra-800",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-utm-qemu-7-1",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-utm/qemu-7.5.5": {
+    "label": "Quadra 800 virtual 68040 · System 7.5.5",
+    "items": [
+      {
+        "id": "rom-quadra-800",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-utm-qemu-7-5-5",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-utm/qemu-8.0": {
+    "label": "Quadra 800 virtual 68040 · Mac OS 8.0",
+    "items": [
+      {
+        "id": "rom-quadra-800",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-utm-qemu-8-0",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "color-utm/qemu-8.1": {
+    "label": "Quadra 800 virtual 68040 · Mac OS 8.1",
+    "items": [
+      {
+        "id": "rom-quadra-800",
+        "kind": "rom",
+        "label": "ROM, подходящий выбранной конфигурации.",
+        "required": true
+      },
+      {
+        "id": "install-color-utm-qemu-8-1",
+        "kind": "installer",
+        "label": "Model-compatible 32-bit-clean ROM; for q800 authentic Quadra 800 ROM; matched boot/install media",
+        "required": true
+      }
+    ]
+  },
+  "sheep-7.5.2": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 7.5.2",
+    "items": [
+      {
+        "id": "rom-ppc-old-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-7-5-2",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "sheep-7.5.5": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 7.5.5",
+    "items": [
+      {
+        "id": "rom-ppc-old-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-7-5-5",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "sheep-7.6.1": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 7.6.1",
+    "items": [
+      {
+        "id": "rom-ppc-old-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-7-6-1",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "sheep-8.0": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 8.0",
+    "items": [
+      {
+        "id": "rom-ppc-old-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-8-0",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "sheep-8.1": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 8.1",
+    "items": [
+      {
+        "id": "rom-ppc-old-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-8-1",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "sheep-8.5": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 8.5",
+    "items": [
+      {
+        "id": "rom-ppc-new-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-8-5",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "sheep-8.6": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 8.6",
+    "items": [
+      {
+        "id": "rom-ppc-new-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-8-6",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "sheep-9.0.4": {
+    "label": "Compatible virtual Power Macintosh · Mac OS 9.0.4",
+    "items": [
+      {
+        "id": "rom-ppc-new-world",
+        "kind": "rom",
+        "label": "ROM Power Macintosh для выбранной версии гостя.",
+        "required": true
+      },
+      {
+        "id": "install-sheep-9-0-4",
+        "kind": "installer",
+        "label": "Authorized compatible ROM (Old World for early versions, compatible Mac OS ROM for later) and matching disk",
+        "required": true
+      }
+    ]
+  },
+  "mac99-classic-9.0.4": {
+    "label": "G3/G4 virtual Power Macintosh · Mac OS 9.0.4",
+    "items": [
+      {
+        "id": "install-mac99-classic-9-0-4",
+        "kind": "installer",
+        "label": "OpenBIOS plus compatible guest Mac OS ROM and installer",
+        "required": true
+      }
+    ]
+  },
+  "mac99-classic-9.1": {
+    "label": "G3/G4 virtual Power Macintosh · Mac OS 9.1",
+    "items": [
+      {
+        "id": "install-mac99-classic-9-1",
+        "kind": "installer",
+        "label": "OpenBIOS plus compatible guest Mac OS ROM and installer",
+        "required": true
+      }
+    ]
+  },
+  "mac99-classic-9.2.2": {
+    "label": "G3/G4 virtual Power Macintosh · Mac OS 9.2.2",
+    "items": [
+      {
+        "id": "install-mac99-classic-9-2-2",
+        "kind": "installer",
+        "label": "OpenBIOS plus compatible guest Mac OS ROM and installer",
+        "required": true
+      }
+    ]
+  },
+  "physical-pcc601-712": {
+    "label": "Power Macintosh 6100 / 7100 / 8100 · System 7.1.2",
+    "items": [
+      {
+        "id": "install-physical-pcc601-712",
+        "kind": "installer",
+        "label": "Model Install CD and matching Enabler/CFM",
+        "required": true
+      }
+    ]
+  },
+  "physical-68000-floppy": {
+    "label": "Macintosh 128K/512K/512Ke/Plus · Model-matched System 1.x–7.x (pin exact)",
+    "items": [
+      {
+        "id": "install-physical-68000-floppy",
+        "kind": "installer",
+        "label": "Original media, target disk hardware, approved images",
+        "required": true
+      }
+    ]
+  },
+  "physical-later68k": {
+    "label": "Mac II / LC / Quadra (including 68LC040) · Model-matched System 6–8.1 (pin exact)",
+    "items": [
+      {
+        "id": "install-physical-later68k",
+        "kind": "installer",
+        "label": "Matching System/Finder and applicable media",
+        "required": true
+      }
+    ]
+  },
+  "ppc-10.0.4": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.0.4",
+    "items": [
+      {
+        "id": "install-ppc-10-0-4",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-0-4",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc-10.1.5": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.1.5",
+    "items": [
+      {
+        "id": "install-ppc-10-1-5",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-1-5",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc-10.2.8": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.2.8",
+    "items": [
+      {
+        "id": "install-ppc-10-2-8",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-2-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc-10.3.9": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.3.9",
+    "items": [
+      {
+        "id": "install-ppc-10-3-9",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-3-9",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc-10.4": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.4",
+    "items": [
+      {
+        "id": "install-ppc-10-4",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-4",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc-10.4.11": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.4.11",
+    "items": [
+      {
+        "id": "install-ppc-10-4-11",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-4-11",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc-10.5.0": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.5.0",
+    "items": [
+      {
+        "id": "install-ppc-10-5-0",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-5-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc-10.5.8": {
+    "label": "Validated G3/G4 guest matched to media; G4 for Leopard · Mac OS X 10.5.8",
+    "items": [
+      {
+        "id": "install-ppc-10-5-8",
+        "kind": "installer",
+        "label": "Authorized full boot/install image and exact update if needed; OpenBIOS",
+        "required": true
+      },
+      {
+        "id": "update-ppc-10-5-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc64-10.5.0-candidate": {
+    "label": "Power Mac G5 / PPC 970 or verified equivalent · Mac OS X 10.5.0",
+    "items": [
+      {
+        "id": "install-ppc64-10-5-0",
+        "kind": "installer",
+        "label": "Leopard DVD matching model/OS; 10.5.8 update for latest patch; OpenBIOS for guest only",
+        "required": true
+      },
+      {
+        "id": "update-ppc64-10-5-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc64-10.5.0-external": {
+    "label": "Power Mac G5 / PPC 970 or verified equivalent · Mac OS X 10.5.0",
+    "items": [
+      {
+        "id": "install-ppc64-10-5-0",
+        "kind": "installer",
+        "label": "Leopard DVD matching model/OS; 10.5.8 update for latest patch; OpenBIOS for guest only",
+        "required": true
+      },
+      {
+        "id": "update-ppc64-10-5-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc64-10.5.8-candidate": {
+    "label": "Power Mac G5 / PPC 970 or verified equivalent · Mac OS X 10.5.8",
+    "items": [
+      {
+        "id": "install-ppc64-10-5-8",
+        "kind": "installer",
+        "label": "Leopard DVD matching model/OS; 10.5.8 update for latest patch; OpenBIOS for guest only",
+        "required": true
+      },
+      {
+        "id": "update-ppc64-10-5-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "ppc64-10.5.8-external": {
+    "label": "Power Mac G5 / PPC 970 or verified equivalent · Mac OS X 10.5.8",
+    "items": [
+      {
+        "id": "install-ppc64-10-5-8",
+        "kind": "installer",
+        "label": "Leopard DVD matching model/OS; 10.5.8 update for latest patch; OpenBIOS for guest only",
+        "required": true
+      },
+      {
+        "id": "update-ppc64-10-5-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-i386-10.4.4": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.4.4",
+    "items": [
+      {
+        "id": "install-i386-10-4-4",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-4-4",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-i386-10.4.11": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.4.11",
+    "items": [
+      {
+        "id": "install-i386-10-4-11",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-4-11",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-i386-10.5.0": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.5.0",
+    "items": [
+      {
+        "id": "install-i386-10-5-0",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-5-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-i386-10.5.8": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.5.8",
+    "items": [
+      {
+        "id": "install-i386-10-5-8",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-5-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-x86_64-10.5.0": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.5.0",
+    "items": [
+      {
+        "id": "install-x86-64-10-5-0",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-5-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-x86_64-10.5.8": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.5.8",
+    "items": [
+      {
+        "id": "install-x86-64-10-5-8",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-5-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-i386-10.6.0": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.6.0",
+    "items": [
+      {
+        "id": "install-i386-10-6-0",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-6-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-i386-10.6.8": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.6.8",
+    "items": [
+      {
+        "id": "install-i386-10-6-8",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-6-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-x86_64-10.6.0": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.6.0",
+    "items": [
+      {
+        "id": "install-x86-64-10-6-0",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-6-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-x86_64-10.6.8": {
+    "label": "Model-compatible guest (physical Intel fallback) · Mac OS X 10.6.8",
+    "items": [
+      {
+        "id": "install-x86-64-10-6-8",
+        "kind": "installer",
+        "label": "Intel model 10.4.4 restore/install if Tiger; compatible Leopard/Snow retail or model media + update",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-6-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.7-floor": {
+    "label": "Eligible Intel Mac · 10.7.0 floor if shipped on eligible hardware; pin build",
+    "items": [
+      {
+        "id": "install-x86-64-10-7-0",
+        "kind": "installer",
+        "label": "Apple compatible installer/restore; exact initial supported build",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-7-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.7-family": {
+    "label": "Eligible Intel Mac · 10.7.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-7",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-7",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.7-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.7.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-7",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-7",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.8-family": {
+    "label": "Eligible Intel Mac · 10.8.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-8",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.8-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.8.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-8",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-8",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.9-family": {
+    "label": "Eligible Intel Mac · 10.9.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-9",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-9",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.9-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.9.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-9",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-9",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.10-family": {
+    "label": "Eligible Intel Mac · 10.10.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-10",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-10",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.10-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.10.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-10",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-10",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.11-family": {
+    "label": "Eligible Intel Mac · 10.11.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-11",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-11",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.11-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.11.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-11",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-11",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.12-family": {
+    "label": "Eligible Intel Mac · 10.12.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-12",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-12",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.12-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.12.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-12",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-12",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.13-floor": {
+    "label": "Eligible Intel Mac · 10.13.0 floor if shipped on eligible hardware; pin build",
+    "items": [
+      {
+        "id": "install-x86-64-10-13-0",
+        "kind": "installer",
+        "label": "Apple compatible installer/restore; exact initial supported build",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-13-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.13-family": {
+    "label": "Eligible Intel Mac · 10.13.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-13",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-13",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.13-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.13.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-13",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-13",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.14-family": {
+    "label": "Eligible Intel Mac · 10.14.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-14",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-14",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.14-i386-fallback": {
+    "label": "Eligible Intel Mac with 32-bit app support · 10.14.x (pin exact patch)",
+    "items": [
+      {
+        "id": "install-i386-10-14",
+        "kind": "installer",
+        "label": "Apple compatible installer with 32-bit process support",
+        "required": true
+      },
+      {
+        "id": "update-i386-10-14",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-10.15-family": {
+    "label": "Eligible Intel Mac · 10.15.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-10-15",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-10-15",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-11-floor": {
+    "label": "Eligible Intel Mac · 11.0 floor if shipped on eligible hardware; pin build",
+    "items": [
+      {
+        "id": "install-x86-64-11-0",
+        "kind": "installer",
+        "label": "Apple compatible installer/restore; exact initial supported build",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-11-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-11-family": {
+    "label": "Eligible Intel Mac · 11.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-11",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-11",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-12-floor": {
+    "label": "Eligible Intel Mac · 12.0 floor if shipped on eligible hardware; pin build",
+    "items": [
+      {
+        "id": "install-x86-64-12-0",
+        "kind": "installer",
+        "label": "Apple compatible installer/restore; exact initial supported build",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-12-0",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-12-family": {
+    "label": "Eligible Intel Mac · 12.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-12",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-12",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-13-family": {
+    "label": "Eligible Intel Mac · 13.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-13",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-13",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-14-family": {
+    "label": "Eligible Intel Mac · 14.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-14",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-14",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-15-family": {
+    "label": "Eligible Intel Mac · 15.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-15",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-15",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "intel-26-family": {
+    "label": "Eligible Intel Mac · 26.x (pin exact available patch and build)",
+    "items": [
+      {
+        "id": "install-x86-64-26",
+        "kind": "installer",
+        "label": "Apple compatible installer/recovery; update as needed",
+        "required": true
+      },
+      {
+        "id": "update-x86-64-26",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "m5-native-27": {
+    "label": "MacBook Pro 14 M5 Pro, 24 GB · macOS 27 (record installed exact patch/build)",
+    "items": []
+  },
+  "m5-rosetta-27": {
+    "label": "MacBook Pro 14 M5 Pro · macOS 27 (record installed exact patch/build)",
+    "items": []
+  },
+  "m1-big-sur": {
+    "label": "Eligible M1 Mac · macOS 11.x (minimum model build and 11.7.x as separate runs)",
+    "items": [
+      {
+        "id": "install-m1-big-sur",
+        "kind": "installer",
+        "label": "Authorized model-compatible Apple restoration or existing native installation",
+        "required": true
+      },
+      {
+        "id": "update-arm64-11",
+        "kind": "update",
+        "label": "Обновление до точной версии, только если базовая установка старее.",
+        "required": false
+      }
+    ]
+  },
+  "arm-vm-12": {
+    "label": "Apple virtual machine on M5 Pro · macOS 12.x (pin exact IPSW/build)",
+    "items": [
+      {
+        "id": "ipsw-arm64-12",
+        "kind": "ipsw",
+        "label": "Official Apple IPSW passing host VZ availability preflight",
+        "required": true
+      }
+    ]
+  },
+  "arm-vm-13": {
+    "label": "Apple virtual machine on M5 Pro · macOS 13.x (pin exact IPSW/build)",
+    "items": [
+      {
+        "id": "ipsw-arm64-13",
+        "kind": "ipsw",
+        "label": "Official Apple IPSW passing host VZ availability preflight",
+        "required": true
+      }
+    ]
+  },
+  "arm-vm-14": {
+    "label": "Apple virtual machine on M5 Pro · macOS 14.x (pin exact IPSW/build)",
+    "items": [
+      {
+        "id": "ipsw-arm64-14",
+        "kind": "ipsw",
+        "label": "Official Apple IPSW passing host VZ availability preflight",
+        "required": true
+      }
+    ]
+  },
+  "arm-vm-15": {
+    "label": "Apple virtual machine on M5 Pro · macOS 15.x (pin exact IPSW/build)",
+    "items": [
+      {
+        "id": "ipsw-arm64-15",
+        "kind": "ipsw",
+        "label": "Official Apple IPSW passing host VZ availability preflight",
+        "required": true
+      }
+    ]
+  },
+  "arm-vm-26": {
+    "label": "Apple virtual machine on M5 Pro · macOS 26.x (pin exact IPSW/build)",
+    "items": [
+      {
+        "id": "ipsw-arm64-26",
+        "kind": "ipsw",
+        "label": "Official Apple IPSW passing host VZ availability preflight",
+        "required": true
+      }
+    ]
+  },
+  "arm-vm-27": {
+    "label": "Apple virtual machine on M5 Pro · macOS 27.x (pin exact IPSW/build)",
+    "items": [
+      {
+        "id": "ipsw-arm64-27",
+        "kind": "ipsw",
+        "label": "Official Apple IPSW passing host VZ availability preflight",
+        "required": true
+      }
+    ]
+  }
+}
