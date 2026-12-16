@@ -177,3 +177,13 @@ Two operator-reported QA Toolkit runs used the same [standalone Modern archive](
 | x86_64 via Rosetta 2 | Untested | Passed | Passed | Passed within the reported translated run | Untested | Not applicable to this translated execution |
 
 In the native run, CPU and RAM readings were checked against `system_profiler` and `sysctl`. The operator also checked the interface, refresh, copying values, both summaries, and quitting. The Rosetta 2 result is for the Modern profile, not Legacy AppKit; it does not verify launch on Intel hardware or an older macOS release. Both runs are partially tested, not a full compatibility or stability pass. This section does not start Phase 8.
+
+<!-- BEGIN ACCEPTED QA TOOLKIT RUNS -->
+
+## Accepted QA Toolkit runs
+
+Owner-approved operator reports. These observations apply only to the OS, artifact and execution environment recorded for each run. They do not change the support matrix above.
+
+No Toolkit reports have been accepted into this ledger yet.
+
+<!-- END ACCEPTED QA TOOLKIT RUNS -->

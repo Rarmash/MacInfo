@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
+import qa_results
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GH = "https://github.com/Rarmash/MacInfo"
@@ -461,6 +463,11 @@ def main():
     _, cached = data_release([dict(cache, draft=False)], version[0])
     shots, gallery_note = read_gallery(readme)
     matrix, os_count = render_matrix(readme)
+    accepted_runs = qa_results.accepted()
+    detailed = text_file("docs/compatibility/matrix.md")
+    require(qa_results.render_matrix(detailed, accepted_runs) == detailed,
+            "Accepted QA Markdown is stale; run python3 website/qa_results.py render.")
+    matrix += qa_results.html_section(accepted_runs)
     profile_count = len({key for rows in (classic[1], modern[1]) for row in rows for cell in row
                          for _, _, key in LINK.findall(cell)} - {"mfs", "hfs"})
     impl_count = len(("Classic Toolbox", "Legacy AppKit", "Modern SwiftUI"))
